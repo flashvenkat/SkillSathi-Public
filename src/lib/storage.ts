@@ -1,0 +1,127 @@
+import { z } from "zod";
+import {
+  LanguageSchema,
+  ReviewStateSchema,
+  type Language,
+  type LessonProgressRecord,
+  type LocalProgressStore,
+} from "@/lib/types";
+
+export const STORAGE_KEY = "skillsathi.progress.v1";
+
+const LessonProgressRecordSchema = z.object({
+  lessonId: z.string().min(1),
+  lastTeachBackScore: z.number().finite().min(0).max(100).nullable(),
+  evaluationMode: z.enum(["demo", "live"]).nullable().optional(),
+  lastQuizResult: z
+    .object({
+      correctCount: z.number().int().min(0),
+      totalQuestions: z.number().int().positive(),
+      allCorrect: z.boolean(),
+    })
+    .nullable(),
+  review: ReviewStateSchema,
+  updatedAt: z.string().datetime(),
+});
+
+const LocalProgressStoreSchema = z.object({
+  version: z.literal(1),
+  language: LanguageSchema,
+  lessons: z.record(z.string(), LessonProgressRecordSchema),
+});
+
+export function createDefaultProgressStore(
+  language: Language = "en"
+): LocalProgressStore {
+  return {
+    version: 1,
+    language,
+    lessons: {},
+  };
+}
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function resolveStorage(customStorage?: StorageLike): StorageLike | null {
+  if (customStorage) return customStorage;
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Loads non-sensitive numeric progress and review dates from LocalStorage.
+ * Never stores raw learner transcripts or audio recordings.
+ */
+export function loadProgress(customStorage?: StorageLike): LocalProgressStore {
+  const storage = resolveStorage(customStorage);
+  if (!storage) return createDefaultProgressStore();
+
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultProgressStore();
+    const parsedJson: unknown = JSON.parse(raw);
+    const validated = LocalProgressStoreSchema.safeParse(parsedJson);
+    if (!validated.success) {
+      return createDefaultProgressStore();
+    }
+    return validated.data;
+  } catch {
+    return createDefaultProgressStore();
+  }
+}
+
+export function saveProgress(
+  store: LocalProgressStore,
+  customStorage?: StorageLike
+): boolean {
+  const storage = resolveStorage(customStorage);
+  if (!storage) return false;
+
+  const validated = LocalProgressStoreSchema.safeParse(store);
+  if (!validated.success) return false;
+
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(validated.data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function upsertLessonProgress(
+  record: LessonProgressRecord,
+  language?: Language,
+  customStorage?: StorageLike
+): LocalProgressStore {
+  const current = loadProgress(customStorage);
+  const next: LocalProgressStore = {
+    version: 1,
+    language: language ?? current.language,
+    lessons: {
+      ...current.lessons,
+      [record.lessonId]: record,
+    },
+  };
+  saveProgress(next, customStorage);
+  return next;
+}
+
+export function resetProgress(customStorage?: StorageLike): LocalProgressStore {
+  const storage = resolveStorage(customStorage);
+  if (storage) {
+    try {
+      storage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors on reset
+    }
+  }
+  return createDefaultProgressStore();
+}
