@@ -5,12 +5,21 @@ A multilingual AI technical learning coach for Indian students, supporting **10 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live Demo (Render Free — Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`)
-- **Public Sanitized Repository**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) *(v1 release live; v2 release candidate prepared locally)*
+- **Public Sanitized Repository**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) *(v2 release live; v3 release candidate prepared locally)*
 - **Verified Demo Video (v1)**: [https://youtu.be/mNYuTo9sFVA](https://youtu.be/mNYuTo9sFVA) (`119.00s`, `1080p`, `30 fps`, `H.264 + AAC`)
 
-## What's New in SkillSathi 2.0 (Release Candidate)
+## SkillSathi 3.0 AI Lab (`feat/skillsathi-3` — `10/10` Sarvam Products Live-Verified)
 
-- **7 Distinct Live-Verified Sarvam Products** (plus 2 supporting utilities not double-counted):
+Builds on the 7 live-verified V2 products with 3 new live-verified Sarvam integrations and full Document AI async ZIP extraction:
+- **Sarvam Dictate** (`POST /v2/dictate`, **Live-Verified**) — Voice-to-Notes studio with custom technical vocabulary, filler cleanup, and one-click handoff to Study Studio (`1,420 ms`, billed `₹0.07`).
+- **Content Studio Dubbing API** (`POST /dubbing/jobs`, **Live-Verified**) — Micro-video dubbing planner & live pipeline with hard `editor_flow: false` lock (`₹40/min/lang`) and HTTPS SSRF guards (`15s` EN→HI MP4 downloaded & verified: `303,990` B, `15.00s`).
+- **Complete Document AI Lifecycle** (`/api/notes/doc-job`, **Live-Verified**) — Bounded async status polling + pure-Node Central Directory ZIP Markdown extraction with zip-bomb and path-traversal guards (`1,256 ms`).
+- **Sarvam Voice Agents (Samvaad)** (**Live-Verified v3**) — **`SkillSathi Viva Tutor`** (`v3`, EN/HI/TE) via single-use server-signed WebSocket URL (`768 ms`, `wss://*.sarvam.ai`, zero permanent keys in browser) + two-way `AudioWorklet` 16 kHz PCM16 streaming (`src/lib/audio/samvaad-browser.ts`). Verified live: `48.95s` clear speech (`-19.4 dB` mean, `-1.0 dB` max), `2` barge-in interrupts, `4` transcripts, and live EN→HI code-mixed `chmod 600` explanation (`₹3.50/min`).
+- **Sarvam Cowork**: Researched and intentionally skipped (no embedded learner runtime API; see [V3_PROGRESS.md](./V3_PROGRESS.md)).
+
+## What's Included from SkillSathi 2.0 (Live-Verified)
+
+- **7 Core Live-Verified Sarvam Products** (plus 2 supporting utilities not double-counted):
   1. **Saaras STT** (`saaras:v4`) — browser `MediaRecorder` WebM/Opus → 16 kHz mono PCM WAV speech transcription
   2. **Sarvam TTS** (env-configured latest model) — on-demand audio narration (500-char limit, 90s timeout)
   3. **Sarvam 105B** (`sarvam-105b-conversations`) — structured teach-back evaluation & grounded lesson generation
@@ -35,11 +44,14 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 ```mermaid
 flowchart LR
-  Upload["Study Notes / Built-in Labs"] -->|"POST /api/notes/parse"| DocAI["Document AI (PDF/Image)"]
-  Upload -->|"POST /api/notes/analyze"| Emb["Token Factory Embeddings (embeddinggemma-2)"]
-  Emb -->|"POST /api/notes/generate-lesson"| Gen["Sarvam 105B Grounded Lesson + 5-Q Quiz"]
-  Gen -->|"POST /api/translate (code-masked)"| Tr["Sarvam Translate (10 Indic Langs + EN)"]
-  Tr --> Teach["Voice Teach-Back (Saaras STT + Sarvam TTS)"]
+  Dictate["Voice Note (Sarvam Dictate)"] -->|"POST /api/dictate"| Upload["Study Notes / Built-in Labs"]
+  Upload -->|"POST /api/notes/parse & GET /doc-job"| DocAI["Document AI (PDF/ZIP)"]
+  DocAI -->|"POST /api/notes/analyze"| Emb["Token Factory Embeddings"]
+  Emb -->|"POST /api/notes/generate-lesson"| Gen["Sarvam 105B Lesson + 5-Q Quiz"]
+  Gen -->|"POST /api/translate (code-masked)"| Tr["Sarvam Translate (10 Indic + EN)"]
+  Gen -->|"POST /api/dubbing (editor_flow=false)"| Dub["Content Studio Dubbing (MP4)"]
+  Tr --> Teach["Teach-Back (Saaras STT + Sarvam TTS)"]
+  Tr --> Viva["Viva Tutor (Samvaad Signed WSS)"]
   Teach -->|"POST /api/prism-evaluate"| Prism["Sarvam Prism (noul/choice/score)"]
   Prism --> Det["Deterministic Mastery (0/33/67/100 + Review)"]
 ```
@@ -48,7 +60,8 @@ flowchart LR
 
 - **Dashboard & Core Flow**: [`desktop-dashboard.png`](./e2e/screenshots/desktop-dashboard.png) · [`desktop-dashboard-hi.png`](./e2e/screenshots/desktop-dashboard-hi.png) · [`desktop-dashboard-te.png`](./e2e/screenshots/desktop-dashboard-te.png) · [`mobile-dashboard.png`](./e2e/screenshots/mobile-dashboard.png) · [`desktop-lesson-playground.png`](./e2e/screenshots/desktop-lesson-playground.png) · [`desktop-quiz.png`](./e2e/screenshots/desktop-quiz.png) · [`desktop-mastery.png`](./e2e/screenshots/desktop-mastery.png)
 - **SkillSathi 2.0 (Study Studio & Prism)**: [`v2-desktop-study-studio.png`](./e2e/screenshots/v2-desktop-study-studio.png) · [`v2-mobile-study-studio.png`](./e2e/screenshots/v2-mobile-study-studio.png) · [`v2-desktop-prism-tools.png`](./e2e/screenshots/v2-desktop-prism-tools.png) · [`v2-mobile-prism-tools.png`](./e2e/screenshots/v2-mobile-prism-tools.png)
-- **11-Language Set (`22` screenshots)**: `e2e/screenshots/lang-{en,hi,te,ta,kn,ml,mr,bn,gu,pa,or}-{desktop,mobile}.png` (e.g., [`lang-ta-desktop.png`](./e2e/screenshots/lang-ta-desktop.png) · [`lang-ml-desktop.png`](./e2e/screenshots/lang-ml-desktop.png) · [`lang-kn-mobile.png`](./e2e/screenshots/lang-kn-mobile.png) · [`lang-bn-mobile.png`](./e2e/screenshots/lang-bn-mobile.png) · [`lang-or-desktop.png`](./e2e/screenshots/lang-or-desktop.png))
+- **SkillSathi 3.0 (AI Lab)**: [`v3-dictate-desktop.png`](./e2e/screenshots/v3-dictate-desktop.png) · [`v3-dictate-mobile.png`](./e2e/screenshots/v3-dictate-mobile.png) · [`v3-viva-desktop.png`](./e2e/screenshots/v3-viva-desktop.png) · [`v3-dubbing-desktop.png`](./e2e/screenshots/v3-dubbing-desktop.png) · [`v3-matrix-desktop.png`](./e2e/screenshots/v3-matrix-desktop.png) · [`v3-matrix-mobile.png`](./e2e/screenshots/v3-matrix-mobile.png)
+- **11-Language Set (`22` screenshots)**: `e2e/screenshots/lang-{en,hi,te,ta,kn,ml,mr,bn,gu,pa,or}-{desktop,mobile}.png`
 
 ## Reproducible Installation
 
@@ -64,21 +77,21 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). For Docker deployment, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md).
 
-## Verified Evidence (SkillSathi 2.0 RC)
+## Verified Evidence (SkillSathi 3.0 Local RC)
 
-- **`109/109` automated tests passed** (`97` Vitest across `20` files + `12` Playwright desktop & mobile E2E tests; [TEST_REPORT.md](./TEST_REPORT.md))
-- **7/7 distinct Sarvam products verified live** against Indus APIs (`₹212.59` cumulative org spend reconciled exactly to **`887.41 Credits left`** out of `₹1,100.00` grant; zero automatic retries; `SARVAM_LIVE_ENABLED=false` restored)
+- **`119/119` automated tests passed** (`105` Vitest across `22` files + `14` Playwright desktop & mobile E2E tests; [TEST_REPORT.md](./TEST_REPORT.md))
+- **10/10 distinct Sarvam products live-verified** against Indus APIs (`₹212.76` settled + `₹10.00` Dubbing pending + `₹7.00` Samvaad across 2 sessions ⇒ `~870.24 Credits left` out of `₹1,100.00` grant; zero automatic retries; `SARVAM_LIVE_ENABLED=false` restored; supporting LID & Transliteration utilities not double-counted).
 - **`88/88` critical technical tokens preserved** verbatim across all 8 AI-translated packs (`1,168` strings total, zero leaked placeholders/fences)
-- **Client bundle & sanitized package audit**: `CLIENT_BUNDLE_HITS=0`, `AUDIT_HITS=0` (MIT `LICENSE` preserved for original code)
+- **Client bundle & sanitized package audit**: zero leaked secrets, confidential identifiers, or Samvaad IDs (MIT `LICENSE` preserved for original code)
 
 ## Known Limitations & Roadmap
 
-- **Limitations**: In-memory rate limiting is single-instance (not a hard global quota in multi-instance serverless hosting); Render Free sleeps after inactivity and ephemeral disk resets file-backed counters on restart; AI-translated packs carry an honest badge and benefit from native-speaker review; review intervals (`0d / 1-3-7d / 5-14-30d`) are proposed product defaults, not scientifically validated outcomes.
-- **Optional 8th Product Roadmap**: **Sarvam Voice Agents (Samvaad)** real-time voice tutoring via `@sarvam/voice-agents-sdk/browser` + server-proxied WebSocket auth (see [RELEASE_CANDIDATE_2_0.md](./RELEASE_CANDIDATE_2_0.md)).
+- **Limitations**: In-memory rate limiting is single-instance (not a hard global quota in multi-instance serverless hosting); Render Free sleeps after inactivity and ephemeral disk resets file-backed counters on restart; Samvaad live voice test requires a dedicated `SARVAM_VOICE_AGENT_API_KEY` from `/samvaad/deploy/with-code`; AI-translated packs carry an honest badge and benefit from native-speaker review; review intervals (`0d / 1-3-7d / 5-14-30d`) are proposed product defaults, not scientifically validated outcomes.
 
 ## Docs
 
-- [RELEASE_CANDIDATE_2_0.md](./RELEASE_CANDIDATE_2_0.md) — 119s demo storyboard, Voice Agents evaluation, Indus reconciliation, public repo & Render Free update checklist
+- [V3_PROGRESS.md](./V3_PROGRESS.md) — SkillSathi 3.0 10-product matrix, live verification log, Cowork verdict & 119s demo storyboard
+- [RELEASE_CANDIDATE_2_0.md](./RELEASE_CANDIDATE_2_0.md) — V2 demo storyboard, Indus reconciliation & release plans
 - [V2_PROGRESS.md](./V2_PROGRESS.md) — SkillSathi 2.0 milestone & live verification log
 - [SUBMISSION_KIT.md](./SUBMISSION_KIT.md) — Hackathon copy & submission checklist
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Docker & free container hosting guide

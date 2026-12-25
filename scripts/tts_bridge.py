@@ -1,5 +1,5 @@
 """
-Isolated Python TTS bridge using pinned the authorized Sarvam Python SDK.
+Isolated Python TTS bridge using the authorized Sarvam Python SDK.
 Reads JSON request from stdin, reads SARVAM_API_KEY from environment,
 enforces 500-char limit and 90s timeout, and writes JSON response to stdout.
 Never prints or logs API keys or raw learner text.

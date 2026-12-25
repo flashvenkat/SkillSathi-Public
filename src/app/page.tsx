@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpenCheck, Check, LayoutGrid, Sparkles } from "lucide-react";
+import { BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles } from "lucide-react";
 import { LandingDashboard } from "@/components/LandingDashboard";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LessonViewer } from "@/components/LessonViewer";
@@ -9,6 +9,7 @@ import { ProgressDashboard } from "@/components/ProgressDashboard";
 import { QuizPanel } from "@/components/QuizPanel";
 import { StudyStudio } from "@/components/StudyStudio";
 import { TeachBackPanel } from "@/components/TeachBackPanel";
+import { V3LabPanel } from "@/components/V3LabPanel";
 import { LANGUAGE_BY_CODE, type PlatformLanguage } from "@/lib/languages";
 import { LESSONS } from "@/lib/lessons";
 import {
@@ -38,7 +39,7 @@ import type {
   TeachBackEvaluation,
 } from "@/lib/types";
 
-type ActiveTab = "dashboard" | "studio" | "learn" | "teachBack" | "quiz" | "progress";
+type ActiveTab = "dashboard" | "studio" | "v3lab" | "learn" | "teachBack" | "quiz" | "progress";
 
 export default function HomePage() {
   const [platformLanguage, setPlatformLanguage] = useState<PlatformLanguage>("en");
@@ -46,6 +47,11 @@ export default function HomePage() {
     LESSONS[0]?.id ?? "linux-permissions-01"
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
+  const [studioSeed, setStudioSeed] = useState<{ title: string; markdown: string; version: number }>({
+    title: "",
+    markdown: "",
+    version: 0,
+  });
   const [store, setStore] = useState<LocalProgressStore>(() =>
     createDefaultProgressStore("en", "en")
   );
@@ -165,6 +171,7 @@ export default function HomePage() {
   const tabs: { id: ActiveTab; label: string }[] = [
     { id: "dashboard", label: ui.dashboardTab },
     { id: "studio", label: ui.studioTab },
+    { id: "v3lab", label: "AI Lab" },
     { id: "learn", label: ui.steps.learn },
     { id: "teachBack", label: ui.steps.teachBack },
     { id: "quiz", label: ui.steps.quiz },
@@ -248,6 +255,9 @@ export default function HomePage() {
                 {tab.id === "studio" && (
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
+                {tab.id === "v3lab" && (
+                  <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
                 {completed && (
                   <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
@@ -258,7 +268,7 @@ export default function HomePage() {
         </nav>
 
         {/* Active Lesson Pill Selector when inside a lesson flow */}
-        {activeTab !== "dashboard" && activeTab !== "studio" && (
+        {activeTab !== "dashboard" && activeTab !== "studio" && activeTab !== "v3lab" && (
           <section aria-label={ui.lessonsHeading} className="mb-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
@@ -303,8 +313,21 @@ export default function HomePage() {
 
         {activeTab === "studio" && (
           <StudyStudio
+            key={studioSeed.version}
             language={platformLanguage}
+            initialTitle={studioSeed.title}
+            initialMarkdown={studioSeed.markdown}
             onLaunchLesson={handleLaunchCustomLesson}
+          />
+        )}
+
+        {activeTab === "v3lab" && (
+          <V3LabPanel
+            language={platformLanguage}
+            onSendNotesToStudio={(title, markdown) => {
+              setStudioSeed((prev) => ({ title, markdown, version: prev.version + 1 }));
+              setActiveTab("studio");
+            }}
           />
         )}
 

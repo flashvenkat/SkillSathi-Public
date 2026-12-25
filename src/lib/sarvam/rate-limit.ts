@@ -9,6 +9,7 @@ import path from "node:path";
 
 export type RouteKind =
   | "stt"
+  | "dictate"
   | "tts"
   | "evaluate"
   | "prism"
@@ -16,7 +17,9 @@ export type RouteKind =
   | "lid"
   | "transliterate"
   | "doc_ai"
-  | "embeddings";
+  | "embeddings"
+  | "voice_agent"
+  | "dubbing";
 
 export interface UsageCounters {
   sttRequests: number;

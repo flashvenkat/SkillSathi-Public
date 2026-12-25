@@ -34,6 +34,9 @@ describe("SkillSathi 2.0 API routes & security guards", () => {
       "translate",
       "docAi",
       "embeddings",
+      "dictate",
+      "dubbing",
+      "voiceAgents",
     ]);
     expect(body.sarvam.productStatus.supportingUtilitiesNotCounted).toEqual([
       "lid",

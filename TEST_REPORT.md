@@ -3,6 +3,22 @@
 **Date**: December 25, 2026  
 **Environment**: Windows, Node.js `v24.12.0`, npm `11.7.0`, Python `3.12.10` (local `.venv-sarvam-tts`), Docker `29.10.2` (WSL2 `Ubuntu`, v2)
 
+## SkillSathi 3.0 Verification & Live Stage A/B Evidence (`feat/skillsathi-3`, Dec 25, 2026)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` |
+| Unit & Security Tests | `npm run test` | Passed | **22 test files, 105 tests passed** (`4.19s`), incl. `v3-modules.test.ts` (Dictate, Samvaad lowercase `interaction_type=call` signed-URL `200`/`401` & WSS host validation, 16 kHz PCM16 round-trip & RIFF stripping, Dubbing `editor_flow=false` & SSRF, pure-Node ZIP extraction), `v2-routes.test.ts` & `v3-routes.test.ts` (`10/10` `/api/health`, `403`/`503`/`400` guards) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`20` routes, `/` `162 kB` / `264 kB` First Load JS, `5.7s`) |
+| E2E Tests | `npm run test:e2e` | Passed | **14/14 Playwright tests passed** (`11.1s`, desktop + mobile), incl. Dictate → Study Studio handoff, Viva Tutor, Dubbing planner, and 10/10 Product Matrix |
+| Stage A — Dictate (Live) | `POST /v2/dictate` | Passed | `1,420 ms`, req `20261225_f4002f7b-c244-4f4e-808d-19e375cd9abb`, `dictate-v1-2026-11-11`, billed **`₹0.07`** (`0.1 min`) |
+| Stage A — Doc AI Async (Live) | `GET /api/notes/doc-job` | Passed | `1,256 ms`, retrieved existing job `01a2acf1-5a4f-73b3-a5f4-63320e5fa435` verbatim via Central Directory ZIP reader (`₹0.00` extra) |
+| Stage B — Dubbing (Live) | `POST /dubbing/jobs` | Passed | `15s` EN→HI job `99c7d656-ca1e-477b-81b3-a5e789eceb33` `completed` (`editor_flow=false`), `303,990`B MP4 (`1280×720`, `15.00s`, `-21.0 dB` mean / `-2.0 dB` max; `₹10.00` pending settlement) |
+| Stage B — Samvaad v3 Re-test (Live) | `GET /api/app-runtime/.../url?interaction_type=call&version=3` | **Passed** | Signed URL **`HTTP 200` (`768 ms`, `ref: 8dfa6ceb-ec40-439e-b166-3b661ccc32ed`)**, `interaction_id: 20261225/ec460e64-21:10:35-aw1899dd`, sent `1,628` PCM16 frames, received **`48.95s` clear speech** (`-19.4 dB` mean / `-1.0 dB` max, `780,601` non-zero samples), `2` `user_interrupt` barge-ins, `4` live transcripts, and seamless EN→HI `chmod 600` explanation (`₹3.50`, 1 pulse). *(Prior run #1 `a12b2179-...`, `₹3.50`, revealed the `interaction_connected` wait bug, fixed via `ws.onopen` streaming.)* |
+| Client Bundle & Package Audit | `.next/static` + `public-release-v3` | Passed | `V3_FINAL_CLIENT_HITS=0`; `public-release-v3` (`186` files, MIT `LICENSE`, `.env.local` excluded, `5` private literals checked incl. `SARVAM_API_KEY`, `SARVAM_VOICE_AGENT_API_KEY`, and all 3 Samvaad IDs): `0` real leaks (`1` synthetic redaction fixture in `adapters.test.ts`) |
+| V3 Screenshots | Captured | Passed | `e2e/screenshots/v3-{dictate,viva,dubbing,matrix}-{desktop,mobile}.png` |
+
 ## Option C — Complete 11-Language Expansion & Doc AI Verification (`feat/skillsathi-2`, Dec 25, 2026)
 
 | Check | Command / Source | Result | Details |

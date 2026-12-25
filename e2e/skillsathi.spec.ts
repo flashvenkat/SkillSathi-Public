@@ -480,4 +480,59 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       });
     }
   });
+
+  test("verifies SkillSathi 3.0 AI Lab: Dictate -> Study Studio, Viva Tutor, Dubbing planner, and 10-Product Matrix", async ({
+    page,
+  }, testInfo) => {
+    const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    await page.goto("/");
+    await page.getByRole("button", { name: "AI Lab" }).click();
+
+    // 1. Dictate note cleanup & handoff to Study Studio
+    await expect(page.getByTestId("v3-dictate-panel")).toBeVisible();
+    await page.getByRole("button", { name: /Clean & Format Note/i }).click();
+    await expect(page.getByTestId("v3-dictate-output")).toContainText("chmod 640");
+    await page.screenshot({
+      path: `e2e/screenshots/v3-dictate-${device}.png`,
+      fullPage: true,
+    });
+
+    // 2. Viva Voice Tutor (Voice Agents demo simulator)
+    await page.getByRole("tab", { name: "Viva Voice Tutor" }).click();
+    await page.getByRole("button", { name: "Start Viva Round" }).click();
+    await page.getByLabel("Viva answer").fill("chmod 777 is safe");
+    await page.getByRole("button", { name: "Reply" }).click();
+    await expect(page.getByText(/Misconception spotted/i)).toBeVisible();
+    await page.screenshot({
+      path: `e2e/screenshots/v3-viva-${device}.png`,
+      fullPage: true,
+    });
+
+    // 3. Content Studio Dubbing planner
+    await page.getByRole("tab", { name: "Micro-Video Dubbing" }).click();
+    await expect(page.getByTestId("v3-dub-cost")).toContainText("80.00");
+    await page.getByRole("button", { name: /Preview Dubbing Job/i }).click();
+    await expect(page.getByTestId("v3-dub-status")).toContainText("editor_flow locked to false");
+    await page.screenshot({
+      path: `e2e/screenshots/v3-dubbing-${device}.png`,
+      fullPage: true,
+    });
+
+    // 4. Honest 10-Product Matrix
+    await page.getByRole("tab", { name: "10-Product Matrix" }).click();
+    await expect(page.getByTestId("v3-matrix-panel")).toContainText("Sarvam Cowork");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow, `Horizontal overflow in V3 AI Lab (${device})`).toBe(false);
+    await page.screenshot({
+      path: `e2e/screenshots/v3-matrix-${device}.png`,
+      fullPage: true,
+    });
+
+    // Handoff smoke check from Dictate -> Study Studio
+    await page.getByRole("tab", { name: "Dictate Study Notes" }).click();
+    await page.getByRole("button", { name: "Send to Study Studio" }).click();
+    await expect(page.locator("#studio-notes")).toContainText("chmod 640");
+  });
 });

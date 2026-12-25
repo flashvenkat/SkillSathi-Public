@@ -21,11 +21,18 @@ import type { Lesson } from "@/lib/types";
 interface StudyStudioProps {
   language: PlatformLanguage;
   onLaunchLesson: (lesson: Lesson) => void;
+  initialTitle?: string;
+  initialMarkdown?: string;
 }
 
-export function StudyStudio({ language, onLaunchLesson }: StudyStudioProps) {
-  const [title, setTitle] = useState("");
-  const [markdown, setMarkdown] = useState("");
+export function StudyStudio({
+  language,
+  onLaunchLesson,
+  initialTitle = "",
+  initialMarkdown = "",
+}: StudyStudioProps) {
+  const [title, setTitle] = useState(initialTitle);
+  const [markdown, setMarkdown] = useState(initialMarkdown);
   const [parseNotice, setParseNotice] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
 

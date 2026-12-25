@@ -1,3 +1,2 @@
 # Install the authorized Sarvam Python SDK version matching your account access.
-# Example placeholder — set in your private deployment environment:
 # sarvamai==<authorized-version>
