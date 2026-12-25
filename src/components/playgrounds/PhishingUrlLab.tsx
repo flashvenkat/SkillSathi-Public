@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { CheckCircle2, GlobeLock, ShieldAlert } from "lucide-react";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
 import type { Language } from "@/lib/types";
 
 interface PhishingUrlLabProps {
-  language: Language;
+  language: PlatformLanguage;
 }
 
 interface UrlCase {
@@ -63,57 +65,20 @@ const URL_CASES: UrlCase[] = [
   },
 ];
 
-const LABELS: Record<
-  Language,
-  {
-    title: string;
-    subtitle: string;
-    badge: string;
-    safeBtn: string;
-    phishBtn: string;
-    domainLabel: string;
-    correctMsg: string;
-    wrongMsg: string;
-  }
-> = {
-  en: {
-    title: "Phishing URL Inspection Lab",
-    subtitle:
-      "Inspect each fictional non-clickable URL and classify it before clicking.",
-    badge: "Fictional domains • Non-clickable",
-    safeBtn: "Looks Safe",
-    phishBtn: "Suspicious / Phishing",
-    domainLabel: "Registrable domain:",
-    correctMsg: "Spot on!",
-    wrongMsg: "Look closer at the domain:",
-  },
-  hi: {
-    title: "फ़िशिंग URL जाँच लैब",
-    subtitle:
-      "हर काल्पनिक नॉन-क्लिकेबल URL की जाँच करें और बताएं कि वह सुरक्षित है या संदिग्ध।",
-    badge: "काल्पनिक डोमेन • क्लिक करने योग्य नहीं",
-    safeBtn: "सुरक्षित",
-    phishBtn: "संदिग्ध / फ़िशिंग",
-    domainLabel: "असली डोमेन:",
-    correctMsg: "बिल्कुल सही!",
-    wrongMsg: "डोमेन को ध्यान से देखें:",
-  },
-  te: {
-    title: "ఫిషింగ్ URL తనిఖీ ల్యాబ్",
-    subtitle:
-      "ప్రతి కల్పిత నాన్-క్లిక్కబుల్ URL ను పరిశీలించి అది సురక్షితమా లేక అనుమానాస్పదమా ఎంచుకోండి.",
-    badge: "కల్పిత డొమైన్లు • క్లిక్ చేయలేనివి",
-    safeBtn: "సురక్షితం",
-    phishBtn: "అనుమానాస్పదం / ఫిషింగ్",
-    domainLabel: "అసలు డొమైన్:",
-    correctMsg: "సరిగ్గా చెప్పారు!",
-    wrongMsg: "డొమైన్‌ను జాగ్రత్తగా చూడండి:",
-  },
-};
-
 export function PhishingUrlLab({ language }: PhishingUrlLabProps) {
   const [guesses, setGuesses] = useState<Record<string, "safe" | "phishing">>({});
-  const t = LABELS[language];
+  const coreLang = toCoreLanguage(language);
+  const p = getPlatformUiStrings(language).playgrounds;
+  const t = {
+    title: p.phishTitle,
+    subtitle: p.phishSubtitle,
+    badge: p.phishBadge,
+    safeBtn: p.phishSafeBtn,
+    phishBtn: p.phishPhishBtn,
+    domainLabel: p.phishDomainLabel,
+    correctMsg: p.phishCorrectMsg,
+    wrongMsg: p.phishWrongMsg,
+  };
 
   return (
     <section
@@ -200,7 +165,7 @@ export function PhishingUrlLab({ language }: PhishingUrlLabProps) {
                     <span className="font-semibold">
                       {isCorrect ? t.correctMsg : t.wrongMsg}{" "}
                     </span>
-                    <span>{item.reason[language]} </span>
+                    <span>{item.reason[coreLang]} </span>
                     <span className="font-mono text-[11px] text-ink-muted">
                       ({t.domainLabel} {item.registrableDomain})
                     </span>

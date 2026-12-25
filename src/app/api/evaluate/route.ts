@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getLessonById } from "@/lib/lessons";
+import { validateLesson } from "@/lib/lessons/schema";
 import { evaluateWithSarvam } from "@/lib/sarvam/adapters";
 import { getSarvamConfigStatus, SARVAM_LIMITS } from "@/lib/sarvam/config";
 import {
@@ -24,6 +25,7 @@ const EvaluateRequestSchema = z.object({
     .min(1)
     .max(SARVAM_LIMITS.evaluateMaxChars),
   requireLive: z.boolean().optional(),
+  customLesson: z.unknown().optional(),
 });
 
 export async function POST(request: Request) {
@@ -48,7 +50,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const lesson = getLessonById(parsed.data.lessonId);
+    let lesson = getLessonById(parsed.data.lessonId);
+    if (!lesson && parsed.data.lessonId.startsWith("custom-") && parsed.data.customLesson) {
+      const checked = validateLesson(parsed.data.customLesson);
+      if (checked.valid && checked.lesson) {
+        lesson = checked.lesson;
+      }
+    }
     if (!lesson) {
       return NextResponse.json(
         {
@@ -110,6 +118,7 @@ export async function POST(request: Request) {
         );
       }
 
+      const isCustom = !getLessonById(parsed.data.lessonId);
       const evaluation = await evaluateWithSarvam(
         lesson,
         parsed.data.language,
@@ -120,6 +129,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         authorized,
+        evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
         ...evaluation,
       });
     } finally {

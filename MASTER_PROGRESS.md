@@ -1,11 +1,13 @@
 # SkillSathi — Master Progress
 
 **Target Deadline**: December 29, 2026, 9:00 PM IST  
-**Current Checkpoint**: **FROZEN — Final Release `98056e9` Deployed & Verified on Render Free (Demo Mode)**
+**Current Checkpoint**: SkillSathi 2.0 Release Candidate Ready (`feat/skillsathi-2`; `109/109` tests passed; `887.41 Credits left` reconciled; `public-release-v2` clean-env verification next; private `master` @ `cebc6bf`, public `SkillSathi-Public` @ `6d18113`, and Render Free untouched)  
+**Detailed v2 Tracker**: [V2_PROGRESS.md](./V2_PROGRESS.md)  
+**Verified YouTube Demo**: https://youtu.be/mNYuTo9sFVA
 
 ## Key URLs
 
-- **Private GitHub Repository**: `https://github.com/flashvenkat/SkillSathi-Public` (`PRIVATE`)
+- **Private GitHub Repository**: `https://github.com/flashvenkat/SkillSathi` (`PRIVATE`)
 - **Live Render Free Deployment (Demo Mode)**: `https://skillsathi-c4zs.onrender.com` (commit `98056e9`, deploy `dep-dcmv5uks728c73ckss00`, `SARVAM_LIVE_ENABLED=false`, no `SARVAM_API_KEY`)
 
 ## Completed Phases
@@ -27,7 +29,7 @@
   - Passed full automated test suite: `lint` (0 warnings), `typecheck`, **44 Vitest tests (11 files)**, standalone `next build`, and **4 Playwright E2E tests** (desktop + mobile).
 
 - [x] **Final Release Push & Render Free Verification (`98056e9`)**:
-  - Passed final credential/confidential audit (`.env.local` excluded, `flashvenkat/SkillSathi-Public` confirmed `isPrivate: true`, zero real secrets or confidential details in public docs).
+  - Passed final credential/confidential audit (`.env.local` excluded, `flashvenkat/SkillSathi` confirmed `isPrivate: true`, zero real secrets or confidential details in public docs).
   - Pushed `98056e9` to private `origin/master` and redeployed Render Free (`dep-dcmv5uks728c73ckss00`, `1m 1s`, `$0/mo`, `SARVAM_LIVE_ENABLED=false`).
   - Verified live HTTPS `/api/health` (`200`, `966ms`, `mode: "demo"`, `keyConfigured: false`, `storageHealthy: true`), all 5 security headers, `/api/evaluate` demo `100`, `/api/tts` `400` at 501 chars, `/api/stt` `501`, `/api/demo-auth` `503`, desktop EN/HI/TE + `640 → 600` + quiz `5/5` + mastery `Demo-derived`, and mobile `390×844` (`overflow: false`).
   - **Disclosure**: Latest Telugu browser-to-WAV pipeline test (`20261225_daee87ab-1bea-4e88-b9a5-e704ac3cbbd7`) used English sample audio (`stt-capture.wav`) because no local Telugu speech WAV existed on disk. Native Telugu speech accuracy was verified earlier in Phase 8 (`20261225_136f4036-b67f-46f6-ad7e-06f466523d43`).

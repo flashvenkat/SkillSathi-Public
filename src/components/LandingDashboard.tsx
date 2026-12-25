@@ -1,99 +1,31 @@
 "use client";
 
-import { ArrowRight, BookOpen, CheckCircle2, Clock } from "lucide-react";
-import type {
-  Language,
-  Lesson,
-  LocalProgressStore,
-  ReviewBand,
-} from "@/lib/types";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, ShieldAlert } from "lucide-react";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings } from "@/lib/locales/platform-ui";
+import { computeVerifiedMasterySummary, isCustomLessonId } from "@/lib/mastery-utils";
+import type { Lesson, LocalProgressStore } from "@/lib/types";
 
 interface LandingDashboardProps {
   lessons: Lesson[];
-  language: Language;
+  language: PlatformLanguage;
   store: LocalProgressStore;
+  resolveTitle: (lesson: Lesson) => string;
+  resolveSummary: (lesson: Lesson) => string;
   onSelectLesson: (lessonId: string) => void;
 }
-
-const DASHBOARD_COPY: Record<
-  Language,
-  {
-    heroTitle: string;
-    heroSubtitle: string;
-    statsLessons: string;
-    statsStarted: string;
-    statsMastered: string;
-    startLesson: string;
-    continueLesson: string;
-    notStarted: string;
-    scorePrefix: string;
-    bands: Record<ReviewBand, string>;
-  }
-> = {
-  en: {
-    heroTitle: "Learn core technical skills in your own language.",
-    heroSubtitle:
-      "Read a focused micro-lesson, practice in an interactive lab, explain it back in English, Hindi, or Telugu, and lock in retention with a 5-question quiz.",
-    statsLessons: "Available Skills",
-    statsStarted: "In Progress",
-    statsMastered: "Mastered",
-    startLesson: "Start Skill",
-    continueLesson: "Continue Learning",
-    notStarted: "Not started yet",
-    scorePrefix: "Last score:",
-    bands: {
-      relearn: "Needs Review",
-      consolidate: "Consolidating",
-      mastered: "Mastered",
-    },
-  },
-  hi: {
-    heroTitle: "अपनी भाषा में मुख्य तकनीकी कौशल सीखें।",
-    heroSubtitle:
-      "माइक्रो-पाठ पढ़ें, इंटरैक्टिव लैब में अभ्यास करें, हिन्दी, अंग्रेज़ी या तेलुगु में अपने शब्दों में समझाएँ, और 5-प्रश्न क्विज़ से दक्षता पक्की करें।",
-    statsLessons: "उपलब्ध कौशल",
-    statsStarted: "जारी पाठ",
-    statsMastered: "दक्ष",
-    startLesson: "शुरू करें",
-    continueLesson: "सीखना जारी रखें",
-    notStarted: "अभी शुरू नहीं हुआ",
-    scorePrefix: "अंतिम स्कोर:",
-    bands: {
-      relearn: "रिव्यू आवश्यक",
-      consolidate: "मज़बूत हो रहा है",
-      mastered: "दक्ष",
-    },
-  },
-  te: {
-    heroTitle: "మీ స్వంత భాషలో కీలక టెక్నికల్ నైపుణ్యాలను నేర్చుకోండి.",
-    heroSubtitle:
-      "మైక్రో-పాఠం చదవండి, ఇంటరాక్టివ్ ల్యాబ్‌లో సాధన చేయండి, తెలుగు, ఇంగ్లీష్ లేదా హిందీలో వివరించండి మరియు 5-ప్రశ్నల క్విజ్‌తో నైపుణ్యాన్ని నిర్ధారించుకోండి.",
-    statsLessons: "అందుబాటులో ఉన్న నైపుణ్యాలు",
-    statsStarted: "కొనసాగుతున్నవి",
-    statsMastered: "నైపుణ్యం పొందినవి",
-    startLesson: "ప్రారంభించండి",
-    continueLesson: "నేర్చుకోవడం కొనసాగించండి",
-    notStarted: "ఇంకా ప్రారంభించలేదు",
-    scorePrefix: "చివరి స్కోర్:",
-    bands: {
-      relearn: "రివ్యూ అవసరం",
-      consolidate: "బలపడుతోంది",
-      mastered: "నైపుణ్యం",
-    },
-  },
-};
 
 export function LandingDashboard({
   lessons,
   language,
   store,
+  resolveTitle,
+  resolveSummary,
   onSelectLesson,
 }: LandingDashboardProps) {
-  const copy = DASHBOARD_COPY[language];
-  const startedCount = Object.keys(store.lessons).length;
-  const masteredCount = Object.values(store.lessons).filter(
-    (r) => r.review.band === "mastered"
-  ).length;
+  const ui = getPlatformUiStrings(language);
+  const copy = ui.dashboard;
+  const summary = computeVerifiedMasterySummary(store);
 
   return (
     <div className="space-y-6">
@@ -110,31 +42,43 @@ export function LandingDashboard({
             <p className="text-xs font-medium text-ink-subtle">
               {copy.statsLessons}
             </p>
-            <p className="mt-1 text-xl font-bold text-ink">{lessons.length}</p>
+            <p className="mt-1 text-xl font-bold text-ink">{summary.builtinTotal}</p>
           </div>
           <div className="rounded-xl border border-paper-border bg-paper p-3.5">
             <p className="text-xs font-medium text-ink-subtle">
               {copy.statsStarted}
             </p>
-            <p className="mt-1 text-xl font-bold text-terracotta">
-              {startedCount}
+            <p
+              data-testid="verified-started-count"
+              className="mt-1 text-xl font-bold text-terracotta"
+            >
+              {summary.builtinStarted}
             </p>
           </div>
           <div className="rounded-xl border border-paper-border bg-paper p-3.5">
             <p className="text-xs font-medium text-ink-subtle">
               {copy.statsMastered}
             </p>
-            <p className="mt-1 text-xl font-bold text-forest">
-              {masteredCount}
+            <p
+              data-testid="verified-mastered-count"
+              className="mt-1 text-xl font-bold text-forest"
+            >
+              {summary.builtinMastered}/{summary.builtinTotal}
             </p>
           </div>
         </div>
+        {summary.customCount > 0 && (
+          <p className="mt-3 text-xs text-ink-subtle">
+            {ui.customExcludedNote} ({summary.customCount})
+          </p>
+        )}
       </section>
 
       <section aria-label={copy.statsLessons} className="grid gap-4 sm:grid-cols-3">
         {lessons.map((lesson) => {
           const record = store.lessons[lesson.id];
           const band = record?.review.band;
+          const isCustom = isCustomLessonId(lesson.id);
 
           return (
             <article
@@ -142,7 +86,7 @@ export function LandingDashboard({
               className="flex flex-col justify-between rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm transition-colors hover:border-terracotta-border"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs font-medium text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
                   <span className="rounded-full bg-paper-muted px-2.5 py-0.5 text-ink">
                     {lesson.topic}
                   </span>
@@ -152,11 +96,18 @@ export function LandingDashboard({
                   </span>
                 </div>
 
+                {isCustom && (
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre">
+                    <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                    {ui.customUnverifiedBadge}
+                  </p>
+                )}
+
                 <h3 className="mt-3 text-lg font-bold leading-snug text-ink">
-                  {lesson.title[language]}
+                  {resolveTitle(lesson)}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  {lesson.summary[language]}
+                  {resolveSummary(lesson)}
                 </p>
               </div>
 

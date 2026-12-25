@@ -344,4 +344,140 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     expect(captured.bitsPerSample).toBe(16);
     expect(captured.byteLength).toBeGreaterThanOrEqual(44 + 1600 * 2);
   });
+
+  test("verifies SkillSathi 2.0 Prism diagnostic card, LID script badge, and 11-language selector", async ({
+    page,
+  }, testInfo) => {
+    const prefix = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
+    await page.getByRole("button", { name: "2. Teach-Back" }).click();
+
+    // 11 languages present in Translate dropdown including Odia
+    const optionCount = await page.locator("#translate-target option").count();
+    expect(optionCount).toBe(11);
+    await expect(page.locator('#translate-target option[value="or"]')).toHaveText(/Odia/);
+
+    // Fill Hindi + chmod 777 misconception, detect script, and run Prism Check
+    await page
+      .getByLabel("Explain in Your Own Words")
+      .fill("Linux में हमेशा chmod 777 safe है।");
+    await page.getByRole("button", { name: "Detect Script" }).click();
+    await expect(page.getByTestId("detected-script-badge")).toContainText("Deva");
+
+    await page.getByRole("button", { name: "Prism Check" }).click();
+    await expect(page.getByTestId("prism-diagnostic-card")).toBeVisible();
+    await expect(page.getByTestId("prism-diagnostic-card")).toContainText(
+      "Avoid chmod 777"
+    );
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasOverflow).toBe(false);
+
+    await page.screenshot({
+      path: `e2e/screenshots/v2-${prefix}-prism-tools.png`,
+      fullPage: true,
+    });
+  });
+
+  test("completes Study Studio sample workflow -> gap analysis -> grounded lesson launch", async ({
+    page,
+  }, testInfo) => {
+    const prefix = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    await page.goto("/");
+    await page.getByRole("button", { name: "Study Studio" }).click();
+    await expect(page.getByRole("heading", { name: "Study Studio" })).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /Linux Permissions Cheat Sheet/i })
+      .click();
+    await expect(page.locator("#studio-notes")).toContainText("chmod 600");
+
+    await page.getByLabel("Semantic search query").fill("chmod 600 secrets");
+    await page.getByRole("button", { name: /Analyze & Find Gaps/i }).click();
+    await expect(page.getByTestId("studio-analysis-panel")).toBeVisible();
+    await expect(page.getByTestId("studio-analysis-panel")).toContainText("[Note §1]");
+
+    await page.getByRole("button", { name: /Generate Lesson & Quiz/i }).click();
+    await expect(page.getByTestId("studio-generated-lesson")).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasOverflow).toBe(false);
+
+    await page.screenshot({
+      path: `e2e/screenshots/v2-${prefix}-study-studio.png`,
+      fullPage: true,
+    });
+
+    await page.getByRole("button", { name: /Launch in SkillSathi Loop/i }).click();
+    await expect(page.getByText(/\[Note §1\]/).first()).toBeVisible();
+
+    // Complete Teach-Back (Prism Check) -> Quiz -> Mastery for the generated lesson
+    await page.getByRole("button", { name: "2. Teach-Back" }).click();
+    await page
+      .getByLabel("Explain in Your Own Words")
+      .fill("chmod 600 protects secret keys and chmod 640 is for team configs.");
+    await page.getByRole("button", { name: "Prism Check" }).click();
+    await expect(page.getByTestId("prism-diagnostic-card")).toBeVisible();
+
+    await page.getByRole("button", { name: /Continue to 5-Question Quiz/i }).click();
+    // Answer all 5 questions (radio buttons) and verify grading + Mastery tab
+    const radios = page.locator('input[type="radio"]');
+    const radioCount = await radios.count();
+    expect(radioCount).toBe(20); // 5 questions x 4 options
+    for (let i = 0; i < 5; i += 1) {
+      await page.locator(`fieldset`).nth(i).locator('input[type="radio"]').first().check();
+    }
+    await page.getByRole("button", { name: "Grade Quiz" }).click();
+    await expect(page.getByText(/Quiz Results:/)).toBeVisible();
+
+    await page.getByRole("button", { name: /Update Mastery/i }).click();
+    await expect(page.getByText("Custom / Unverified Rubric").first()).toBeVisible();
+  });
+
+  test("switches across all 11 Indian languages + English with zero overflow and captures desktop & mobile screenshots", async ({
+    page,
+  }, testInfo) => {
+    const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    const allLangs: Array<{ code: string; expectedAiChip: boolean; titlePattern: RegExp }> = [
+      { code: "en", expectedAiChip: false, titlePattern: /Linux File Permissions/i },
+      { code: "hi", expectedAiChip: false, titlePattern: /[\u0900-\u097F]/ },
+      { code: "te", expectedAiChip: false, titlePattern: /[\u0C00-\u0C7F]/ },
+      { code: "ta", expectedAiChip: true, titlePattern: /[\u0B80-\u0BFF]/ },
+      { code: "kn", expectedAiChip: true, titlePattern: /[\u0C80-\u0CFF]/ },
+      { code: "ml", expectedAiChip: true, titlePattern: /[\u0D00-\u0D7F]/ },
+      { code: "mr", expectedAiChip: true, titlePattern: /[\u0900-\u097F]/ },
+      { code: "bn", expectedAiChip: true, titlePattern: /[\u0980-\u09FF]/ },
+      { code: "gu", expectedAiChip: true, titlePattern: /[\u0A80-\u0AFF]/ },
+      { code: "pa", expectedAiChip: true, titlePattern: /[\u0A00-\u0A7F]/ },
+      { code: "or", expectedAiChip: true, titlePattern: /[\u0B00-\u0B7F]/ },
+    ];
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
+
+    const select = page.getByTestId("platform-language-select");
+    for (const lang of allLangs) {
+      await select.selectOption(lang.code);
+      await expect(page.getByTestId("lesson-title-heading")).toHaveText(lang.titlePattern);
+      if (lang.expectedAiChip) {
+        await expect(page.getByTestId("ai-translated-badge")).toBeVisible();
+      } else {
+        await expect(page.getByTestId("ai-translated-badge")).toHaveCount(0);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow, `Horizontal overflow in ${lang.code} (${device})`).toBe(false);
+
+      await page.screenshot({
+        path: `e2e/screenshots/lang-${lang.code}-${device}.png`,
+        fullPage: false,
+      });
+    }
+  });
 });

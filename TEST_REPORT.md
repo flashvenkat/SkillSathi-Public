@@ -3,6 +3,60 @@
 **Date**: December 25, 2026  
 **Environment**: Windows, Node.js `v24.12.0`, npm `11.7.0`, Python `3.12.10` (local `.venv-sarvam-tts`), Docker `29.10.2` (WSL2 `Ubuntu`, v2)
 
+## Option C — Complete 11-Language Expansion & Doc AI Verification (`feat/skillsathi-2`, Dec 25, 2026)
+
+| Check | Command / Source | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` (`submission-assets` excluded) |
+| Unit & Security Tests | `npm run test` | Passed | **20 test files, 97 tests passed** (`2.03s`), incl. `all-locales.test.ts` (all 8 packs `146/146`, script checks, token integrity, zero stray fences, custom-rubric isolation) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`3.3s`, `/` `144 kB`, First Load JS `247 kB`, all 8 packs bundled offline) |
+| E2E Tests | `npm run test:e2e` | Passed | **12/12 Playwright tests passed** (`11.0s`, desktop + mobile), incl. switching all 11 languages with zero overflow |
+| Locale Screenshots | Captured | Passed | `22` files: `e2e/screenshots/lang-{en,hi,te,ta,kn,ml,mr,bn,gu,pa,or}-{desktop,mobile}.png` |
+| Document AI E2E | Indus Job `01a2acf1-...` | Passed | `200 completed`, ZIP `1,314` bytes downloaded, extracted Markdown matched PDF verbatim (`₹0.50`) |
+| 7-Language Translation | `scripts/translate-option-c.ts` | Passed | `kn, ml, mr, bn, gu, pa, or` (`od-IN`), `56` requests, `86,408` chars, `146/146` each, `0` token issues, `0` mismatch batches; `16` stray boundary fences cleaned locally (`0` remaining); Tamil reused |
+| Indus Spend (Read-Only) | `/billing` & `/usage` | Verified | Option C spend: **`₹184.36`** (≤ `190` cap); total org spend **`₹212.59`**; settled balance **`887.41 Credits left`** (`1,100.00 - 212.59`) |
+| Semantic Token Audit | All 8 packs (`88` checks) | Passed | `88/88` critical tokens preserved (`chmod`, `eval(user_input)`, `int('abc')`, `https://`); fixed 1 Odia phrasing nuance (`ପାକେଟ୍` → `ପ୍ୟାଡ୍‌ଲକ୍`) |
+| Confidentiality Audit | `.next/static` + `public-release-v2` | Passed | `CLIENT_BUNDLE_HITS=0`, `PUBLIC_RELEASE_V2_FILES=164`, `AUDIT_HITS=0`, MIT `LICENSE` preserved |
+| Live Safety Flag | `.env.local` | Verified | `SARVAM_LIVE_ENABLED=false` |
+
+## SkillSathi 2.0 Day 3 Preparation Verification (`feat/skillsathi-2`, Dec 25, 2026)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` |
+| Unit & Security Tests | `npm run test` | Passed | **18 test files, 92 tests passed** (`2.12s`), adding `v2-hardening.test.ts` (15 tests) & `v2-coverage.test.ts` (8 tests) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`2.8s`, `/` `73.7 kB`, First Load JS `177 kB`) |
+| E2E Tests | `npm run test:e2e` | Passed | **10/10 Playwright tests passed** (`10.5s`, desktop + mobile), incl. complete Study Studio → Teach-Back (Prism) → Quiz → Mastery loop |
+| Confidentiality Audit | Source + `.next/static` + `public-release-v2` | Passed | `CLIENT_BUNDLE_HITS=0`, `0` real confidential/secret hits across `125` sanitized files |
+
+## SkillSathi 2.0 Day 2 Offline Verification (`feat/skillsathi-2`, Dec 25, 2026)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Translation Dry-Run | `npx tsx scripts/translate-lessons.ts` | Passed | `146` EN strings, `11,102` chars/lang, `88,816` chars across 8 Indic langs, `100` masked tokens verified (`₹0`) |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` |
+| Unit & Security Tests | `npm run test` | Passed | **16 test files, 69 tests passed** (`1.83s`), adding `study-studio.test.ts` (4 tests) & `notes-routes.test.ts` (3 tests) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`/` `73.5 kB`, First Load JS `176 kB`, 12 API routes) |
+| E2E Tests | `npm run test:e2e` | Passed | **10/10 Playwright tests passed** (`9.3s`, desktop + mobile), incl. complete Study Studio workflow |
+| Prod Dependency Audit | `npm audit --omit=dev --audit-level=critical` | Passed | `AUDIT_EXIT=0` (zero new deps; only existing build-time `postcss <=8.5.22` in `next@15.5.31`) |
+| Client Bundle Scan | `.next/static` regex audit | Passed | `BUNDLE_HITS=0` |
+| Screenshots | Captured | Passed | `e2e/screenshots/v2-desktop-study-studio.png`, `e2e/screenshots/v2-mobile-study-studio.png` |
+
+## SkillSathi 2.0 Day 1 Offline Verification (`feat/skillsathi-2`, Dec 25, 2026)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` |
+| Unit & Security Tests | `npm run test` | Passed | **14 test files, 62 tests passed** (`2.63s`), adding `v2-adapters.test.ts` (9 tests) & `v2-routes.test.ts` (3 tests) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`/` `69.8 kB`, First Load JS `173 kB`, 7 lazy Indic variable Noto fonts) |
+| E2E Tests | `npm run test:e2e` | Passed | **8/8 Playwright tests passed** (`9.9s`, desktop + mobile), adding Prism diagnostic + LID + 11-language selector |
+| Confidentiality Audit | Regex + bundle scan | Passed | `NEW_FILES_CONFIDENTIAL_HITS=0`, `CLIENT_BUNDLE_CONFIDENTIAL_HITS=0` |
+| Screenshots | Captured | Passed | `e2e/screenshots/v2-desktop-prism-tools.png`, `e2e/screenshots/v2-mobile-prism-tools.png` |
+
 ## Final Browser STT Fix & 3-Request Live Verification (December 25, 2026)
 
 Root cause of the earlier browser `MediaRecorder` `HTTP 400`: outbound `FormData` in `src/lib/sarvam/adapters.ts` forwarded Chromium's parameterized `Content-Type: audio/webm;codecs=opus` header and hardcoded `teachback.webm` across formats. Fix: added client-side 16 kHz mono 16-bit PCM WAV conversion (`src/lib/audio/pcm-wav.ts`), fixed stale `recordingSeconds` closure using `recordingStartedAtRef`, normalized outbound MIME types and filename extensions, rejected `0`-byte audio locally, and added safe HTTP `400` diagnostics with secret redaction.
@@ -44,7 +98,7 @@ Root cause of the earlier browser `MediaRecorder` `HTTP 400`: outbound `FormData
 | Security Headers (HTTPS) | Passed | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), geolocation=(), microphone=(self)`, `X-DNS-Prefetch-Control: off` |
 | API Routes (Demo) | Passed | `/api/evaluate` (`200`, `demo`, `100`), `/api/tts` (`400` at 501 chars), `/api/stt` (`501`, `transcript: null`), `/api/demo-auth` (`503`) |
 | Production Playwright E2E | Passed | EN/HI/TE switching, Linux `640 → 600` playground, `Demo Mode Active` banner, teach-back `100/100`, quiz `5/5`, mastery `Demo-derived`, mobile `390×844` (`overflow: false`) |
-| Repo Privacy | Verified | `flashvenkat/SkillSathi-Public` remains `PRIVATE` |
+| Repo Privacy | Verified | `flashvenkat/SkillSathi` remains `PRIVATE` |
 
 ## Five-Request Multilingual Live Smoke Test (Executed & Verified)
 

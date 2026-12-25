@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Mic, Square, Volume2, X } from "lucide-react";
+import { Loader2, Mic, Languages, Sparkles, Square, Volume2, X } from "lucide-react";
 import { convertBlobToPcm16Wav } from "@/lib/audio/pcm-wav";
+import { LANGUAGE_REGISTRY, type PlatformLanguage } from "@/lib/languages";
 import { DemoAccessBanner } from "@/components/DemoAccessBanner";
-import type { Language, Lesson, TeachBackEvaluation } from "@/lib/types";
-import { UI_STRINGS } from "@/lib/ui-strings";
+import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
+import type { LocalizedLessonView } from "@/lib/locales/types";
+import type { PrismDiagnostic } from "@/lib/sarvam/prism";
+import type { TeachBackEvaluation } from "@/lib/types";
 
 interface TeachBackPanelProps {
-  lesson: Lesson;
-  language: Language;
+  lessonView: LocalizedLessonView;
+  language: PlatformLanguage;
   evaluation: TeachBackEvaluation | null;
   onEvaluated: (result: TeachBackEvaluation) => void;
   onContinue: () => void;
@@ -18,66 +21,18 @@ interface TeachBackPanelProps {
 const MAX_RECORDING_SECONDS = 30;
 const WAVEFORM_BAR_COUNT = 18;
 
-const VOICE_COPY: Record<
-  Language,
-  {
-    consentText: string;
-    recordBtn: string;
-    processingBtn: string;
-    stopBtn: string;
-    cancelBtn: string;
-    cancelledMsg: string;
-    micDeniedMsg: string;
-    liveBadge: string;
-  }
-> = {
-  en: {
-    consentText:
-      "I consent to send recorded audio to Sarvam AI for transcription when live voice is enabled (up to 30s; never stored by SkillSathi).",
-    recordBtn: "Explain Using Voice (Max 30s)",
-    processingBtn: "Processing...",
-    stopBtn: "Stop & Transcribe",
-    cancelBtn: "Cancel",
-    cancelledMsg: "Recording cancelled.",
-    micDeniedMsg:
-      "Microphone permission denied or unavailable. Please type your explanation below.",
-    liveBadge: "Live Sarvam AI",
-  },
-  hi: {
-    consentText:
-      "लाइव वॉइस सक्रिय होने पर मैं रिकॉर्ड किए गए ऑडियो को Sarvam AI पर भेजने की सहमति देता/देती हूँ (अधिकतम 30 सेकंड; SkillSathi इसे सेव नहीं करता)।",
-    recordBtn: "आवाज़ से समझाएँ (अधिकतम 30s)",
-    processingBtn: "प्रोसेस हो रहा है...",
-    stopBtn: "रोकें और लिखें",
-    cancelBtn: "रद्द करें",
-    cancelledMsg: "रिकॉर्डिंग रद्द कर दी गई।",
-    micDeniedMsg:
-      "माइक्रोफ़ोन अनुमति नहीं मिली या उपलब्ध नहीं है। कृपया नीचे टाइप करें।",
-    liveBadge: "लाइव Sarvam AI",
-  },
-  te: {
-    consentText:
-      "లైవ్ వాయిస్ ఆన్‌లో ఉన్నప్పుడు రికార్డ్ చేసిన ఆడియోను Sarvam AI కు పంపడానికి నేను అంగీకరిస్తున్నాను (గరిష్టంగా 30 సెకన్లు; SkillSathi సేవ్ చేయదు).",
-    recordBtn: "వాయిస్‌తో వివరించండి (గరిష్టం 30s)",
-    processingBtn: "ప్రాసెస్ చేస్తోంది...",
-    stopBtn: "ఆపి ట్రాన్స్‌క్రైబ్ చేయండి",
-    cancelBtn: "రద్దు చేయండి",
-    cancelledMsg: "రికార్డింగ్ రద్దు చేయబడింది.",
-    micDeniedMsg:
-      "మైక్రోఫోన్ అనుమతి నిరాకరించబడింది లేదా అందుబాటులో లేదు. దయచేసి క్రింద టైప్ చేయండి.",
-    liveBadge: "లైవ్ Sarvam AI",
-  },
-};
-
 export function TeachBackPanel({
-  lesson,
+  lessonView,
   language,
   evaluation,
   onEvaluated,
   onContinue,
 }: TeachBackPanelProps) {
-  const ui = UI_STRINGS[language].teachBack;
-  const v = VOICE_COPY[language];
+  const lesson = lessonView.rawLesson;
+  const coreLang = toCoreLanguage(language);
+  const fullUi = getPlatformUiStrings(language);
+  const ui = fullUi.teachBack;
+  const v = fullUi.voice;
   const [explanation, setExplanation] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +51,14 @@ export function TeachBackPanel({
   const [isSynthesizing, setIsSynthesizing] = useState(false);
   const [ttsNotice, setTtsNotice] = useState<string | null>(null);
   const [ttsAudioUrl, setTtsAudioUrl] = useState<string | null>(null);
+
+  // SkillSathi 2.0: Prism diagnostic + language tools (LID / Translate / Transliterate)
+  const [prismDiagnostic, setPrismDiagnostic] = useState<PrismDiagnostic | null>(null);
+  const [isRunningPrism, setIsRunningPrism] = useState(false);
+  const [detectedScript, setDetectedScript] = useState<string | null>(null);
+  const [translateTarget, setTranslateTarget] = useState<PlatformLanguage>("ta");
+  const [toolNotice, setToolNotice] = useState<string | null>(null);
+  const [translatedPreview, setTranslatedPreview] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -280,7 +243,7 @@ export function TeachBackPanel({
       };
       const ext = extMap[normalizedType] ?? "webm";
       const formData = new FormData();
-      formData.append("language", language);
+      formData.append("language", coreLang);
       formData.append("durationSeconds", String(durationSeconds));
       formData.append("file", blob, `teachback.${ext}`);
 
@@ -330,8 +293,9 @@ export function TeachBackPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           lessonId: lesson.id,
-          language,
+          language: coreLang,
           explanation: explanation.trim(),
+          ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
         }),
       });
 
@@ -366,8 +330,8 @@ export function TeachBackPanel({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          language,
-          text: lesson.summary[language].slice(0, 300),
+          language: coreLang,
+          text: lessonView.summary.slice(0, 300),
         }),
       });
       const data = (await response.json()) as {
@@ -396,19 +360,143 @@ export function TeachBackPanel({
     }
   }
 
+  async function handlePrismCheck() {
+    if (!explanation.trim()) return;
+    setIsRunningPrism(true);
+    setError(null);
+    setToolNotice(null);
+    try {
+      const response = await fetch("/api/prism-evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: lesson.id,
+          language: coreLang,
+          explanation: explanation.trim(),
+          ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
+        }),
+      });
+      const data = (await response.json()) as TeachBackEvaluation & {
+        ok?: boolean;
+        diagnostic?: PrismDiagnostic;
+        error?: string;
+      };
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "Prism diagnostic failed.");
+        return;
+      }
+      if (data.diagnostic) setPrismDiagnostic(data.diagnostic);
+      onEvaluated(data);
+    } catch {
+      setError("Network error while running Prism check.");
+    } finally {
+      setIsRunningPrism(false);
+    }
+  }
+
+  async function handleDetectScript() {
+    if (!explanation.trim()) return;
+    setToolNotice(null);
+    try {
+      const res = await fetch("/api/lid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: explanation.trim().slice(0, 500) }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        languageCode?: string;
+        scriptCode?: string;
+        mode?: string;
+        message?: string;
+      };
+      if (data.ok && data.languageCode) {
+        setDetectedScript(`${data.scriptCode ?? "?"} · ${data.languageCode} (${data.mode ?? "demo"})`);
+      } else {
+        setToolNotice(data.message ?? "Could not detect script.");
+      }
+    } catch {
+      setToolNotice("Unable to reach language detection endpoint.");
+    }
+  }
+
+  async function handleTranslatePreview() {
+    const sourceText = evaluation?.summary[coreLang] ?? explanation.trim();
+    if (!sourceText) return;
+    setToolNotice(null);
+    setTranslatedPreview(null);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: (evaluation?.summary[coreLang] ?? explanation.trim()).slice(0, 1000),
+          sourceLanguage: language,
+          targetLanguage: translateTarget,
+          maskCode: true,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        translatedText?: string | null;
+        message?: string;
+      };
+      if (data.translatedText) {
+        setTranslatedPreview(data.translatedText);
+      }
+      setToolNotice(data.message ?? "Translation check completed.");
+    } catch {
+      setToolNotice("Unable to reach translation endpoint.");
+    }
+  }
+
+  async function handleTransliteratePreview() {
+    if (!explanation.trim()) return;
+    setToolNotice(null);
+    try {
+      const res = await fetch("/api/transliterate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: explanation.trim().slice(0, 500),
+          sourceLanguage: language,
+          targetLanguage: translateTarget,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        transliteratedText?: string | null;
+        message?: string;
+      };
+      if (data.transliteratedText) {
+        setTranslatedPreview(data.transliteratedText);
+      }
+      setToolNotice(data.message ?? "Transliteration check completed.");
+    } catch {
+      setToolNotice("Unable to reach transliteration endpoint.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <DemoAccessBanner language={language} />
       <section className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+            {lessonView.isAiTranslated && (
+              <span className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre">
+                {fullUi.aiTranslatedBadge}
+              </span>
+            )}
+          </div>
           <span className="rounded-full border border-ochre-border bg-ochre-soft px-3 py-1 text-xs font-semibold text-ochre">
             {ui.demoBadge}
           </span>
         </div>
 
         <p className="mt-2 text-base leading-relaxed text-ink">
-          {lesson.teachBackPrompt[language]}
+          {lessonView.teachBackPrompt}
         </p>
         <p className="mt-3 rounded-lg border border-paper-border bg-paper-muted px-3.5 py-2.5 text-xs text-ink-muted">
           {ui.privacyNotice}
@@ -538,15 +626,100 @@ export function TeachBackPanel({
             <span className="text-xs text-ink-subtle">
               {ui.charCount(explanation.trim().length)}
             </span>
-            <button
-              type="submit"
-              disabled={isSubmitting || explanation.trim().length === 0}
-              className="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSubmitting ? ui.evaluating : ui.submitButton}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrismCheck}
+                disabled={isRunningPrism || isSubmitting || explanation.trim().length === 0}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-2.5 text-sm font-semibold text-terracotta transition-colors hover:bg-paper-muted disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isRunningPrism ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{isRunningPrism ? "Checking..." : "Prism Check"}</span>
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || explanation.trim().length === 0}
+                className="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting ? ui.evaluating : ui.submitButton}
+              </button>
+            </div>
           </div>
         </form>
+
+        {/* Compact SkillSathi 2.0 Multilingual Tools (LID + Translate + Transliterate) */}
+        <div
+          data-testid="v2-language-tools"
+          className="mt-4 rounded-xl border border-paper-border bg-paper p-3.5"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+              <Languages className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+              <span>11-Language Tools:</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleDetectScript}
+              disabled={!explanation.trim()}
+              className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted disabled:opacity-50"
+            >
+              Detect Script
+            </button>
+            <label htmlFor="translate-target" className="sr-only">
+              Target language
+            </label>
+            <select
+              id="translate-target"
+              value={translateTarget}
+              onChange={(e) => setTranslateTarget(e.target.value as PlatformLanguage)}
+              className="rounded-md border border-paper-border bg-paper-card px-2 py-1 text-xs text-ink"
+            >
+              {LANGUAGE_REGISTRY.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.nativeName} ({lang.nameEn}){lang.lessonStatus === "verified" ? " ✓" : ""}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleTranslatePreview}
+              disabled={!explanation.trim() && !evaluation}
+              className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted disabled:opacity-50"
+            >
+              Translate
+            </button>
+            <button
+              type="button"
+              onClick={handleTransliteratePreview}
+              disabled={!explanation.trim()}
+              className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted disabled:opacity-50"
+            >
+              Transliterate
+            </button>
+            {detectedScript && (
+              <span
+                data-testid="detected-script-badge"
+                className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest"
+              >
+                {detectedScript}
+              </span>
+            )}
+          </div>
+          {toolNotice && (
+            <p role="status" className="mt-2 text-xs text-ink-muted">
+              {toolNotice}
+            </p>
+          )}
+          {translatedPreview && (
+            <p className="mt-2 rounded-lg border border-paper-border bg-paper-card px-3 py-2 text-sm text-ink">
+              {translatedPreview}
+            </p>
+          )}
+        </div>
 
         {error && (
           <p
@@ -573,17 +746,17 @@ export function TeachBackPanel({
           </div>
 
           <p className="mt-3 text-base font-medium text-ink">
-            {evaluation.summary[language]}
+            {evaluation.summary[coreLang]}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            {evaluation.disclaimer[language]}
+            {evaluation.disclaimer[coreLang]}
           </p>
 
           <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-ink-muted">
             {ui.rubricHeading}
           </h3>
           <ul className="mt-3 space-y-2.5">
-            {lesson.rubric.map((item) => {
+            {lessonView.rubric.map((item) => {
               const result = evaluation.rubricResults.find(
                 (r) => r.criterionId === item.id
               );
@@ -600,10 +773,10 @@ export function TeachBackPanel({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-ink">
-                        {item.title[language]}
+                        {item.title}
                       </p>
                       <p className="mt-1 text-xs text-ink-muted">
-                        {result?.note[language] ?? item.description[language]}
+                        {result?.note[coreLang] ?? item.description}
                       </p>
                     </div>
                     <span
@@ -620,6 +793,41 @@ export function TeachBackPanel({
               );
             })}
           </ul>
+
+          {prismDiagnostic && (
+            <div
+              data-testid="prism-diagnostic-card"
+              className="mt-4 rounded-lg border border-terracotta-border bg-terracotta-soft/40 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-terracotta">
+                  {prismDiagnostic.engine === "prism"
+                    ? "Sarvam Prism Diagnostic"
+                    : "Prism Diagnostic (Demo Heuristic)"}
+                </span>
+                <span className="text-xs font-semibold text-ink">
+                  Clarity: {prismDiagnostic.clarityBand.value}/{prismDiagnostic.clarityBand.max}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-ink">
+                {prismDiagnostic.misconception.tip}
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {prismDiagnostic.rubricProbabilities.map((p) => (
+                  <span
+                    key={p.criterionId}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      p.met
+                        ? "border border-forest-border bg-forest-soft text-forest"
+                        : "border border-paper-border bg-paper-card text-ink-muted"
+                    }`}
+                  >
+                    {p.criterionId}: {Math.round(p.probability * 100)}%
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 

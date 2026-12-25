@@ -1,8 +1,7 @@
 """
-Isolated Python TTS bridge using the configured sarvamai Python SDK.
-Reads JSON request from stdin, reads SARVAM_API_KEY and TTS model/speaker
-identifiers from environment variables, enforces 500-char limit and 90s
-timeout, and writes JSON response to stdout.
+Isolated Python TTS bridge using pinned the authorized Sarvam Python SDK.
+Reads JSON request from stdin, reads SARVAM_API_KEY from environment,
+enforces 500-char limit and 90s timeout, and writes JSON response to stdout.
 Never prints or logs API keys or raw learner text.
 """
 
@@ -14,29 +13,22 @@ from sarvamai import SarvamAI
 MAX_CHARS = 500
 TIMEOUT_SECONDS = 90.0
 
+FLASH_SPEAKERS = {
+    "en-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_EN", ""),
+    "hi-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_HI", ""),
+    "te-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_TE", ""),
+}
 
-def _get_flash_speaker(language_code: str) -> str:
-    mapping = {
-        "en-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_EN", "").strip(),
-        "hi-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_HI", "").strip(),
-        "te-IN": os.environ.get("SARVAM_TTS_SPEAKER_FLASH_TE", "").strip(),
-    }
-    return mapping.get(language_code, "")
+EXPRESSIVE_SPEAKERS = {
+    "en-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPR_EN", ""),
+    "hi-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPR_HI", ""),
+    "te-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPR_TE", ""),
+}
 
-
-def _get_expressive_speaker(language_code: str) -> str:
-    mapping = {
-        "en-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPRESSIVE_EN", "").strip(),
-        "hi-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPRESSIVE_HI", "").strip(),
-        "te-IN": os.environ.get("SARVAM_TTS_SPEAKER_EXPRESSIVE_TE", "").strip(),
-    }
-    return mapping.get(language_code, "")
-
-
-def _get_model(variant: str) -> str:
-    if variant == "expressive":
-        return os.environ.get("SARVAM_TTS_MODEL_EXPRESSIVE", "").strip()
-    return os.environ.get("SARVAM_TTS_MODEL_FLASH", "").strip()
+MODEL_BY_VARIANT = {
+    "flash": os.environ.get("SARVAM_TTS_MODEL_FLASH", "sarvam-latest-tts"),
+    "expressive": os.environ.get("SARVAM_TTS_MODEL_EXPRESSIVE", "sarvam-latest-tts"),
+}
 
 
 def main() -> int:
@@ -83,7 +75,7 @@ def main() -> int:
         )
         return 1
 
-    if language_code not in ("en-IN", "hi-IN", "te-IN"):
+    if language_code not in FLASH_SPEAKERS:
         print(
             json.dumps(
                 {
@@ -95,27 +87,15 @@ def main() -> int:
         )
         return 1
 
-    if variant not in ("flash", "expressive"):
+    if variant not in MODEL_BY_VARIANT:
         variant = "flash"
 
-    model = _get_model(variant)
+    model = MODEL_BY_VARIANT[variant]
     speaker = (
-        _get_expressive_speaker(language_code)
+        EXPRESSIVE_SPEAKERS[language_code]
         if variant == "expressive"
-        else _get_flash_speaker(language_code)
+        else FLASH_SPEAKERS[language_code]
     )
-
-    if not model or not speaker:
-        print(
-            json.dumps(
-                {
-                    "ok": False,
-                    "error_type": "config_error",
-                    "message": "TTS model and speaker environment variables are not configured.",
-                }
-            )
-        )
-        return 1
 
     try:
         client = SarvamAI(

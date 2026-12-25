@@ -5,46 +5,26 @@ import { Loader2, Mic, Volume2 } from "lucide-react";
 import { LinuxPermissionPlayground } from "@/components/playgrounds/LinuxPermissionPlayground";
 import { PhishingUrlLab } from "@/components/playgrounds/PhishingUrlLab";
 import { PythonValidationSimulator } from "@/components/playgrounds/PythonValidationSimulator";
-import type { Language, Lesson } from "@/lib/types";
-import { UI_STRINGS } from "@/lib/ui-strings";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
+import type { LocalizedLessonView } from "@/lib/locales/types";
 
 interface LessonViewerProps {
-  lesson: Lesson;
-  language: Language;
+  lessonView: LocalizedLessonView;
+  language: PlatformLanguage;
   onContinue: () => void;
 }
 
-const VOICE_CTA: Record<
-  Language,
-  { listenBtn: string; explainVoiceBtn: string; demoTtsNote: string }
-> = {
-  en: {
-    listenBtn: "Listen to Lesson",
-    explainVoiceBtn: "Explain Using Voice",
-    demoTtsNote:
-      "TTS boundary checked in demo mode (Sarvam's latest TTS model, 500-char limit). Live audio is pending API activation.",
-  },
-  hi: {
-    listenBtn: "पाठ सुनें",
-    explainVoiceBtn: "आवाज़ से समझाएँ",
-    demoTtsNote:
-      "TTS डेमो मोड में जाँचा गया (500-अक्षर सीमा)। लाइव ऑडियो API सक्रिय होने पर चलेगा।",
-  },
-  te: {
-    listenBtn: "పాఠం వినండి",
-    explainVoiceBtn: "వాయిస్‌తో వివరించండి",
-    demoTtsNote:
-      "TTS డెమో మోడ్‌లో తనిఖీ చేయబడింది (500-అక్షరాల పరిమితి). లైవ్ ఆడియో API యాక్టివేషన్ తర్వాత వస్తుంది.",
-  },
-};
-
 export function LessonViewer({
-  lesson,
+  lessonView,
   language,
   onContinue,
 }: LessonViewerProps) {
-  const ui = UI_STRINGS[language].lesson;
-  const voiceUi = VOICE_CTA[language];
+  const fullUi = getPlatformUiStrings(language);
+  const ui = fullUi.lesson;
+  const voiceUi = fullUi.lessonVoice;
+  const coreLang = toCoreLanguage(language);
+
   const [isTtsLoading, setIsTtsLoading] = useState(false);
   const [ttsStatus, setTtsStatus] = useState<string | null>(null);
   const [ttsAudioUrl, setTtsAudioUrl] = useState<string | null>(null);
@@ -57,8 +37,8 @@ export function LessonViewer({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          language,
-          text: lesson.summary[language].slice(0, 500),
+          language: coreLang,
+          text: lessonView.summary.slice(0, 500),
         }),
       });
       const data = (await res.json()) as {
@@ -89,16 +69,29 @@ export function LessonViewer({
     <article className="space-y-6">
       <header className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
-          <span className="rounded-full bg-paper-muted px-3 py-1 text-ink">
-            {lesson.topic}
-          </span>
-          <span>{ui.estimatedMinutes(lesson.estimatedMinutes)}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-paper-muted px-3 py-1 text-ink">
+              {lessonView.topic}
+            </span>
+            {lessonView.isAiTranslated && (
+              <span
+                data-testid="ai-translated-badge"
+                className="rounded-full border border-ochre-border bg-ochre-soft px-2.5 py-0.5 text-[11px] font-semibold text-ochre"
+              >
+                {fullUi.aiTranslatedBadge}
+              </span>
+            )}
+          </div>
+          <span>{ui.estimatedMinutes(lessonView.estimatedMinutes)}</span>
         </div>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          {lesson.title[language]}
+        <h2
+          data-testid="lesson-title-heading"
+          className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+        >
+          {lessonView.title}
         </h2>
         <p className="mt-2 text-base leading-relaxed text-ink-muted">
-          {lesson.summary[language]}
+          {lessonView.summary}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -141,16 +134,16 @@ export function LessonViewer({
       </header>
 
       <div className="space-y-4">
-        {lesson.sections.map((section) => (
+        {lessonView.sections.map((section) => (
           <section
             key={section.id}
             className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6"
           >
             <h3 className="text-lg font-semibold text-ink">
-              {section.title[language]}
+              {section.title}
             </h3>
             <p className="mt-2 text-base leading-relaxed text-ink-muted">
-              {section.body[language]}
+              {section.body}
             </p>
             {section.codeExample && (
               <div className="mt-4 overflow-hidden rounded-lg border border-paper-border bg-[#231F1C] text-[#FAF6EE]">
@@ -159,7 +152,7 @@ export function LessonViewer({
                 </pre>
                 {section.codeCaption && (
                   <p className="border-t border-[#3A342F] bg-[#2B2622] px-4 py-2 text-xs text-[#DFD5C8]">
-                    {section.codeCaption[language]}
+                    {section.codeCaption}
                   </p>
                 )}
               </div>
@@ -170,13 +163,13 @@ export function LessonViewer({
 
       {/* Interactive Playground per Lesson */}
       <div id="interactive-playground">
-        {lesson.id === "linux-permissions-01" && (
+        {lessonView.id === "linux-permissions-01" && (
           <LinuxPermissionPlayground language={language} />
         )}
-        {lesson.id === "python-validation-01" && (
+        {lessonView.id === "python-validation-01" && (
           <PythonValidationSimulator language={language} />
         )}
-        {lesson.id === "phishing-urls-01" && (
+        {lessonView.id === "phishing-urls-01" && (
           <PhishingUrlLab language={language} />
         )}
       </div>
@@ -186,19 +179,17 @@ export function LessonViewer({
           {ui.practicalExamples}
         </h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-1">
-          {lesson.practicalExamples.map((ex) => (
+          {lessonView.practicalExamples.map((ex) => (
             <div
               key={ex.id}
               className="rounded-lg border border-paper-border bg-paper p-4"
             >
-              <p className="text-sm font-semibold text-ink">
-                {ex.title[language]}
-              </p>
+              <p className="text-sm font-semibold text-ink">{ex.title}</p>
               <pre className="mt-2 overflow-x-auto rounded bg-[#231F1C] px-3 py-2 font-mono text-sm text-[#FAF6EE]">
                 <code>{ex.command}</code>
               </pre>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                {ex.explanation[language]}
+                {ex.explanation}
               </p>
             </div>
           ))}
@@ -208,17 +199,15 @@ export function LessonViewer({
       <section className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
         <h3 className="text-lg font-semibold text-ink">{ui.commonMistakes}</h3>
         <div className="mt-4 space-y-3">
-          {lesson.commonMistakes.map((item) => (
+          {lessonView.commonMistakes.map((item) => (
             <div
               key={item.id}
               className="rounded-lg border border-terracotta-border bg-terracotta-soft/50 p-4"
             >
-              <p className="text-sm font-semibold text-ink">
-                {item.mistake[language]}
-              </p>
+              <p className="text-sm font-semibold text-ink">{item.mistake}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
                 <span className="font-semibold text-forest">{ui.fixLabel} </span>
-                {item.fix[language]}
+                {item.fix}
               </p>
             </div>
           ))}

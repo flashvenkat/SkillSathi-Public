@@ -75,7 +75,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       learn: "1. Micro-Lesson",
       teachBack: "2. Teach-Back",
       quiz: "3. Quiz",
-      progress: "4. Mastery & Review",
+      progress: "4. Mastery",
     },
     lesson: {
       estimatedMinutes: (mins) => `${mins} min read`,
@@ -151,7 +151,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       learn: "1. माइक्रो-पाठ",
       teachBack: "2. अपने शब्दों में समझाएँ",
       quiz: "3. क्विज़",
-      progress: "4. प्रगति और रिव्यू",
+      progress: "4. प्रगति",
     },
     lesson: {
       estimatedMinutes: (mins) => `${mins} मिनट का पाठ`,
@@ -227,7 +227,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       learn: "1. మైక్రో-పాఠం",
       teachBack: "2. మీ మాటల్లో వివరించండి",
       quiz: "3. క్విజ్",
-      progress: "4. పురోగతి & రివ్యూ",
+      progress: "4. పురోగతి",
     },
     lesson: {
       estimatedMinutes: (mins) => `${mins} నిమిషాల పాఠం`,

@@ -1,72 +1,45 @@
 "use client";
 
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings, toIntlLocale } from "@/lib/locales/platform-ui";
+import { computeVerifiedMasterySummary, isCustomLessonId } from "@/lib/mastery-utils";
 import type {
-  Language,
   Lesson,
   LessonProgressRecord,
   LocalProgressStore,
 } from "@/lib/types";
-import { UI_STRINGS } from "@/lib/ui-strings";
 
 interface ProgressDashboardProps {
-  language: Language;
+  language: PlatformLanguage;
   lessons: Lesson[];
   store: LocalProgressStore;
   record: LessonProgressRecord | undefined;
+  resolveTitle: (lesson: Lesson) => string;
   onReset: () => void;
   resetNotice: boolean;
 }
-
-const MASTERY_LABELS: Record<
-  Language,
-  {
-    skillOverview: string;
-    demoDerived: string;
-    liveEvaluated: string;
-    notStarted: string;
-  }
-> = {
-  en: {
-    skillOverview: "Skill Mastery Breakdown",
-    demoDerived: "Demo-derived",
-    liveEvaluated: "Live Sarvam AI",
-    notStarted: "Not started",
-  },
-  hi: {
-    skillOverview: "कौशल दक्षता विवरण",
-    demoDerived: "डेमो-आधारित",
-    liveEvaluated: "लाइव Sarvam AI",
-    notStarted: "शुरू नहीं हुआ",
-  },
-  te: {
-    skillOverview: "నైపుణ్య పురోగతి వివరాలు",
-    demoDerived: "డెమో ఆధారితం",
-    liveEvaluated: "లైవ్ Sarvam AI",
-    notStarted: "ప్రారంభించలేదు",
-  },
-};
 
 export function ProgressDashboard({
   language,
   lessons,
   store,
   record,
+  resolveTitle,
   onReset,
   resetNotice,
 }: ProgressDashboardProps) {
-  const ui = UI_STRINGS[language].progress;
-  const ml = MASTERY_LABELS[language];
+  const fullUi = getPlatformUiStrings(language);
+  const ui = fullUi.progress;
+  const ml = fullUi.masteryBreakdown;
+  const summary = computeVerifiedMasterySummary(store);
 
   function formatDue(rec: LessonProgressRecord): string {
     if (rec.review.band === "relearn") return ui.immediateReview;
-    return new Date(rec.review.dueAt).toLocaleDateString(
-      language === "hi" ? "hi-IN" : language === "te" ? "te-IN" : "en-IN",
-      {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }
-    );
+    return new Date(rec.review.dueAt).toLocaleDateString(toIntlLocale(language), {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   }
 
   return (
@@ -83,6 +56,14 @@ export function ProgressDashboard({
           </button>
         </div>
 
+        <p className="mt-2 text-xs font-medium text-ink-muted">
+          {fullUi.dashboard.statsMastered}:{" "}
+          <strong className="text-forest">
+            {summary.builtinMastered}/{summary.builtinTotal}
+          </strong>
+          {summary.customCount > 0 ? ` • ${fullUi.customExcludedNote}` : ""}
+        </p>
+
         {resetNotice && (
           <p
             role="status"
@@ -97,14 +78,16 @@ export function ProgressDashboard({
         ) : (
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border border-paper-border bg-paper p-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   {ui.bandLabel}
                 </p>
                 <span className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre">
-                  {record.evaluationMode === "live"
-                    ? ml.liveEvaluated
-                    : ml.demoDerived}
+                  {record.evaluationTrust === "custom_untrusted" || isCustomLessonId(record.lessonId)
+                    ? fullUi.customUnverifiedBadge
+                    : record.evaluationMode === "live"
+                      ? ml.liveEvaluated
+                      : ml.demoDerived}
                 </span>
               </div>
               <p className="mt-1 text-base font-bold text-ink">
@@ -155,6 +138,7 @@ export function ProgressDashboard({
             {lessons.map((lesson) => {
               const rec = store.lessons[lesson.id];
               const pct = rec ? rec.review.lastScore : 0;
+              const isCustom = isCustomLessonId(lesson.id);
               return (
                 <div
                   key={lesson.id}
@@ -162,7 +146,12 @@ export function ProgressDashboard({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium text-ink">
-                      {lesson.title[language]}
+                      {resolveTitle(lesson)}{" "}
+                      {isCustom && (
+                        <span className="ml-1 rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[10px] font-semibold text-ochre">
+                          {fullUi.customUnverifiedBadge}
+                        </span>
+                      )}
                     </span>
                     {rec ? (
                       <span className="text-xs font-semibold text-terracotta">
@@ -178,9 +167,11 @@ export function ProgressDashboard({
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-paper-muted">
                     <div
                       className={`h-full rounded-full ${
-                        rec?.review.band === "mastered"
-                          ? "bg-forest"
-                          : "bg-terracotta"
+                        isCustom
+                          ? "bg-ochre"
+                          : rec?.review.band === "mastered"
+                            ? "bg-forest"
+                            : "bg-terracotta"
                       }`}
                       style={{ width: `${pct}%` }}
                     />

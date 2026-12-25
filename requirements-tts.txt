@@ -1,3 +1,3 @@
-# Install your authorized Sarvam Python TTS SDK version for live TTS mode.
-# Offline learning, playgrounds, quizzes, and demo mode work without live credentials.
-sarvamai
+# Install the authorized Sarvam Python SDK version matching your account access.
+# Example placeholder — set in your private deployment environment:
+# sarvamai==<authorized-version>

@@ -2,31 +2,34 @@
 
 import { useState } from "react";
 import { gradeQuiz } from "@/lib/grading";
-import type { Language, Lesson, QuizGradeResult } from "@/lib/types";
-import { UI_STRINGS } from "@/lib/ui-strings";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings } from "@/lib/locales/platform-ui";
+import type { LocalizedLessonView } from "@/lib/locales/types";
+import type { QuizGradeResult } from "@/lib/types";
 
 interface QuizPanelProps {
-  lesson: Lesson;
-  language: Language;
+  lessonView: LocalizedLessonView;
+  language: PlatformLanguage;
   gradeResult: QuizGradeResult | null;
   onGraded: (result: QuizGradeResult) => void;
   onViewProgress: () => void;
 }
 
 export function QuizPanel({
-  lesson,
+  lessonView,
   language,
   gradeResult,
   onGraded,
   onViewProgress,
 }: QuizPanelProps) {
-  const ui = UI_STRINGS[language].quiz;
+  const fullUi = getPlatformUiStrings(language);
+  const ui = fullUi.quiz;
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
-  const answeredCount = lesson.quiz.questions.filter(
+  const answeredCount = lessonView.quizQuestions.filter(
     (q) => Boolean(answers[q.id])
   ).length;
-  const totalCount = lesson.quiz.questions.length;
+  const totalCount = lessonView.quizQuestions.length;
   const progressPct = Math.round((answeredCount / totalCount) * 100);
 
   function handleSelect(questionId: string, optionId: string) {
@@ -35,7 +38,7 @@ export function QuizPanel({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const result = gradeQuiz(lesson, answers);
+    const result = gradeQuiz(lessonView.rawLesson, answers);
     onGraded(result);
   }
 
@@ -43,7 +46,14 @@ export function QuizPanel({
     <form onSubmit={handleSubmit} className="space-y-6">
       <header className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+            {lessonView.isAiTranslated && (
+              <span className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre">
+                {fullUi.aiTranslatedBadge}
+              </span>
+            )}
+          </div>
           <span className="font-mono text-xs font-semibold text-ink-muted">
             {answeredCount}/{totalCount}
           </span>
@@ -67,7 +77,7 @@ export function QuizPanel({
       </header>
 
       <div className="space-y-4">
-        {lesson.quiz.questions.map((question, index) => {
+        {lessonView.quizQuestions.map((question, index) => {
           const qResult = gradeResult?.questionResults.find(
             (r) => r.questionId === question.id
           );
@@ -78,7 +88,7 @@ export function QuizPanel({
               className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm"
             >
               <legend className="text-base font-semibold text-ink">
-                {index + 1}. {question.prompt[language]}
+                {index + 1}. {question.prompt}
               </legend>
 
               <div className="mt-4 space-y-2.5">
@@ -101,9 +111,7 @@ export function QuizPanel({
                         onChange={() => handleSelect(question.id, option.id)}
                         className="mt-0.5 h-4 w-4 accent-[#C24E2D]"
                       />
-                      <span className="leading-relaxed">
-                        {option.text[language]}
-                      </span>
+                      <span className="leading-relaxed">{option.text}</span>
                     </label>
                   );
                 })}
@@ -120,9 +128,7 @@ export function QuizPanel({
                   <p className="font-semibold">
                     {ui.statusLabels[qResult.status]}
                   </p>
-                  <p className="mt-1 text-ink-muted">
-                    {question.explanation[language]}
-                  </p>
+                  <p className="mt-1 text-ink-muted">{question.explanation}</p>
                 </div>
               )}
             </fieldset>

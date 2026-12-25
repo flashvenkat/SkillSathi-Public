@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PlatformLanguageSchema, type PlatformLanguage } from "@/lib/languages";
 import {
   LanguageSchema,
   ReviewStateSchema,
@@ -13,6 +14,7 @@ const LessonProgressRecordSchema = z.object({
   lessonId: z.string().min(1),
   lastTeachBackScore: z.number().finite().min(0).max(100).nullable(),
   evaluationMode: z.enum(["demo", "live"]).nullable().optional(),
+  evaluationTrust: z.enum(["verified_builtin", "custom_untrusted"]).nullable().optional(),
   lastQuizResult: z
     .object({
       correctCount: z.number().int().min(0),
@@ -27,15 +29,18 @@ const LessonProgressRecordSchema = z.object({
 const LocalProgressStoreSchema = z.object({
   version: z.literal(1),
   language: LanguageSchema,
+  platformLanguage: PlatformLanguageSchema.optional(),
   lessons: z.record(z.string(), LessonProgressRecordSchema),
 });
 
 export function createDefaultProgressStore(
-  language: Language = "en"
+  language: Language = "en",
+  platformLanguage?: PlatformLanguage
 ): LocalProgressStore {
   return {
     version: 1,
     language,
+    platformLanguage: platformLanguage ?? language,
     lessons: {},
   };
 }
@@ -99,12 +104,14 @@ export function saveProgress(
 export function upsertLessonProgress(
   record: LessonProgressRecord,
   language?: Language,
-  customStorage?: StorageLike
+  customStorage?: StorageLike,
+  platformLanguage?: PlatformLanguage
 ): LocalProgressStore {
   const current = loadProgress(customStorage);
   const next: LocalProgressStore = {
     version: 1,
     language: language ?? current.language,
+    platformLanguage: platformLanguage ?? current.platformLanguage ?? language ?? current.language,
     lessons: {
       ...current.lessons,
       [record.lessonId]: record,

@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Lock, LogOut, ShieldCheck, Unlock } from "lucide-react";
+import type { PlatformLanguage } from "@/lib/languages";
+import { toCoreLanguage } from "@/lib/locales/platform-ui";
 import type { Language } from "@/lib/types";
 
 interface DemoAccessBannerProps {
-  language: Language;
+  language: PlatformLanguage;
 }
 
 interface AuthStatus {
@@ -83,7 +85,7 @@ const COPY: Record<
 };
 
 export function DemoAccessBanner({ language }: DemoAccessBannerProps) {
-  const c = COPY[language];
+  const c = COPY[toCoreLanguage(language)];
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [code, setCode] = useState("");

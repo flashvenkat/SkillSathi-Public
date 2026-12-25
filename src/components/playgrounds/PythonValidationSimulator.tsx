@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { CheckCircle2, Code2, XCircle } from "lucide-react";
-import type { Language } from "@/lib/types";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings } from "@/lib/locales/platform-ui";
 
 interface PythonValidationSimulatorProps {
-  language: Language;
+  language: PlatformLanguage;
 }
 
 interface SampleInput {
@@ -87,27 +88,6 @@ function simulateParseAge(raw: string): {
   };
 }
 
-const TITLES: Record<Language, { title: string; subtitle: string; badge: string }> = {
-  en: {
-    title: "Interactive Python Input Validation Simulator",
-    subtitle:
-      "Select a predefined safe test input to trace how explicit parsing and range checks handle it.",
-    badge: "Safe deterministic trace — no code execution",
-  },
-  hi: {
-    title: "इंटरैक्टिव Python इनपुट वैलिडेशन सिम्युलेटर",
-    subtitle:
-      "यह देखने के लिए पूर्व-निर्धारित इनपुट चुनें कि स्पष्ट पार्सिंग और रेंज जाँच कैसे काम करती है।",
-    badge: "सुरक्षित सिम्युलेटर — कोई कोड नहीं चलता",
-  },
-  te: {
-    title: "ఇంటరాక్టివ్ Python ఇన్‌పుట్ వాలిడేషన్ సిమ్యులేటర్",
-    subtitle:
-      "స్పష్టమైన పార్సింగ్ మరియు రేంజ్ తనిఖీలు ఎలా పనిచేస్తాయో చూడటానికి ఒక ఉదాహరణ ఎంచుకోండి.",
-    badge: "సురక్షిత సిమ్యులేటర్ — కోడ్ అమలు కాదు",
-  },
-};
-
 export function PythonValidationSimulator({
   language,
 }: PythonValidationSimulatorProps) {
@@ -115,7 +95,8 @@ export function PythonValidationSimulator({
   const currentSample =
     SAMPLES.find((s) => s.id === selectedId) ?? SAMPLES[0]!;
   const trace = simulateParseAge(currentSample.rawValue);
-  const t = TITLES[language];
+  const p = getPlatformUiStrings(language).playgrounds;
+  const t = { title: p.pythonTitle, subtitle: p.pythonSubtitle, badge: p.pythonBadge };
 
   return (
     <section

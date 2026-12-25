@@ -4,12 +4,23 @@ export const SARVAM_ENDPOINTS = {
   stt: "https://api.sarvam.ai/speech-to-text",
   tts: "https://api.sarvam.ai/text-to-speech",
   chat: "https://api.sarvam.ai/v2/chat/completions",
+  prism: "https://api.sarvam.ai/v2/systemone",
+  translate: "https://api.sarvam.ai/translate",
+  lid: "https://api.sarvam.ai/text-lid",
+  transliterate: "https://api.sarvam.ai/transliterate",
+  docAiParse: "https://api.sarvam.ai/doc-ai/v1/job/parse",
+  docAiExtract: "https://api.sarvam.ai/doc-ai/v1/job/extract",
+  embeddings: "https://api.sarvam.ai/v2/embeddings",
 } as const;
 
 export const SARVAM_MODELS = {
   stt: "saaras:v4",
   tts: process.env.SARVAM_TTS_MODEL?.trim() || "sarvam-latest-tts",
   chat: "sarvam-105b-conversations",
+  prism: "sarvam-prism",
+  translate: "sarvam-translate:v1",
+  translateMayura: "mayura:v1",
+  embeddings: "embeddinggemma-2",
 } as const;
 
 export const SARVAM_LIMITS = {
@@ -17,9 +28,17 @@ export const SARVAM_LIMITS = {
   sttMaxDurationSeconds: 30, // Sarvam REST STT limit
   ttsMaxChars: 500, // Per-request TTS cap
   evaluateMaxChars: 4000,
+  translateMaxChars: 2000, // sarvam-translate:v1
+  mayuraMaxChars: 1000, // mayura:v1
+  textLidMaxChars: 1000,
+  transliterateMaxChars: 1000,
+  docAiMaxBytes: 5 * 1024 * 1024,
+  docAiMaxPages: 5,
   sttTimeoutMs: 15_000,
   ttsTimeoutMs: 90_000, // Required 90s timeout for Sarvam's latest TTS model
   evaluateTimeoutMs: 20_000,
+  prismTimeoutMs: 30_000,
+  translateTimeoutMs: 15_000,
 } as const;
 
 export const SARVAM_LANGUAGE_CODES: Record<Language, string> = {

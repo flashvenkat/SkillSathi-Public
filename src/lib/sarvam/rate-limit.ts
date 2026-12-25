@@ -7,7 +7,16 @@ import path from "node:path";
  * for multi-instance or redeploy-proof hard quotas, use Redis or an API gateway.
  */
 
-export type RouteKind = "stt" | "tts" | "evaluate";
+export type RouteKind =
+  | "stt"
+  | "tts"
+  | "evaluate"
+  | "prism"
+  | "translate"
+  | "lid"
+  | "transliterate"
+  | "doc_ai"
+  | "embeddings";
 
 export interface UsageCounters {
   sttRequests: number;
@@ -198,7 +207,7 @@ export function checkAndAcquireRequestSlot(
   inFlightKeys.add(fullDedupe);
   if (route === "stt") counters.sttRequests += 1;
   if (route === "tts") counters.ttsRequests += 1;
-  if (route === "evaluate") counters.evaluateRequests += 1;
+  if (route === "evaluate" || route === "prism") counters.evaluateRequests += 1;
 
   return { allowed: true };
 }

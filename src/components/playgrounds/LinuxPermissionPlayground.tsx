@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { ShieldAlert, Terminal } from "lucide-react";
-import type { Language } from "@/lib/types";
+import type { PlatformLanguage } from "@/lib/languages";
+import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
 
 interface LinuxPermissionPlaygroundProps {
-  language: Language;
+  language: PlatformLanguage;
 }
+
+import type { Language } from "@/lib/types";
 
 type Role = "owner" | "group" | "others";
 type Bit = "r" | "w" | "x";
@@ -132,7 +135,22 @@ export function LinuxPermissionPlayground({
   language,
 }: LinuxPermissionPlaygroundProps) {
   const [matrix, setMatrix] = useState<Matrix>(INITIAL_MATRIX);
-  const t = LABELS[language];
+  const core = LABELS[toCoreLanguage(language)];
+  const p = getPlatformUiStrings(language).playgrounds;
+  const t = {
+    ...core,
+    title: p.linuxTitle,
+    subtitle: p.linuxSubtitle,
+    displayOnly: p.linuxDisplayOnly,
+    scopeHeader: p.linuxScopeHeader,
+    octalLabel: p.linuxOctalLabel,
+    symbolicLabel: p.linuxSymbolicLabel,
+    previewLabel: p.linuxPreviewLabel,
+    presetsLabel: p.linuxPresetsLabel,
+    warning777: p.linuxWarning777,
+    warningSecretGroup: p.linuxWarningSecretGroup,
+    safeNote: p.linuxSafeNote,
+  };
 
   const octal = `${calcOctalDigit(matrix.owner)}${calcOctalDigit(matrix.group)}${calcOctalDigit(matrix.others)}`;
   const symbolic = `-${calcSymbolicTriplet(matrix.owner)}${calcSymbolicTriplet(matrix.group)}${calcSymbolicTriplet(matrix.others)}`;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { LANGUAGE_REGISTRY } from "@/lib/languages";
 import {
   getSarvamConfigStatus,
   SARVAM_LIMITS,
@@ -22,20 +23,33 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: "skillsathi-api",
-    mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
-    isLive: false,
-    sarvam: {
-      keyConfigured: status.keyConfigured,
-      liveRequested: status.liveRequested,
-      liveReady: status.liveReady && !killSwitchActive,
-      killSwitchActive,
-      demoAuthConfigured,
-      liveVerified: false,
-      models: {
-        stt: SARVAM_MODELS.stt,
-        tts: "sarvam-latest-tts",
-        chat: SARVAM_MODELS.chat,
-      },
+      version: "2.0",
+      mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
+      isLive: false,
+      sarvam: {
+        keyConfigured: status.keyConfigured,
+        liveRequested: status.liveRequested,
+        liveReady: status.liveReady && !killSwitchActive,
+        killSwitchActive,
+        demoAuthConfigured,
+        liveVerified: false,
+        models: {
+          stt: SARVAM_MODELS.stt,
+          tts: "sarvam-latest-tts",
+          chat: SARVAM_MODELS.chat,
+          prism: SARVAM_MODELS.prism,
+          translate: SARVAM_MODELS.translate,
+          embeddings: SARVAM_MODELS.embeddings,
+        },
+        productStatus: {
+          liveVerified: ["stt", "tts", "chat", "prism", "translate", "docAi", "embeddings"],
+          supportingUtilitiesNotCounted: ["lid", "transliterate"],
+        },
+      supportedPlatformLanguages: LANGUAGE_REGISTRY.map((l) => ({
+        code: l.code,
+        sarvamCode: l.sarvamCode,
+        lessonStatus: l.lessonStatus,
+      })),
       limits: SARVAM_LIMITS,
       liveBudget,
       usage: getUsageCounters(),

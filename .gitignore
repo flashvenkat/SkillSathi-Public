@@ -33,8 +33,3 @@ next-env.d.ts
 # IDE & OS
 .DS_Store
 Thumbs.db
-
-# Playwright artifacts
-test-results/
-playwright-report/
-

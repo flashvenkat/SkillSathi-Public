@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PlatformLanguage } from "@/lib/languages";
 
 export const LanguageSchema = z.enum(["en", "hi", "te"]);
 export type Language = z.infer<typeof LanguageSchema>;
@@ -139,6 +140,7 @@ export interface LessonProgressRecord {
   lessonId: string;
   lastTeachBackScore: number | null;
   evaluationMode?: "demo" | "live" | null;
+  evaluationTrust?: "verified_builtin" | "custom_untrusted" | null;
   lastQuizResult: {
     correctCount: number;
     totalQuestions: number;
@@ -151,5 +153,6 @@ export interface LessonProgressRecord {
 export interface LocalProgressStore {
   version: 1;
   language: Language;
+  platformLanguage?: PlatformLanguage;
   lessons: Record<string, LessonProgressRecord>;
 }

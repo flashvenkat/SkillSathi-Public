@@ -1,7 +1,7 @@
 # SkillSathi — Final Hackathon Submission Kit
 
 **Release Preserved**: `98056e9` (live on Render Free at [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) in Demo Mode, deploy `dep-dcmv5uks728c73ckss00`, `SARVAM_LIVE_ENABLED=false`)  
-**Private Repository**: `https://github.com/flashvenkat/SkillSathi-Public` *(PRIVATE — do not make public until approved)*  
+**Private Repository**: `https://github.com/flashvenkat/SkillSathi` *(PRIVATE — do not make public until approved)*  
 **Target Deadline**: December 29, 2026, 21:00 IST
 
 ---
@@ -132,5 +132,5 @@ In the browser (`http://localhost:3000`):
 - [ ] Confirm **no** `.env.local`, Render secret pages, GitHub tokens, or API keys appear in any frame.
 - [ ] Upload `submission-assets/skillsathi-thumbnail.png` as the video/project cover.
 - [ ] Paste the title, short description, detailed description, and demo URL into the hackathon portal.
-- [ ] Only make `flashvenkat/SkillSathi-Public` public (separate from private AI Bridge) if and when you approve public release.
+- [ ] Only make `flashvenkat/SkillSathi` public (separate from private AI Bridge) if and when you approve public release.
 - [ ] Submit before **December 29, 2026, 21:00 IST**.

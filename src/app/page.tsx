@@ -1,14 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpenCheck, Check, LayoutGrid } from "lucide-react";
+import { BookOpenCheck, Check, LayoutGrid, Sparkles } from "lucide-react";
 import { LandingDashboard } from "@/components/LandingDashboard";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LessonViewer } from "@/components/LessonViewer";
 import { ProgressDashboard } from "@/components/ProgressDashboard";
 import { QuizPanel } from "@/components/QuizPanel";
+import { StudyStudio } from "@/components/StudyStudio";
 import { TeachBackPanel } from "@/components/TeachBackPanel";
+import { LANGUAGE_BY_CODE, type PlatformLanguage } from "@/lib/languages";
 import { LESSONS } from "@/lib/lessons";
+import {
+  buildLocalizedLessonView,
+  resolveLessonSummary,
+  resolveLessonTitle,
+} from "@/lib/locales/loader";
+import {
+  getPlatformUiStrings,
+  isAiTranslatedLanguage,
+  toCoreLanguage,
+} from "@/lib/locales/platform-ui";
+import { isCustomLessonId } from "@/lib/mastery-utils";
 import { scheduleReview } from "@/lib/review";
 import {
   createDefaultProgressStore,
@@ -18,31 +31,25 @@ import {
   upsertLessonProgress,
 } from "@/lib/storage";
 import type {
-  Language,
+  Lesson,
   LessonProgressRecord,
   LocalProgressStore,
   QuizGradeResult,
   TeachBackEvaluation,
 } from "@/lib/types";
-import { UI_STRINGS } from "@/lib/ui-strings";
 
-type ActiveTab = "dashboard" | "learn" | "teachBack" | "quiz" | "progress";
-
-const DASHBOARD_TAB_LABELS: Record<Language, string> = {
-  en: "Overview",
-  hi: "डैशबोर्ड",
-  te: "డ్యాష్‌బోర్డ్",
-};
+type ActiveTab = "dashboard" | "studio" | "learn" | "teachBack" | "quiz" | "progress";
 
 export default function HomePage() {
-  const [language, setLanguage] = useState<Language>("en");
+  const [platformLanguage, setPlatformLanguage] = useState<PlatformLanguage>("en");
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     LESSONS[0]?.id ?? "linux-permissions-01"
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
   const [store, setStore] = useState<LocalProgressStore>(() =>
-    createDefaultProgressStore("en")
+    createDefaultProgressStore("en", "en")
   );
+  const [customLessons, setCustomLessons] = useState<Lesson[]>([]);
   const [teachBackEval, setTeachBackEval] =
     useState<TeachBackEvaluation | null>(null);
   const [quizResult, setQuizResult] = useState<QuizGradeResult | null>(null);
@@ -51,24 +58,33 @@ export default function HomePage() {
   useEffect(() => {
     const loaded = loadProgress();
     setStore(loaded);
-    setLanguage(loaded.language);
+    setPlatformLanguage(loaded.platformLanguage ?? loaded.language);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = platformLanguage;
+  }, [platformLanguage]);
+
+  const allLessons = [...LESSONS, ...customLessons];
   const currentLesson =
-    LESSONS.find((l) => l.id === selectedLessonId) ?? LESSONS[0];
+    allLessons.find((l) => l.id === selectedLessonId) ?? LESSONS[0];
 
   if (!currentLesson) {
     return null;
   }
 
-  const ui = UI_STRINGS[language];
+  const ui = getPlatformUiStrings(platformLanguage);
+  const fontClass = LANGUAGE_BY_CODE[platformLanguage].fontClass;
+  const lessonView = buildLocalizedLessonView(currentLesson, platformLanguage);
   const currentRecord = store.lessons[currentLesson.id];
+  const showAiTranslatedChip = isAiTranslatedLanguage(platformLanguage);
 
-  function handleLanguageChange(nextLang: Language) {
-    setLanguage(nextLang);
+  function handleLanguageChange(nextLang: PlatformLanguage) {
+    setPlatformLanguage(nextLang);
     const updated: LocalProgressStore = {
       ...store,
-      language: nextLang,
+      language: toCoreLanguage(nextLang),
+      platformLanguage: nextLang,
     };
     setStore(updated);
     saveProgress(updated);
@@ -76,6 +92,17 @@ export default function HomePage() {
 
   function handleSelectLesson(lessonId: string) {
     setSelectedLessonId(lessonId);
+    setTeachBackEval(null);
+    setQuizResult(null);
+    setActiveTab("learn");
+  }
+
+  function handleLaunchCustomLesson(lesson: Lesson) {
+    setCustomLessons((prev) => {
+      const rest = prev.filter((l) => l.id !== lesson.id);
+      return [lesson, ...rest];
+    });
+    setSelectedLessonId(lesson.id);
     setTeachBackEval(null);
     setQuizResult(null);
     setActiveTab("learn");
@@ -96,10 +123,12 @@ export default function HomePage() {
       now,
     });
 
+    const isCustom = isCustomLessonId(currentLesson!.id);
     const record: LessonProgressRecord = {
       lessonId: currentLesson!.id,
       lastTeachBackScore: teachBackEval?.score ?? null,
       evaluationMode: teachBackEval ? (teachBackEval.isLive ? "live" : "demo") : null,
+      evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
       lastQuizResult: {
         correctCount: result.correctCount,
         totalQuestions: result.totalQuestions,
@@ -109,7 +138,12 @@ export default function HomePage() {
       updatedAt: now.toISOString(),
     };
 
-    const nextStore = upsertLessonProgress(record, language);
+    const nextStore = upsertLessonProgress(
+      record,
+      toCoreLanguage(platformLanguage),
+      undefined,
+      platformLanguage
+    );
     setStore(nextStore);
     setResetNotice(false);
   }
@@ -118,7 +152,8 @@ export default function HomePage() {
     const cleared = resetProgress();
     const preservedLangStore: LocalProgressStore = {
       ...cleared,
-      language,
+      language: toCoreLanguage(platformLanguage),
+      platformLanguage,
     };
     saveProgress(preservedLangStore);
     setStore(preservedLangStore);
@@ -128,7 +163,8 @@ export default function HomePage() {
   }
 
   const tabs: { id: ActiveTab; label: string }[] = [
-    { id: "dashboard", label: DASHBOARD_TAB_LABELS[language] },
+    { id: "dashboard", label: ui.dashboardTab },
+    { id: "studio", label: ui.studioTab },
     { id: "learn", label: ui.steps.learn },
     { id: "teachBack", label: ui.steps.teachBack },
     { id: "quiz", label: ui.steps.quiz },
@@ -136,14 +172,14 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
+    <div className={`min-h-screen overflow-x-hidden bg-paper text-ink ${fontClass}`}>
       <header className="border-b border-paper-border bg-paper-card">
         <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab("dashboard")}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-terracotta text-white shadow-sm"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-terracotta text-white shadow-sm"
               aria-label="SkillSathi Home"
             >
               <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
@@ -156,13 +192,21 @@ export default function HomePage() {
                 <span className="rounded-full border border-terracotta-border bg-terracotta-soft px-2.5 py-0.5 text-xs font-medium text-terracotta">
                   {ui.hackathonBadge}
                 </span>
+                {showAiTranslatedChip && (
+                  <span
+                    data-testid="header-ai-translated-chip"
+                    className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre"
+                  >
+                    {ui.aiTranslatedBadge}
+                  </span>
+                )}
               </div>
               <p className="mt-0.5 text-xs text-ink-muted">{ui.appTagline}</p>
             </div>
           </div>
 
           <LanguageSelector
-            language={language}
+            language={platformLanguage}
             label={ui.languageLabel}
             onChange={handleLanguageChange}
           />
@@ -173,7 +217,7 @@ export default function HomePage() {
         {/* Learning Journey Navigation */}
         <nav
           aria-label="Learning journey"
-          className="mb-5 grid grid-cols-2 gap-1.5 sm:mb-6 sm:grid-cols-5 sm:gap-2"
+          className="mb-5 grid grid-cols-2 gap-1.5 sm:mb-6 sm:flex sm:flex-wrap sm:items-stretch sm:gap-2"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -190,7 +234,7 @@ export default function HomePage() {
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? "step" : undefined}
                 data-stage-state={active ? "active" : completed ? "completed" : "pending"}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:px-3 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-1 sm:min-w-fit sm:px-3.5 sm:py-2.5 sm:text-sm ${
                   active
                     ? "border-terracotta bg-terracotta text-white shadow-sm"
                     : completed
@@ -201,23 +245,26 @@ export default function HomePage() {
                 {tab.id === "dashboard" && (
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
+                {tab.id === "studio" && (
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
                 {completed && (
                   <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span className="truncate">{tab.label}</span>
+                <span>{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Active Lesson Pill Selector when inside a lesson flow */}
-        {activeTab !== "dashboard" && (
+        {activeTab !== "dashboard" && activeTab !== "studio" && (
           <section aria-label={ui.lessonsHeading} className="mb-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                 {ui.lessonsHeading}:
               </span>
-              {LESSONS.map((lesson) => {
+              {allLessons.map((lesson) => {
                 const active = lesson.id === currentLesson.id;
                 return (
                   <button
@@ -235,7 +282,7 @@ export default function HomePage() {
                         : "border-paper-border bg-paper-card text-ink-muted hover:text-ink"
                     }`}
                   >
-                    {lesson.title[language]}
+                    {resolveLessonTitle(lesson, platformLanguage)}
                   </button>
                 );
               })}
@@ -245,25 +292,34 @@ export default function HomePage() {
 
         {activeTab === "dashboard" && (
           <LandingDashboard
-            lessons={LESSONS}
-            language={language}
+            lessons={allLessons}
+            language={platformLanguage}
             store={store}
+            resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
+            resolveSummary={(lesson) => resolveLessonSummary(lesson, platformLanguage)}
             onSelectLesson={handleSelectLesson}
+          />
+        )}
+
+        {activeTab === "studio" && (
+          <StudyStudio
+            language={platformLanguage}
+            onLaunchLesson={handleLaunchCustomLesson}
           />
         )}
 
         {activeTab === "learn" && (
           <LessonViewer
-            lesson={currentLesson}
-            language={language}
+            lessonView={lessonView}
+            language={platformLanguage}
             onContinue={() => setActiveTab("teachBack")}
           />
         )}
 
         {activeTab === "teachBack" && (
           <TeachBackPanel
-            lesson={currentLesson}
-            language={language}
+            lessonView={lessonView}
+            language={platformLanguage}
             evaluation={teachBackEval}
             onEvaluated={setTeachBackEval}
             onContinue={() => setActiveTab("quiz")}
@@ -272,8 +328,8 @@ export default function HomePage() {
 
         {activeTab === "quiz" && (
           <QuizPanel
-            lesson={currentLesson}
-            language={language}
+            lessonView={lessonView}
+            language={platformLanguage}
             gradeResult={quizResult}
             onGraded={handleQuizGraded}
             onViewProgress={() => setActiveTab("progress")}
@@ -282,10 +338,11 @@ export default function HomePage() {
 
         {activeTab === "progress" && (
           <ProgressDashboard
-            language={language}
-            lessons={LESSONS}
+            language={platformLanguage}
+            lessons={allLessons}
             store={store}
             record={currentRecord}
+            resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
             onReset={handleReset}
             resetNotice={resetNotice}
           />
