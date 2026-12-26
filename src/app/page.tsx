@@ -180,6 +180,12 @@ export default function HomePage() {
 
   return (
     <div className={`min-h-screen overflow-x-hidden bg-paper text-ink ${fontClass}`}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-terracotta focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       <header className="border-b border-paper-border bg-paper-card">
         <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">
@@ -220,7 +226,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Learning Journey Navigation */}
         <nav
           aria-label="Learning journey"
@@ -241,7 +247,7 @@ export default function HomePage() {
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? "step" : undefined}
                 data-stage-state={active ? "active" : completed ? "completed" : "pending"}
-                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-1 sm:min-w-fit sm:px-3.5 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-none sm:px-3.5 sm:py-2.5 sm:text-sm ${
                   active
                     ? "border-terracotta bg-terracotta text-white shadow-sm"
                     : completed
@@ -308,6 +314,8 @@ export default function HomePage() {
             resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
             resolveSummary={(lesson) => resolveLessonSummary(lesson, platformLanguage)}
             onSelectLesson={handleSelectLesson}
+            onOpenEvidence={() => setActiveTab("v3lab")}
+            onOpenStudio={() => setActiveTab("studio")}
           />
         )}
 
@@ -368,6 +376,10 @@ export default function HomePage() {
             resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
             onReset={handleReset}
             resetNotice={resetNotice}
+            onActionNavigate={(targetTab, targetLessonId) => {
+              if (targetLessonId) setSelectedLessonId(targetLessonId);
+              setActiveTab(targetTab);
+            }}
           />
         )}
       </main>

@@ -152,8 +152,11 @@ export function cleanupTypedStudyNotesDemo(rawText: string): string {
   if (!trimmed) return "";
 
   const cleaned = trimmed
-    .replace(/\b(um+|uh+|er+|ah+|like,|you know,)\b/gi, " ")
+    .replace(/,?\s*\b(um+|uh+|er+|ah+|like|you know|basically|kind of|sort of)\b\s*,?/gi, " ")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*,+/g, ",")
     .replace(/\s{2,}/g, " ")
+    .replace(/^[\s,.;:]+/, "")
     .trim();
 
   const sentences = cleaned
@@ -162,7 +165,7 @@ export function cleanupTypedStudyNotesDemo(rawText: string): string {
     .filter(Boolean);
 
   if (sentences.length <= 1) {
-    return `- ${cleaned}`;
+    return `- ${sentences[0] ?? cleaned}`;
   }
   return sentences.map((s) => `- ${s}`).join("\n");
 }

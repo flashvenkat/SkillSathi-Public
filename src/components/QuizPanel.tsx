@@ -7,6 +7,22 @@ import { getPlatformUiStrings } from "@/lib/locales/platform-ui";
 import type { LocalizedLessonView } from "@/lib/locales/types";
 import type { QuizGradeResult } from "@/lib/types";
 
+function renderInlineCode(text: string) {
+  const parts = text.split(/(`[^`]+`)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+      <code
+        key={idx}
+        className="rounded bg-paper-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink"
+      >
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  );
+}
+
 interface QuizPanelProps {
   lessonView: LocalizedLessonView;
   language: PlatformLanguage;
@@ -88,7 +104,7 @@ export function QuizPanel({
               className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm"
             >
               <legend className="text-base font-semibold text-ink">
-                {index + 1}. {question.prompt}
+                {index + 1}. {renderInlineCode(question.prompt)}
               </legend>
 
               <div className="mt-4 space-y-2.5">
@@ -111,7 +127,7 @@ export function QuizPanel({
                         onChange={() => handleSelect(question.id, option.id)}
                         className="mt-0.5 h-4 w-4 accent-[#C24E2D]"
                       />
-                      <span className="leading-relaxed">{option.text}</span>
+                      <span className="leading-relaxed">{renderInlineCode(option.text)}</span>
                     </label>
                   );
                 })}
@@ -128,7 +144,7 @@ export function QuizPanel({
                   <p className="font-semibold">
                     {ui.statusLabels[qResult.status]}
                   </p>
-                  <p className="mt-1 text-ink-muted">{question.explanation}</p>
+                  <p className="mt-1 text-ink-muted">{renderInlineCode(question.explanation)}</p>
                 </div>
               )}
             </fieldset>

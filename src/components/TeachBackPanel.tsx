@@ -263,7 +263,7 @@ export function TeachBackPanel({
         setExplanation((prev) =>
           prev.trim() ? `${prev.trim()} ${data.transcript}` : data.transcript!
         );
-        setVoiceStatus("Transcript added above — please review and edit before submitting.");
+        setVoiceStatus("Transcript added below — please review and edit before submitting.");
       } else {
         setVoiceStatus(
           data.message ??
@@ -631,6 +631,7 @@ export function TeachBackPanel({
                 type="button"
                 onClick={handlePrismCheck}
                 disabled={isRunningPrism || isSubmitting || explanation.trim().length === 0}
+                title="Checks for common misconceptions and highlights which concepts to strengthen before final grading."
                 className="inline-flex items-center gap-1.5 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-2.5 text-sm font-semibold text-terracotta transition-colors hover:bg-paper-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isRunningPrism ? (
@@ -813,18 +814,22 @@ export function TeachBackPanel({
                 {prismDiagnostic.misconception.tip}
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
-                {prismDiagnostic.rubricProbabilities.map((p) => (
-                  <span
-                    key={p.criterionId}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      p.met
-                        ? "border border-forest-border bg-forest-soft text-forest"
-                        : "border border-paper-border bg-paper-card text-ink-muted"
-                    }`}
-                  >
-                    {p.criterionId}: {Math.round(p.probability * 100)}%
-                  </span>
-                ))}
+                {prismDiagnostic.rubricProbabilities.map((p) => {
+                  const humanTitle =
+                    lessonView.rubric.find((r) => r.id === p.criterionId)?.title ?? p.criterionId;
+                  return (
+                    <span
+                      key={p.criterionId}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        p.met
+                          ? "border border-forest-border bg-forest-soft text-forest"
+                          : "border border-paper-border bg-paper-card text-ink-muted"
+                      }`}
+                    >
+                      {humanTitle}: {Math.round(p.probability * 100)}%
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}

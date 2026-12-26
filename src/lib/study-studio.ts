@@ -117,6 +117,14 @@ export function lexicalSimilarity(a: string, b: string): number {
   return overlap / Math.sqrt(setA.size * setB.size);
 }
 
+function truncateClean(text: string, maxLen = 140): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trimEnd()}…`;
+}
+
 export function extractConceptsAndGaps(chunks: readonly NoteChunk[]): ExtractedConcept[] {
   const concepts: ExtractedConcept[] = [];
   const seen = new Set<string>();
@@ -155,7 +163,7 @@ export function extractConceptsAndGaps(chunks: readonly NoteChunk[]): ExtractedC
         id: `concept-${concepts.length + 1}`,
         term: raw,
         sourceChunkId: chunk.id,
-        excerpt: chunk.text.slice(0, 140),
+        excerpt: truncateClean(chunk.text, 140),
         matchedLessonId: rounded >= 0.14 ? bestLessonId : null,
         similarityScore: rounded,
         status: rounded >= 0.18 ? "covered" : "gap",
@@ -171,7 +179,7 @@ export function extractConceptsAndGaps(chunks: readonly NoteChunk[]): ExtractedC
         id: `concept-${idx + 1}`,
         term: tok,
         sourceChunkId: chunks[0]!.id,
-        excerpt: chunks[0]!.text.slice(0, 140),
+        excerpt: truncateClean(chunks[0]!.text, 140),
         matchedLessonId: null,
         similarityScore: 0,
         status: "gap",

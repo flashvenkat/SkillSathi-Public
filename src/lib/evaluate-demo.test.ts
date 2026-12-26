@@ -52,4 +52,12 @@ describe("evaluateTeachBackDemo", () => {
     const resPhishing = evaluateTeachBackDemo(phishingUrls01, wrongPhishing);
     expect(resPhishing.score).toBeLessThanOrEqual(33);
   });
+
+  it("does not award 100/100 when Group/Others are omitted from a Linux explanation", () => {
+    const partial =
+      "r means read (4), w means write (2), x means execute (1). chmod 640 lets owner read/write.";
+    const res = evaluateTeachBackDemo(linuxPermissions01, partial);
+    expect(res.score).toBe(67);
+    expect(res.rubricResults.find((r) => r.criterionId === "rubric-ugo")?.met).toBe(false);
+  });
 });

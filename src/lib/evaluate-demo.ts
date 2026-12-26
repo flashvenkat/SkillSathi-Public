@@ -126,9 +126,33 @@ export function evaluateTeachBackDemo(
     const meaningfulStems = item.conceptStems.filter(
       (s) => s.length > 1 || s === "@" || s === "/"
     );
-    const matched = meaningfulStems.some((stem) =>
+    const matchedStems = meaningfulStems.filter((stem) =>
       normalized.includes(stem.toLowerCase())
     );
+    // For multi-part Linux criteria, require at least 2 distinct concept hits (or shorthand rwx/ugo)
+    // so mentioning only "owner" cannot earn full credit for Owner/Group/Others.
+    let matched = matchedStems.length > 0;
+    if (item.id === "rubric-ugo") {
+      const hasShorthand = /\bugo\b/i.test(normalized);
+      const distinctRoles = [
+        /\b(owner|user)\b|मालिक|యజమాని/i.test(normalized),
+        /\bgroup\b|समूह|సమూహం/i.test(normalized),
+        /\bothers?\b|अन्य|ఇతరులు/i.test(normalized),
+      ].filter(Boolean).length;
+      matched = hasShorthand || distinctRoles >= 2;
+    } else if (item.id === "rubric-rwx") {
+      const hasShorthand = /\brwx\b/i.test(normalized);
+      const distinctBits = [
+        /\bread\b|पढ़|చదవ/i.test(normalized),
+        /\bwrite\b|लिख|రాయ/i.test(normalized),
+        /\bexecute\b|चला|నడప|అమలు/i.test(normalized),
+      ].filter(Boolean).length;
+      matched = hasShorthand || distinctBits >= 2;
+    } else if (item.id === "rubric-chmod-640") {
+      matched =
+        /\b(640|600|750|least privilege|minimal|no access)\b|न्यूनतम|కనీస/i.test(normalized) ||
+        matchedStems.length >= 2;
+    }
 
     return {
       criterionId: item.id,

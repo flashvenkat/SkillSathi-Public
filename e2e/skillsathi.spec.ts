@@ -486,7 +486,8 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
   }, testInfo) => {
     const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
     await page.goto("/");
-    await page.getByRole("button", { name: "AI Lab" }).click();
+    await expect(page.getByTestId("recommended-next-cta")).toBeVisible();
+    await page.getByRole("button", { name: "AI Lab", exact: true }).click();
 
     // 1. Dictate note cleanup & handoff to Study Studio
     await expect(page.getByTestId("v3-dictate-panel")).toBeVisible();

@@ -163,6 +163,15 @@ function buildDemoPrismResult(
   const code = detectDemoMisconception(lesson.id, explanation);
   const metCount = demo.rubricResults.filter((r) => r.met).length;
   const clarityVal = metCount;
+  const tip =
+    code !== "none"
+      ? (MISCONCEPTION_TIPS[code] ?? MISCONCEPTION_TIPS.none!)
+      : metCount === 0
+        ? "No major misconception detected, but key concepts are still missing — try explaining each rubric point in your own words."
+        : metCount < lesson.rubric.length
+          ? `No major misconception detected (${metCount}/${lesson.rubric.length} points covered) — add the remaining point(s) highlighted below to strengthen your explanation.`
+          : MISCONCEPTION_TIPS.none!;
+
   return {
     ...demo,
     liveVerified: false,
@@ -177,7 +186,7 @@ function buildDemoPrismResult(
       misconception: {
         code,
         confidence: code === "none" ? 0.65 : 0.78,
-        tip: MISCONCEPTION_TIPS[code] ?? MISCONCEPTION_TIPS.none!,
+        tip,
       },
       clarityBand: {
         value: clarityVal,

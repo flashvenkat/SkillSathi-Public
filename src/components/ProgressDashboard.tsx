@@ -17,6 +17,7 @@ interface ProgressDashboardProps {
   resolveTitle: (lesson: Lesson) => string;
   onReset: () => void;
   resetNotice: boolean;
+  onActionNavigate?: (tab: "learn" | "teachBack" | "quiz", lessonId?: string) => void;
 }
 
 export function ProgressDashboard({
@@ -27,6 +28,7 @@ export function ProgressDashboard({
   resolveTitle,
   onReset,
   resetNotice,
+  onActionNavigate,
 }: ProgressDashboardProps) {
   const fullUi = getPlatformUiStrings(language);
   const ui = fullUi.progress;
@@ -125,6 +127,54 @@ export function ProgressDashboard({
                   ? `${record.lastQuizResult.correctCount}/${record.lastQuizResult.totalQuestions}`
                   : "—"}
               </p>
+            </div>
+          </div>
+        )}
+
+        {/* Actionable Personalized Revision Recommendations */}
+        {record && onActionNavigate && (
+          <div
+            data-testid="revision-actions-panel"
+            className="mt-5 rounded-xl border border-terracotta-border bg-terracotta-soft/40 p-4"
+          >
+            <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
+              Recommended Next Action
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              {record.review.band === "relearn"
+                ? "Immediate review recommended — revisit the lesson or retry the step where points were missed."
+                : record.review.band === "consolidate"
+                  ? "Good progress! Strengthen your explanation and aim for 5/5 on the quiz to reach Mastered."
+                  : "Mastered! Revisit before your scheduled review date to lock in long-term retention."}
+              {record.lastQuizResult &&
+                record.lastQuizResult.correctCount < record.lastQuizResult.totalQuestions && (
+                  <span className="ml-1 font-semibold">
+                    ({record.lastQuizResult.totalQuestions - record.lastQuizResult.correctCount} quiz question(s) to revisit.)
+                  </span>
+                )}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onActionNavigate("learn", record.lessonId)}
+                className="rounded-lg border border-paper-border bg-paper-card px-3.5 py-2 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
+              >
+                Review Micro-Lesson
+              </button>
+              <button
+                type="button"
+                onClick={() => onActionNavigate("teachBack", record.lessonId)}
+                className="rounded-lg border border-terracotta bg-paper-card px-3.5 py-2 text-xs font-semibold text-terracotta hover:bg-terracotta-soft"
+              >
+                Retry Teach-Back
+              </button>
+              <button
+                type="button"
+                onClick={() => onActionNavigate("quiz", record.lessonId)}
+                className="rounded-lg bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
+              >
+                Retake Quiz
+              </button>
             </div>
           </div>
         )}
