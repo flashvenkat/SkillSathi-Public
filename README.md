@@ -1,26 +1,25 @@
-# SkillSathi 4.0 — Learning Impact Edition
+# SkillSathi 5.0 — Multilingual Mastery Edition
 
 **Learn in your language. Prove your understanding. Measure real transfer.**
 
-An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10/10 live-verified Sarvam AI products**.
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10/10 previously live-verified Sarvam AI products** *(Cowork intentionally unclaimed)*.
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
-- **Live App (Public Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`$0/mo` Render Free, `SARVAM_LIVE_ENABLED=false`)
+- **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Demo Video (Official SkillSathi 4.0)**: [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`, `1080p`, `30 FPS`, live Render app + genuine historical Sarvam dubbed Hindi MP4 & Samvaad v3 EN→HI audio)
-- **Previous V3 Demo (Historical Evidence)**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`, `1080p`, `30 FPS`)
+- **Official V4 Demo Video (`109.02s`, `1080p`, `30 FPS`)**: [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) *(Previous V3 demo preserved as historical evidence: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*
+- **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 
 ---
 
 ## 90-Second Judge Quick-Test Guide
 
 1. **Overview → Start 90s Judge Tour** → Launches the inline **Judge Walkthrough Bar** mapping all **10 Sarvam products** to each stage — zero sign-in, zero API keys, `₹0` cost.
-2. **Diagnostic Pre-Check (3 Qs)** → Intentionally miss a question (e.g., *Owner / Group / Others*) to watch SkillSathi flag the gap.
-3. **Personalized Micro-Lesson & Safe Lab** → Missed concepts display **Focus First (Diagnostic Gap)** highlights. Toggle `640 → 600 → 777` in the zero-execution Linux Lab.
-4. **Teach-Back + Prism Misconception Loop** → Try `"Always use chmod 777 because it is safe"` and click **Prism Check** to see calibrated misconception coaching and jump straight to lab remediation (no keyword-stuffing loophole!).
-5. **5-Q Quiz → Transfer Check → Learning Impact Report** → Answer **3 new transfer scenarios** and inspect **Diagnostic → Quiz → Transfer** delta, *Concepts Mastered*, *Misconceptions Corrected*, *Remaining Gaps*, and the transparent scoring rule. Toggle **Preview Illustrative Sample** to see the explicit *Not Real Learner Data* disclosure.
-6. **AI Lab (`10/10` Sarvam Proof)** → Play the real `15s` live Sarvam dubbed Hindi MP4 and real `48.95s` Samvaad v3 EN→HI MP3, inspect the 10-Product Matrix, and test Dictate → Study Studio.
+2. **Diagnostic Pre-Check (3 Qs)** → Reveal an optional **Concept Hint** (honestly tracked as *Assisted*) or intentionally miss a question to flag the gap inside a unique `sessionId`.
+3. **Personalized Micro-Lesson, Safe Lab & Inline Sarvam Proof** → Missed concepts display **Focus First (Diagnostic Gap)** highlights. Toggle `640 → 600 → 777` in the zero-execution Linux Lab and **play genuine historical Sarvam Hindi dubbing MP4 + Samvaad v3 EN→HI MP3 right inside the lesson**.
+4. **Teach-Back + Selective Misconception Correction** → Try `"Always use chmod 777 because it is safe"` with **Prism Check**. Misconceptions clear **only** when meaningful evidence satisfies their *linked* rubric criterion or Transfer concept.
+5. **5-Q Quiz → Transfer Check → Impact Report & 7-Day Plan** → Answer **3 new transfer scenarios** (starting a new Diagnostic invalidates stale Transfer scores!). Open **Learning Impact Report** to view Pre→Post delta, Mastery Tier, **7-Day Personal Revision Plan**, **Print / Save PDF**, and **Export Anonymized JSON Plan**. Toggle **Preview Illustrative Sample** to see the explicit *Not Real Learner Data* disclosure.
 
 ---
 
@@ -83,14 +82,16 @@ flowchart LR
 
 ## Documentation
 
-- [JUDGE_RUBRIC_AUDIT.md](./JUDGE_RUBRIC_AUDIT.md) — Independent 5-criterion audit & V4 acceptance tests
-- [LEARNING_IMPACT_REPORT.md](./LEARNING_IMPACT_REPORT.md) — Closed-loop design, automated benchmark & honest limitations
-- [RELEASE_NOTES_V4.md](./RELEASE_NOTES_V4.md) — SkillSathi 3.0 → 4.0 diff & impact-focused storyboard
+- [RELEASE_NOTES_V5.md](./RELEASE_NOTES_V5.md) — SkillSathi 4.0 → 5.0 upgrades
+- [V5_EVIDENCE_MATRIX.md](./V5_EVIDENCE_MATRIX.md) — Honest per-product status separation (incl. unclaimed Cowork)
+- [V5_INDEPENDENT_JUDGE_REVIEW.md](./V5_INDEPENDENT_JUDGE_REVIEW.md) — Strict self-review & remaining weaknesses
+- [COWORK_FEASIBILITY_REPORT.md](./COWORK_FEASIBILITY_REPORT.md) — Zero-credit Cowork investigation
+- [V5_TEST_REPORT.md](./V5_TEST_REPORT.md) — V5 verification summary (`138/138` tests, `V5_AUDIT_HITS=0`)
+- [JUDGE_RUBRIC_AUDIT.md](./JUDGE_RUBRIC_AUDIT.md) — 5-criterion rubric audit
+- [LEARNING_IMPACT_REPORT.md](./LEARNING_IMPACT_REPORT.md) — Automated benchmark & honest limitations
 - [FINAL_SUBMISSION_CHECKLIST.md](./FINAL_SUBMISSION_CHECKLIST.md) — Pre-submission gates & verified links
 - [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) — Dec 25–26 commits & verified `flashvenkat` attribution
-- [V3_PROGRESS.md](./V3_PROGRESS.md) — 10/10 live verification log & Samvaad transcript
 - [TEST_REPORT.md](./TEST_REPORT.md) — Full test & confidentiality audit report
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System layout & security guarantees
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Docker & Render Free setup
 - [SARVAM_INTEGRATION.md](./SARVAM_INTEGRATION.md) — Adapter contracts & credit protection
-- [SUBMISSION_KIT.md](./SUBMISSION_KIT.md) — Hackathon copy & checklist

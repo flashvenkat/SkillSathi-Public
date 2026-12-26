@@ -150,8 +150,30 @@ export interface LessonProgressRecord {
   updatedAt: string;
 }
 
+export interface MisconceptionState {
+  code: string;
+  label: string;
+  linkedRubricId: string;
+  status: "active" | "corrected";
+  detectedAt: string;
+  correctedAt?: string;
+  evidenceType?: "teach_back_rubric" | "transfer_check";
+  repeatCount: number;
+}
+
+export interface AdaptiveHistoryEntry {
+  sessionId: string;
+  completedAt: string;
+  diagnosticScore: number | null;
+  transferScore: number | null;
+  deltaPoints: number | null;
+  hintsUsed: number;
+}
+
 export interface AdaptiveProgressRecord {
   lessonId: string;
+  sessionId?: string;
+  sessionStartedAt?: string;
   diagnosticScore: number | null;
   diagnosticMasteredConcepts: string[];
   diagnosticGapConcepts: string[];
@@ -160,6 +182,10 @@ export interface AdaptiveProgressRecord {
   transferGapConcepts: string[];
   misconceptionsDetected: string[];
   misconceptionsCorrected: string[];
+  misconceptionStates?: MisconceptionState[];
+  hintsUsed?: number;
+  attempts?: number;
+  history?: AdaptiveHistoryEntry[];
   updatedAt: string;
 }
 

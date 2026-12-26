@@ -11,8 +11,30 @@ import {
 
 export const STORAGE_KEY = "skillsathi.progress.v1";
 
+const MisconceptionStateSchema = z.object({
+  code: z.string().min(1).max(80),
+  label: z.string().min(1).max(160),
+  linkedRubricId: z.string().min(1).max(80),
+  status: z.enum(["active", "corrected"]),
+  detectedAt: z.string().datetime(),
+  correctedAt: z.string().datetime().optional(),
+  evidenceType: z.enum(["teach_back_rubric", "transfer_check"]).optional(),
+  repeatCount: z.number().int().min(1).max(999),
+});
+
+const AdaptiveHistoryEntrySchema = z.object({
+  sessionId: z.string().min(1).max(80),
+  completedAt: z.string().datetime(),
+  diagnosticScore: z.number().finite().min(0).max(100).nullable(),
+  transferScore: z.number().finite().min(0).max(100).nullable(),
+  deltaPoints: z.number().finite().min(-100).max(100).nullable(),
+  hintsUsed: z.number().int().min(0).max(999),
+});
+
 const AdaptiveProgressRecordSchema = z.object({
   lessonId: z.string().min(1),
+  sessionId: z.string().min(1).max(80).optional(),
+  sessionStartedAt: z.string().datetime().optional(),
   diagnosticScore: z.number().finite().min(0).max(100).nullable(),
   diagnosticMasteredConcepts: z.array(z.string().min(1)).max(12),
   diagnosticGapConcepts: z.array(z.string().min(1)).max(12),
@@ -21,6 +43,10 @@ const AdaptiveProgressRecordSchema = z.object({
   transferGapConcepts: z.array(z.string().min(1)).max(12),
   misconceptionsDetected: z.array(z.string().min(1).max(160)).max(12),
   misconceptionsCorrected: z.array(z.string().min(1).max(160)).max(12),
+  misconceptionStates: z.array(MisconceptionStateSchema).max(20).optional(),
+  hintsUsed: z.number().int().min(0).max(999).optional(),
+  attempts: z.number().int().min(0).max(999).optional(),
+  history: z.array(AdaptiveHistoryEntrySchema).max(20).optional(),
   updatedAt: z.string().datetime(),
 });
 

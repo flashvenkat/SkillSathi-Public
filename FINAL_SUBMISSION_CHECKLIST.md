@@ -39,5 +39,5 @@
 
 - **Title**: SkillSathi 4.0 — Multilingual Adaptive Technical Learning Coach
 - **Track**: Learn a New Skill
-- **One-liner**: Learn technical skills in 11 Indian languages, prove understanding through interactive labs + teach-back + misconception correction, and measure real pre-to-post transfer with 10/10 live-verified Sarvam AI products.
+- **One-liner**: Learn technical skills in 10 Indian languages plus English, prove understanding through interactive labs + teach-back + misconception correction, and measure real pre-to-post transfer with 10/10 live-verified Sarvam AI products.
 - **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 10 Sarvam products were verified live under bounded budgets prior to public release.

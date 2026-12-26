@@ -1,6 +1,5 @@
 import { getAdaptiveBank, type AdaptiveQuestion } from "@/lib/adaptive/question-bank";
 import { scheduleReview, type ReviewBand } from "@/lib/review";
-import type { LessonProgressRecord, LocalizedText } from "@/lib/types";
 
 export interface AdaptiveCheckResult {
   lessonId: string;
@@ -129,29 +128,232 @@ export function buildAdaptivePlan(
   };
 }
 
-export interface AdaptiveSessionRecord {
-  lessonId: string;
+import type {
+  AdaptiveHistoryEntry,
+  AdaptiveProgressRecord,
+  LessonProgressRecord,
+  LocalizedText,
+  MisconceptionState,
+} from "@/lib/types";
+
+export type AdaptiveSessionRecord = AdaptiveProgressRecord;
+
+export type MasteryTier =
+  | "not_started"
+  | "lesson_viewed"
+  | "developing"
+  | "assisted_correct"
+  | "independent_mastery"
+  | "retained_scheduled";
+
+export function createSessionId(now: Date = new Date()): string {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `sess-${now.getTime()}-${rand}`;
+}
+
+export function mapMisconceptionToRubric(code: string, lessonId: string): string {
+  if (code === "chmod_777_overprivilege" || code === "secrets_group_readable") {
+    return "rubric-chmod-640";
+  }
+  if (code === "directory_x_missing") {
+    return "rubric-rwx";
+  }
+  if (code === "python_eval_safe" || code === "eval_unsafe") {
+    return "rubric-py-no-eval";
+  }
+  if (code === "phishing_https_myth" || code === "https_guarantee") {
+    return "rubric-phish-https";
+  }
+  if (lessonId === "python-validation-01") return "rubric-py-no-eval";
+  if (lessonId === "phishing-urls-01") return "rubric-phish-https";
+  return "rubric-chmod-640";
+}
+
+export function startNewDiagnosticSession(
+  prev: AdaptiveProgressRecord | null,
+  lessonId: string,
+  diagnostic: AdaptiveCheckResult,
+  now: Date = new Date()
+): AdaptiveProgressRecord {
+  const iso = now.toISOString();
+  const prevHistory: AdaptiveHistoryEntry[] = prev?.history ? [...prev.history] : [];
+
+  // Archive previous session if it had a diagnostic or transfer score (never fake deltas across sessions)
+  if (prev && (prev.diagnosticScore !== null || prev.transferScore !== null)) {
+    prevHistory.unshift({
+      sessionId: prev.sessionId ?? createSessionId(new Date(prev.updatedAt)),
+      completedAt: prev.updatedAt,
+      diagnosticScore: prev.diagnosticScore,
+      transferScore: prev.transferScore,
+      deltaPoints:
+        prev.diagnosticScore !== null && prev.transferScore !== null
+          ? prev.transferScore - prev.diagnosticScore
+          : null,
+      hintsUsed: prev.hintsUsed ?? 0,
+    });
+  }
+
+  const activeStates = (prev?.misconceptionStates ?? []).filter((m) => m.status === "active");
+
+  return {
+    lessonId,
+    sessionId: createSessionId(now),
+    sessionStartedAt: iso,
+    diagnosticScore: diagnostic.scorePercent,
+    diagnosticMasteredConcepts: diagnostic.masteredConceptIds,
+    diagnosticGapConcepts: diagnostic.gapConceptIds,
+    // CRITICAL FIX: starting a new diagnostic invalidates any stale prior transfer assessment!
+    transferScore: null,
+    transferMasteredConcepts: [],
+    transferGapConcepts: [],
+    misconceptionsDetected: activeStates.map((m) => m.label),
+    misconceptionsCorrected: (prev?.misconceptionStates ?? [])
+      .filter((m) => m.status === "corrected")
+      .map((m) => m.label),
+    misconceptionStates: prev?.misconceptionStates ?? [],
+    hintsUsed: 0,
+    attempts: (prev?.attempts ?? 0) + 1,
+    history: prevHistory.slice(0, 20),
+    updatedAt: iso,
+  };
+}
+
+/**
+ * STRICT selective misconception state transition:
+ * - Flagging a misconception records it as "active" (increments repeatCount if already present).
+ * - Clearing a misconception NEVER wipes unrelated misconceptions!
+ * - Clearing requires meaningful evidence: non-empty explanation (>= 20 chars),
+ *   score >= 33 (not stuffed/contradictory), AND the misconception's linked rubric ID
+ *   is explicitly present in `metRubricIds`.
+ */
+export function applyMisconceptionEvaluation(
+  prev: AdaptiveProgressRecord,
+  event: {
+    activeCode: string | null;
+    activeLabel?: string;
+    explanationLength: number;
+    evaluationScore: number;
+    metRubricIds: string[];
+    now?: Date;
+  }
+): AdaptiveProgressRecord {
+  const nowIso = (event.now ?? new Date()).toISOString();
+  const states: MisconceptionState[] = (prev.misconceptionStates ?? []).map((s) => ({ ...s }));
+
+  // 1. Flag newly detected / repeated misconception
+  if (event.activeCode && event.activeCode !== "none") {
+    const label = event.activeLabel?.trim() || event.activeCode.replace(/_/g, " ");
+    const existing = states.find((s) => s.code === event.activeCode);
+    if (existing) {
+      existing.status = "active";
+      existing.repeatCount += 1;
+      existing.detectedAt = nowIso;
+    } else {
+      states.push({
+        code: event.activeCode,
+        label,
+        linkedRubricId: mapMisconceptionToRubric(event.activeCode, prev.lessonId),
+        status: "active",
+        detectedAt: nowIso,
+        repeatCount: 1,
+      });
+    }
+  } else {
+    // 2. Selective clearing ONLY when meaningful evidence meets the linked rubric criterion
+    const hasMeaningfulEvidence =
+      event.explanationLength >= 20 &&
+      event.evaluationScore >= 33 &&
+      event.metRubricIds.length > 0;
+
+    if (hasMeaningfulEvidence) {
+      const metSet = new Set(event.metRubricIds);
+      for (const st of states) {
+        if (st.status === "active" && metSet.has(st.linkedRubricId)) {
+          st.status = "corrected";
+          st.correctedAt = nowIso;
+          st.evidenceType = "teach_back_rubric";
+        }
+      }
+    }
+  }
+
+  return {
+    ...prev,
+    misconceptionStates: states,
+    misconceptionsDetected: states.map((s) => s.label),
+    misconceptionsCorrected: states.filter((s) => s.status === "corrected").map((s) => s.label),
+    updatedAt: nowIso,
+  };
+}
+
+export function clearMisconceptionsByTransfer(
+  prev: AdaptiveProgressRecord,
+  masteredConceptIds: string[],
+  now: Date = new Date()
+): AdaptiveProgressRecord {
+  const mastered = new Set(masteredConceptIds);
+  const nowIso = now.toISOString();
+  const states: MisconceptionState[] = (prev.misconceptionStates ?? []).map((st) => {
+    if (st.status === "active" && mastered.has(st.linkedRubricId)) {
+      return {
+        ...st,
+        status: "corrected" as const,
+        correctedAt: nowIso,
+        evidenceType: "transfer_check" as const,
+      };
+    }
+    return st;
+  });
+
+  return {
+    ...prev,
+    misconceptionStates: states,
+    misconceptionsDetected: states.map((s) => s.label),
+    misconceptionsCorrected: states.filter((s) => s.status === "corrected").map((s) => s.label),
+    updatedAt: nowIso,
+  };
+}
+
+export function computeMasteryTier(input: {
   diagnosticScore: number | null;
-  diagnosticMasteredConcepts: string[];
-  diagnosticGapConcepts: string[];
   transferScore: number | null;
-  transferMasteredConcepts: string[];
-  transferGapConcepts: string[];
-  misconceptionsDetected: string[];
-  misconceptionsCorrected: string[];
-  updatedAt: string;
+  lessonQuizAllCorrect: boolean;
+  hintsUsed: number;
+  activeMisconceptionCount: number;
+  reviewBand: ReviewBand | null;
+}): MasteryTier {
+  if (input.reviewBand === "mastered" && input.activeMisconceptionCount === 0 && input.transferScore === 100 && input.hintsUsed === 0) {
+    return "retained_scheduled";
+  }
+  if (input.transferScore === 100 && input.activeMisconceptionCount === 0) {
+    return input.hintsUsed > 0 ? "assisted_correct" : "independent_mastery";
+  }
+  if (input.transferScore !== null || input.lessonQuizAllCorrect) {
+    return "developing";
+  }
+  if (input.diagnosticScore !== null) {
+    return "lesson_viewed";
+  }
+  return "not_started";
 }
 
 export interface LearningImpactReport {
   lessonId: string;
+  sessionId: string | null;
   isIllustrativeFixture: boolean;
   diagnosticScore: number | null;
   lessonQuizScore: number | null;
   teachBackScore: number | null;
   transferScore: number | null;
   deltaPoints: number | null;
+  hintsUsed: number;
+  attempts: number;
+  masteryTier: MasteryTier;
+  sessionDurationSeconds: number | null;
+  historyCount: number;
   conceptsMastered: string[];
   misconceptionsDetected: string[];
+  activeMisconceptions: string[];
   misconceptionsCorrected: string[];
   remainingGaps: string[];
   recommendedBand: ReviewBand | null;
@@ -214,6 +416,29 @@ export function buildLearningImpactReport(input: {
     remainingGapSet.delete(id);
   }
 
+  const states = adaptive?.misconceptionStates;
+  const activeMisconceptions = states
+    ? states.filter((s) => s.status === "active").map((s) => s.label)
+    : (adaptive?.misconceptionsDetected ?? []).filter(
+        (m) => !(adaptive?.misconceptionsCorrected ?? []).includes(m)
+      );
+  const misconceptionsCorrected = states
+    ? states.filter((s) => s.status === "corrected").map((s) => s.label)
+    : adaptive?.misconceptionsCorrected ?? [];
+
+  const hintsUsed = adaptive?.hintsUsed ?? 0;
+  const attempts = adaptive?.attempts ?? (diagnosticScore !== null || transferScore !== null ? 1 : 0);
+  const historyCount = adaptive?.history?.length ?? 0;
+
+  let sessionDurationSeconds: number | null = null;
+  if (adaptive?.sessionStartedAt && adaptive.updatedAt) {
+    const startMs = Date.parse(adaptive.sessionStartedAt);
+    const endMs = Date.parse(adaptive.updatedAt);
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) {
+      sessionDurationSeconds = Math.round((endMs - startMs) / 1000);
+    }
+  }
+
   const evidenceScores = [teachBackScore, lessonQuizScore, transferScore].filter(
     (v): v is number => v !== null
   );
@@ -245,22 +470,38 @@ export function buildLearningImpactReport(input: {
           : "Mastered schedule (5 → 14 → 30 days, product default).";
   }
 
+  const masteryTier = computeMasteryTier({
+    diagnosticScore,
+    transferScore,
+    lessonQuizAllCorrect: allQuizCorrect,
+    hintsUsed,
+    activeMisconceptionCount: activeMisconceptions.length,
+    reviewBand: recommendedBand,
+  });
+
   return {
     lessonId,
+    sessionId: adaptive?.sessionId ?? null,
     isIllustrativeFixture,
     diagnosticScore,
     lessonQuizScore,
     teachBackScore,
     transferScore,
     deltaPoints,
+    hintsUsed,
+    attempts,
+    masteryTier,
+    sessionDurationSeconds,
+    historyCount,
     conceptsMastered: Array.from(masteredSet).map(labelConcept),
     misconceptionsDetected: adaptive?.misconceptionsDetected ?? [],
-    misconceptionsCorrected: adaptive?.misconceptionsCorrected ?? [],
+    activeMisconceptions,
+    misconceptionsCorrected,
     remainingGaps: Array.from(remainingGapSet).map(labelConcept),
     recommendedBand,
     recommendedIntervalLabel,
     scoringFormula:
-      "Diagnostic and Transfer use 3 deterministic questions each (33/67/100%). Post-instruction mastery averages available Teach-Back (0/33/67/100), 5-Q Quiz (%), and Transfer (%). Any incorrect quiz answer or <50 combined triggers immediate review.",
+      "Diagnostic and Transfer use 3 deterministic questions each (33/67/100%) within the same sessionId. Retaking Diagnostic starts a new session and clears stale Transfer scores. Misconceptions clear ONLY when the linked rubric criterion or Transfer concept is passed with meaningful evidence.",
     honestCaveat: isIllustrativeFixture
       ? "Illustrative demonstration fixture only — NOT real student data or a scientific study."
       : "Based strictly on your local browser session. Deterministic rules and review intervals (0d / 1-3-7d / 5-14-30d) are proposed product defaults, not scientifically validated learning-outcome claims.",
@@ -272,6 +513,8 @@ export const ILLUSTRATIVE_SAMPLE_IMPACT: LearningImpactReport = buildLearningImp
   isIllustrativeFixture: true,
   adaptive: {
     lessonId: "linux-permissions-01",
+    sessionId: "illustrative-sample-only",
+    sessionStartedAt: "2026-12-26T00:00:00.000Z",
     diagnosticScore: 33,
     diagnosticMasteredConcepts: ["rubric-rwx"],
     diagnosticGapConcepts: ["rubric-ugo", "rubric-chmod-640"],
@@ -280,7 +523,22 @@ export const ILLUSTRATIVE_SAMPLE_IMPACT: LearningImpactReport = buildLearningImp
     transferGapConcepts: [],
     misconceptionsDetected: ["chmod 777 is safe for private files"],
     misconceptionsCorrected: ["chmod 777 is safe for private files"],
-    updatedAt: "2026-12-26T00:00:00.000Z",
+    misconceptionStates: [
+      {
+        code: "chmod_777_overprivilege",
+        label: "chmod 777 is safe for private files",
+        linkedRubricId: "rubric-chmod-640",
+        status: "corrected",
+        detectedAt: "2026-12-26T00:01:00.000Z",
+        correctedAt: "2026-12-26T00:04:00.000Z",
+        evidenceType: "transfer_check",
+        repeatCount: 1,
+      },
+    ],
+    hintsUsed: 0,
+    attempts: 1,
+    history: [],
+    updatedAt: "2026-12-26T00:05:00.000Z",
   },
   progress: {
     lessonId: "linux-permissions-01",

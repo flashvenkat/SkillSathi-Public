@@ -12,7 +12,13 @@ import { QuizPanel } from "@/components/QuizPanel";
 import { StudyStudio } from "@/components/StudyStudio";
 import { TeachBackPanel } from "@/components/TeachBackPanel";
 import { V3LabPanel, type V3Tool } from "@/components/V3LabPanel";
-import { buildAdaptivePlan, type AdaptiveCheckResult } from "@/lib/adaptive/engine";
+import {
+  applyMisconceptionEvaluation,
+  buildAdaptivePlan,
+  clearMisconceptionsByTransfer,
+  startNewDiagnosticSession,
+  type AdaptiveCheckResult,
+} from "@/lib/adaptive/engine";
 import { LANGUAGE_BY_CODE, type PlatformLanguage } from "@/lib/languages";
 import { LESSONS } from "@/lib/lessons";
 import {
@@ -140,43 +146,46 @@ export default function HomePage() {
 
   function handleDiagnosticComplete(result: AdaptiveCheckResult) {
     setLastDiagnostic(result);
-    saveAdaptiveUpdate((prev) => ({
-      ...prev,
-      diagnosticScore: result.scorePercent,
-      diagnosticMasteredConcepts: result.masteredConceptIds,
-      diagnosticGapConcepts: result.gapConceptIds,
-    }));
+    // CRITICAL FIX: starting/completing a new diagnostic creates a new sessionId
+    // and clears stale prior transfer results (archiving old attempts into history[]).
+    setLastTransfer(null);
+    const nextRecord = startNewDiagnosticSession(
+      currentAdaptive,
+      currentLesson!.id,
+      result
+    );
+    const nextStore = upsertAdaptiveProgress(nextRecord);
+    setStore(nextStore);
   }
 
   function handleTransferComplete(result: AdaptiveCheckResult) {
     setLastTransfer(result);
+    saveAdaptiveUpdate((prev) => {
+      const cleared = clearMisconceptionsByTransfer(prev, result.masteredConceptIds);
+      return {
+        ...cleared,
+        transferScore: result.scorePercent,
+        transferMasteredConcepts: result.masteredConceptIds,
+        transferGapConcepts: result.gapConceptIds,
+      };
+    });
+  }
+
+  function handleHintUsed() {
     saveAdaptiveUpdate((prev) => ({
       ...prev,
-      transferScore: result.scorePercent,
-      transferMasteredConcepts: result.masteredConceptIds,
-      transferGapConcepts: result.gapConceptIds,
+      hintsUsed: (prev.hintsUsed ?? 0) + 1,
     }));
   }
 
-  function handleMisconceptionEvent(event: { code: string; label: string; cleared: boolean }) {
-    if (!event.cleared && event.label) {
-      saveAdaptiveUpdate((prev) => ({
-        ...prev,
-        misconceptionsDetected: prev.misconceptionsDetected.includes(event.label)
-          ? prev.misconceptionsDetected
-          : [...prev.misconceptionsDetected, event.label],
-      }));
-    } else if (event.cleared) {
-      saveAdaptiveUpdate((prev) => {
-        if (prev.misconceptionsDetected.length === 0) return prev;
-        return {
-          ...prev,
-          misconceptionsCorrected: Array.from(
-            new Set([...prev.misconceptionsCorrected, ...prev.misconceptionsDetected])
-          ),
-        };
-      });
-    }
+  function handleMisconceptionEvent(event: {
+    activeCode: string | null;
+    activeLabel?: string;
+    explanationLength: number;
+    evaluationScore: number;
+    metRubricIds: string[];
+  }) {
+    saveAdaptiveUpdate((prev) => applyMisconceptionEvaluation(prev, event));
   }
 
   function handleJudgeJump(step: WalkthroughStepId) {
@@ -450,6 +459,7 @@ export default function HomePage() {
             stage="diagnostic"
             language={platformLanguage}
             existingResult={lastDiagnostic}
+            onHintUsed={handleHintUsed}
             onComplete={handleDiagnosticComplete}
             onContinue={() => setActiveTab("learn")}
             continueLabel="Open Personalized Lesson"
@@ -524,11 +534,12 @@ export default function HomePage() {
 
         {activeTab === "transfer" && (
           <AdaptiveCheckPanel
-            key={`tr-${currentLesson.id}`}
+            key={`tr-${currentLesson.id}-${currentAdaptive?.sessionId ?? "init"}`}
             lessonId={currentLesson.id}
             stage="transfer"
             language={platformLanguage}
             existingResult={lastTransfer}
+            onHintUsed={handleHintUsed}
             onComplete={handleTransferComplete}
             onContinue={() => setActiveTab("progress")}
             continueLabel="View Learning Impact Report"

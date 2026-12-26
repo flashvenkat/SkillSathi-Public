@@ -4,7 +4,21 @@ import { useState } from "react";
 import {
   buildLearningImpactReport,
   ILLUSTRATIVE_SAMPLE_IMPACT,
+  type MasteryTier,
 } from "@/lib/adaptive/engine";
+import {
+  buildSevenDayRevisionPlan,
+  formatRevisionPlanMarkdown,
+} from "@/lib/adaptive/revision-planner";
+
+const MASTERY_TIER_META: Record<MasteryTier, { label: string; style: string }> = {
+  not_started: { label: "Not Started", style: "border-paper-border bg-paper-muted text-ink-muted" },
+  lesson_viewed: { label: "Diagnosed · Studying", style: "border-ochre-border bg-ochre-soft text-ochre" },
+  developing: { label: "Developing", style: "border-ochre-border bg-ochre-soft text-ochre" },
+  assisted_correct: { label: "Assisted (Hints Used)", style: "border-terracotta-border bg-terracotta-soft text-terracotta" },
+  independent_mastery: { label: "Independent Mastery", style: "border-forest-border bg-forest-soft text-forest" },
+  retained_scheduled: { label: "Retained (Scheduled)", style: "border-forest bg-forest text-white" },
+};
 import type { PlatformLanguage } from "@/lib/languages";
 import { getPlatformUiStrings, toIntlLocale } from "@/lib/locales/platform-ui";
 import { computeVerifiedMasterySummary, isCustomLessonId } from "@/lib/mastery-utils";
@@ -53,6 +67,36 @@ export function ProgressDashboard({
     isIllustrativeFixture: false,
   });
   const impact = showSampleFixture ? ILLUSTRATIVE_SAMPLE_IMPACT : realImpact;
+  const revisionPlan = buildSevenDayRevisionPlan({
+    lessonId: activeLessonId,
+    adaptive: store.adaptive?.[activeLessonId] ?? null,
+    progress: record ?? null,
+  });
+  const [showRevisionPlan, setShowRevisionPlan] = useState(false);
+  const tierMeta = MASTERY_TIER_META[impact.masteryTier];
+  const sessionHistory = showSampleFixture ? [] : (store.adaptive?.[activeLessonId]?.history ?? []);
+
+  function handleDownloadJsonPlan() {
+    const payload = JSON.stringify(revisionPlan, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `skillsathi-7day-plan-${activeLessonId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleDownloadMarkdownPlan() {
+    const md = formatRevisionPlanMarkdown(revisionPlan);
+    const blob = new Blob([md], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `skillsathi-7day-plan-${activeLessonId}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   function formatDue(rec: LessonProgressRecord): string {
     if (rec.review.band === "relearn") return ui.immediateReview;
@@ -220,10 +264,27 @@ export function ProgressDashboard({
                     ? "Illustrative Sample — Not Real Learner Data"
                     : "Your Local Session"}
                 </span>
+                <span
+                  data-testid="mastery-tier-badge"
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tierMeta.style}`}
+                >
+                  {tierMeta.label}
+                </span>
               </div>
               <p className="mt-1 text-xs text-ink-muted">
-                Compares your pre-instruction diagnostic against post-instruction quiz, teach-back, and new transfer scenarios.
+                Compares your pre-instruction diagnostic against post-instruction quiz, teach-back, and new transfer scenarios in the same session.
               </p>
+              {!impact.isIllustrativeFixture && (impact.attempts > 0 || impact.hintsUsed > 0) && (
+                <p className="mt-1 text-[11px] text-ink-subtle">
+                  Attempts: <strong className="text-ink">{impact.attempts}</strong> · Hints used:{" "}
+                  <strong className="text-ink">{impact.hintsUsed}</strong>
+                  {impact.sessionDurationSeconds !== null && (
+                    <>
+                      {" "}· Session: <strong className="text-ink">{impact.sessionDurationSeconds}s</strong>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -302,9 +363,9 @@ export function ProgressDashboard({
                     <li key={m}>✓ {m}</li>
                   ))}
                 </ul>
-              ) : impact.misconceptionsDetected.length > 0 ? (
+              ) : impact.activeMisconceptions.length > 0 ? (
                 <p className="mt-1.5 text-xs text-terracotta">
-                  Flagged: {impact.misconceptionsDetected.join(", ")} — retry Teach-Back to clear!
+                  Active: {impact.activeMisconceptions.join(", ")} — retry Teach-Back or Transfer for the linked concept to clear.
                 </p>
               ) : (
                 <p className="mt-1.5 text-xs text-ink-muted">None flagged yet (try Prism Check with chmod 777).</p>
@@ -347,6 +408,101 @@ export function ProgressDashboard({
                   Take Transfer Assessment →
                 </button>
               )}
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="toggle-revision-plan-btn"
+              onClick={() => setShowRevisionPlan((prev) => !prev)}
+              className="rounded-lg border border-forest-border bg-forest-soft px-3 py-1.5 text-xs font-semibold text-forest hover:border-forest"
+            >
+              {showRevisionPlan ? "Hide 7-Day Revision Plan" : "Open 7-Day Revision Plan"}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
+            >
+              Print / Save PDF Report
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadJsonPlan}
+              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+            >
+              Export Anonymized JSON Plan
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadMarkdownPlan}
+              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+            >
+              Export Markdown Plan
+            </button>
+          </div>
+
+          {showRevisionPlan && (
+            <div
+              data-testid="seven-day-revision-plan"
+              className="mt-4 rounded-xl border border-forest-border bg-paper-card p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-ink">
+                  Personal 7-Day Revision Plan (Local Only)
+                </h4>
+                <span className="rounded-full border border-paper-border bg-paper-muted px-2.5 py-0.5 text-[10px] font-semibold text-ink-muted">
+                  Zero PII · External Cowork connector disabled/unclaimed
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-ink-muted">{revisionPlan.milestone}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {revisionPlan.days.map((d) => (
+                  <div
+                    key={d.day}
+                    className="rounded-lg border border-paper-border bg-paper p-3 text-xs"
+                  >
+                    <p className="font-bold text-terracotta">
+                      Day {d.day}: {d.title}
+                    </p>
+                    <p className="mt-1 font-semibold text-ink">{d.focusConcept}</p>
+                    <p className="mt-1 text-ink-muted">{d.activity}</p>
+                    <p className="mt-1 text-[11px] text-forest">Goal: {d.goal}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sessionHistory.length > 0 && (
+            <div
+              data-testid="session-history-panel"
+              className="mt-4 rounded-lg border border-paper-border bg-paper-card p-3"
+            >
+              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-subtle">
+                Previous Session History ({sessionHistory.length})
+              </p>
+              <ul className="mt-1.5 space-y-1 text-xs text-ink-muted">
+                {sessionHistory.slice(0, 5).map((h) => (
+                  <li key={h.sessionId} className="flex flex-wrap justify-between gap-2">
+                    <span>
+                      {new Date(h.completedAt).toLocaleDateString(toIntlLocale(language), {
+                        month: "short",
+                        day: "numeric",
+                      })}{" "}
+                      · Pre {h.diagnosticScore !== null ? `${h.diagnosticScore}%` : "—"} → Post{" "}
+                      {h.transferScore !== null ? `${h.transferScore}%` : "—"}
+                    </span>
+                    <span className="font-mono text-ink">
+                      {h.deltaPoints !== null
+                        ? `${h.deltaPoints >= 0 ? "+" : ""}${h.deltaPoints} pts`
+                        : "incomplete"}{" "}
+                      · {h.hintsUsed} hint(s)
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

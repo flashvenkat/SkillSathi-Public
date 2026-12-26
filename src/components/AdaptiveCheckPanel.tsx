@@ -22,6 +22,7 @@ interface AdaptiveCheckPanelProps {
   existingResult: AdaptiveCheckResult | null;
   onComplete: (result: AdaptiveCheckResult) => void;
   onContinue: () => void;
+  onHintUsed?: () => void;
   continueLabel: string;
 }
 
@@ -54,6 +55,7 @@ export function AdaptiveCheckPanel({
   existingResult,
   onComplete,
   onContinue,
+  onHintUsed,
   continueLabel,
 }: AdaptiveCheckPanelProps) {
   const coreLang = toCoreLanguage(language);
@@ -64,6 +66,14 @@ export function AdaptiveCheckPanel({
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AdaptiveCheckResult | null>(existingResult);
+  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+
+  function handleRevealHint(qId: string) {
+    if (!revealedHints[qId]) {
+      setRevealedHints((prev) => ({ ...prev, [qId]: true }));
+      onHintUsed?.();
+    }
+  }
 
   if (!bank || questions.length === 0) {
     return (
@@ -160,6 +170,29 @@ export function AdaptiveCheckPanel({
               <p className="mt-2 text-sm font-semibold leading-relaxed text-ink">
                 {renderInlineCode(getLocalizedAdaptiveText(q.prompt, coreLang))}
               </p>
+
+              {!result && (
+                <div className="mt-2">
+                  {!revealedHints[q.id] ? (
+                    <button
+                      type="button"
+                      data-testid={`hint-btn-${q.id}`}
+                      onClick={() => handleRevealHint(q.id)}
+                      className="rounded-md border border-ochre-border bg-ochre-soft/60 px-2.5 py-1 text-[11px] font-semibold text-ochre hover:bg-ochre-soft"
+                    >
+                      Show Concept Hint (tracked as assisted)
+                    </button>
+                  ) : (
+                    <p
+                      data-testid={`hint-text-${q.id}`}
+                      className="rounded-md border border-ochre-border bg-ochre-soft/60 px-3 py-1.5 text-xs text-ink"
+                    >
+                      <strong>Hint:</strong>{" "}
+                      {renderInlineCode(getLocalizedAdaptiveText(q.remediationHint, coreLang))}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="mt-3 space-y-2">
                 {q.options.map((opt) => {

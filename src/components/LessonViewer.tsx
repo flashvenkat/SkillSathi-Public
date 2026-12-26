@@ -259,6 +259,54 @@ export function LessonViewer({
         )}
       </div>
 
+      {/* Inline Genuine Historical Sarvam Audio/Video Evidence */}
+      <section
+        data-testid="lesson-inline-sarvam-proof"
+        aria-label="Recorded live Sarvam evidence"
+        className="rounded-xl border border-forest-border bg-forest-soft/40 p-4 sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-forest">
+              Hear Genuine Historical Live Sarvam Output
+            </p>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Prerecorded under strict API limits prior to public freeze — plays at ₹0 inside this lesson.
+            </p>
+          </div>
+          <span className="rounded-full border border-forest-border bg-paper-card px-2.5 py-0.5 text-[10px] font-bold text-forest">
+            Recorded Live Evidence
+          </span>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+            <p className="text-xs font-semibold text-ink">
+              Content Studio Dubbing · EN → HI (15s)
+            </p>
+            <video
+              controls
+              preload="metadata"
+              src="/evidence/dubbing-15s-hi.mp4"
+              className="mt-2 aspect-video w-full rounded border border-paper-border bg-black"
+            />
+          </div>
+          <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+            <p className="text-xs font-semibold text-ink">
+              Samvaad v3 Voice Agent · EN → HI Reply (11.55s)
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+              &ldquo;देखिए, Mod 600 बेहतर है क्योंकि इससे सिर्फ owner को ही file read और write करने का access मिलता है।&rdquo;
+            </p>
+            <audio
+              controls
+              preload="metadata"
+              src="/evidence/samvaad-v3-hindi-turn.mp3"
+              className="mt-2 w-full"
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
         <h3 className="text-lg font-semibold text-ink">
           {ui.practicalExamples}

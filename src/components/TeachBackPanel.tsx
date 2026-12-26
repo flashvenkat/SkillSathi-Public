@@ -17,7 +17,13 @@ interface TeachBackPanelProps {
   onEvaluated: (result: TeachBackEvaluation) => void;
   onContinue: () => void;
   onRemediateInLab?: (focusNote: string) => void;
-  onMisconceptionEvent?: (event: { code: string; label: string; cleared: boolean }) => void;
+  onMisconceptionEvent?: (event: {
+    activeCode: string | null;
+    activeLabel?: string;
+    explanationLength: number;
+    evaluationScore: number;
+    metRubricIds: string[];
+  }) => void;
 }
 
 const MAX_RECORDING_SECONDS = 30;
@@ -314,6 +320,17 @@ export function TeachBackPanel({
       }
 
       onEvaluated(data);
+      if (onMisconceptionEvent) {
+        const metRubricIds = data.rubricResults
+          .filter((r) => r.met)
+          .map((r) => r.criterionId);
+        onMisconceptionEvent({
+          activeCode: null,
+          explanationLength: explanation.trim().length,
+          evaluationScore: data.score,
+          metRubricIds,
+        });
+      }
     } catch {
       setError("Network error while evaluating explanation.");
     } finally {
@@ -393,19 +410,16 @@ export function TeachBackPanel({
         setPrismDiagnostic(data.diagnostic);
         if (onMisconceptionEvent) {
           const code = data.diagnostic.misconception.code;
-          if (code !== "none") {
-            onMisconceptionEvent({
-              code,
-              label: code.replace(/_/g, " "),
-              cleared: false,
-            });
-          } else {
-            onMisconceptionEvent({
-              code: "all",
-              label: "",
-              cleared: true,
-            });
-          }
+          const metRubricIds = data.rubricResults
+            .filter((r) => r.met)
+            .map((r) => r.criterionId);
+          onMisconceptionEvent({
+            activeCode: code !== "none" ? code : null,
+            activeLabel: code !== "none" ? code.replace(/_/g, " ") : undefined,
+            explanationLength: explanation.trim().length,
+            evaluationScore: data.score,
+            metRubricIds,
+          });
         }
       }
       onEvaluated(data);
@@ -682,7 +696,7 @@ export function TeachBackPanel({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
               <Languages className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-              <span>11-Language Tools:</span>
+              <span>10 Indic + EN Tools:</span>
             </span>
             <button
               type="button"

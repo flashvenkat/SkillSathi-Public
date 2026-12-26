@@ -625,4 +625,40 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false);
   });
+
+  test("verifies SkillSathi 5.0 hints, 7-day revision plan, inline Sarvam proof, and 320px/1920px layouts", async ({
+    page,
+  }, testInfo) => {
+    const isMobile = testInfo.project.name.includes("mobile");
+    const device = isMobile ? "mobile" : "desktop";
+    await page.setViewportSize(isMobile ? { width: 320, height: 740 } : { width: 1920, height: 1080 });
+    await page.goto("/");
+
+    // Start 90s Judge Tour -> reveal a concept hint (tracked as assisted)
+    await page.getByTestId("start-judge-tour-btn").click();
+    await page.getByTestId("hint-btn-dx-linux-1-bits").click();
+    await expect(page.getByTestId("hint-text-dx-linux-1-bits")).toBeVisible();
+    await page.locator('input[name="dx-linux-1-bits"][value="b"]').check();
+    await page.locator('input[name="dx-linux-2-ugo"][value="b"]').check();
+    await page.locator('input[name="dx-linux-3-chmod"][value="a"]').check();
+    await page.getByTestId("submit-diagnostic-btn").click();
+    await page.getByTestId("diagnostic-continue-btn").click();
+
+    // Inline genuine Sarvam audio/video proof present right inside Micro-Lesson
+    await expect(page.getByTestId("lesson-inline-sarvam-proof")).toBeVisible();
+    await expect(page.locator('video[src="/evidence/dubbing-15s-hi.mp4"]')).toBeVisible();
+    await expect(page.locator('audio[src="/evidence/samvaad-v3-hindi-turn.mp3"]')).toBeVisible();
+
+    // Jump to Impact Report -> verify 7-Day Revision Plan (local, Cowork unclaimed)
+    await page.getByTestId("judge-walkthrough-bar").getByRole("button", { name: /6\. Impact Report/i }).click();
+    await page.getByTestId("toggle-revision-plan-btn").click();
+    await expect(page.getByTestId("seven-day-revision-plan")).toBeVisible();
+    await expect(page.getByTestId("seven-day-revision-plan")).toContainText("Day 1:");
+    await expect(page.getByTestId("seven-day-revision-plan")).toContainText("Day 7:");
+    await page.screenshot({ path: `e2e/screenshots/v5-plan-${device}.png`, fullPage: false });
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    ).toBe(false);
+  });
 });
