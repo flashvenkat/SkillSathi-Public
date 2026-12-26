@@ -11,7 +11,8 @@
 - **Live App (Public Demo Mode, `$0/mo` Render Free)**: `https://skillsathi-c4zs.onrender.com`
 - **Public MIT GitHub Repository**: `https://github.com/flashvenkat/SkillSathi-Public`
 - **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health`
-- **Current Verified Demo Video (`119s`, `1080p`, `30 fps`)**: `https://youtu.be/heKrdbpNkB8`
+- **Official SkillSathi 4.0 Demo Video (`109.02s`, `1080p`, `30 FPS`)**: `https://youtu.be/YucQQGHQ_hk`
+- **Previous V3 Demo Video (Historical Evidence, `119s`, `1080p`, `30 FPS`)**: `https://youtu.be/heKrdbpNkB8`
 - **Build Streak Evidence**: [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) (`2bd3360` verified `author.login: flashvenkat`)
 
 ---

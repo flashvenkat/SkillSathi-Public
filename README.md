@@ -8,7 +8,8 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`$0/mo` Render Free, `SARVAM_LIVE_ENABLED=false`)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Demo Video (Current Verified)**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`, `1080p`, `30 fps`, features genuine live dubbed Hindi video & Samvaad v3 EN→HI audio)
+- **Demo Video (Official SkillSathi 4.0)**: [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`, `1080p`, `30 FPS`, live Render app + genuine historical Sarvam dubbed Hindi MP4 & Samvaad v3 EN→HI audio)
+- **Previous V3 Demo (Historical Evidence)**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`, `1080p`, `30 FPS`)
 
 ---
 

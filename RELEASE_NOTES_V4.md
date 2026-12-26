@@ -22,7 +22,7 @@
 
 ## Updated 119-Second Demo Storyboard *(Educational Impact Focus)*
 
-> Note: Keep existing live video [`https://youtu.be/heKrdbpNkB8`](https://youtu.be/heKrdbpNkB8) as the active submission link until a new V4 recording is captured and verified.
+> **Official V4 Demo Video**: [`https://youtu.be/YucQQGHQ_hk`](https://youtu.be/YucQQGHQ_hk) (`109.02s`, `1080p`, `30 FPS`, recorded from live Render app with genuine historical Sarvam dubbed Hindi MP4 & Samvaad v3 audio). Previous V3 video preserved as historical evidence: [`https://youtu.be/heKrdbpNkB8`](https://youtu.be/heKrdbpNkB8) (`119s`).
 
 - **0:00–0:15 — The Problem**: Indian CS learners understand concepts better in their own language, yet static docs and keyword checkers miss dangerous misconceptions.
 - **0:15–0:35 — 90s Judge Tour & Diagnostic**: Switch languages (EN/HI/TE + 8 Indic packs). Click **Start 90s Judge Tour**, intentionally miss `Owner/Group/Others` on the 3-Q Diagnostic (`67%`).

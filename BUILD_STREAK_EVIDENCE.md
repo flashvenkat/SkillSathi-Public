@@ -61,7 +61,8 @@ Could you please help verify two leaderboard items for my SkillSathi 3.0 submiss
    Could you confirm whether my submitted product feedback is linked to my leaderboard entry? Happy to share submission details if needed!
 
 Live app: https://skillsathi-c4zs.onrender.com
-Latest demo: https://youtu.be/heKrdbpNkB8
+Latest V4 demo (109.02s, 1080p, 30 FPS): https://youtu.be/YucQQGHQ_hk
+Previous V3 demo (historical evidence): https://youtu.be/heKrdbpNkB8
 
 Thank you for organizing the hackathon!
 ```
