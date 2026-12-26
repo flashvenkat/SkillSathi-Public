@@ -536,4 +536,34 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     await page.getByRole("button", { name: "Send to Study Studio" }).click();
     await expect(page.locator("#studio-notes")).toContainText("chmod 640");
   });
+
+  test("verifies misconception-to-remediation loop, 10/10 matrix deep-link, and 360px mobile layout", async ({
+    page,
+  }, testInfo) => {
+    const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    ).toBe(false);
+
+    // 10/10 Sarvam Proof opens straight to Matrix with clickable tool links
+    await page.getByRole("button", { name: /10\/10 Sarvam Proof/i }).click();
+    await expect(page.getByTestId("v3-matrix-panel")).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/after-360-matrix-${device}.png`, fullPage: true });
+    await page.getByRole("button", { name: /Play 15s MP4/i }).first().click();
+    await expect(page.getByTestId("v3-dubbing-panel")).toBeVisible();
+
+    // Teach-Back misconception -> direct remediation inside Micro-Lesson lab
+    await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
+    await page.fill("#teach-back-input", "Always use chmod 777 because it is safe.");
+    await page.getByRole("button", { name: "Prism Check" }).click();
+    await expect(page.getByTestId("remediate-in-lab-btn")).toBeVisible();
+    await page.getByTestId("remediate-in-lab-btn").click();
+    await expect(page.getByTestId("remediation-focus-banner")).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/after-360-remediation-${device}.png` });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    ).toBe(false);
+  });
 });

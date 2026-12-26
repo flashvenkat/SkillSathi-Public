@@ -9,7 +9,7 @@ import { ProgressDashboard } from "@/components/ProgressDashboard";
 import { QuizPanel } from "@/components/QuizPanel";
 import { StudyStudio } from "@/components/StudyStudio";
 import { TeachBackPanel } from "@/components/TeachBackPanel";
-import { V3LabPanel } from "@/components/V3LabPanel";
+import { V3LabPanel, type V3Tool } from "@/components/V3LabPanel";
 import { LANGUAGE_BY_CODE, type PlatformLanguage } from "@/lib/languages";
 import { LESSONS } from "@/lib/lessons";
 import {
@@ -60,6 +60,8 @@ export default function HomePage() {
     useState<TeachBackEvaluation | null>(null);
   const [quizResult, setQuizResult] = useState<QuizGradeResult | null>(null);
   const [resetNotice, setResetNotice] = useState(false);
+  const [v3InitialTool, setV3InitialTool] = useState<V3Tool>("dictate");
+  const [remediationNote, setRemediationNote] = useState<string | null>(null);
 
   useEffect(() => {
     const loaded = loadProgress();
@@ -314,7 +316,10 @@ export default function HomePage() {
             resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
             resolveSummary={(lesson) => resolveLessonSummary(lesson, platformLanguage)}
             onSelectLesson={handleSelectLesson}
-            onOpenEvidence={() => setActiveTab("v3lab")}
+            onOpenEvidence={() => {
+              setV3InitialTool("matrix");
+              setActiveTab("v3lab");
+            }}
             onOpenStudio={() => setActiveTab("studio")}
           />
         )}
@@ -332,6 +337,8 @@ export default function HomePage() {
         {activeTab === "v3lab" && (
           <V3LabPanel
             language={platformLanguage}
+            initialTool={v3InitialTool}
+            onOpenAppTab={(target) => setActiveTab(target)}
             onSendNotesToStudio={(title, markdown) => {
               setStudioSeed((prev) => ({ title, markdown, version: prev.version + 1 }));
               setActiveTab("studio");
@@ -343,6 +350,8 @@ export default function HomePage() {
           <LessonViewer
             lessonView={lessonView}
             language={platformLanguage}
+            remediationNote={remediationNote}
+            onDismissRemediation={() => setRemediationNote(null)}
             onContinue={() => setActiveTab("teachBack")}
           />
         )}
@@ -354,6 +363,16 @@ export default function HomePage() {
             evaluation={teachBackEval}
             onEvaluated={setTeachBackEval}
             onContinue={() => setActiveTab("quiz")}
+            onRemediateInLab={(note) => {
+              setRemediationNote(note);
+              setActiveTab("learn");
+              window.setTimeout(() => {
+                document.getElementById("interactive-playground")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }, 80);
+            }}
           />
         )}
 

@@ -24,9 +24,11 @@ import {
 interface V3LabPanelProps {
   language: PlatformLanguage;
   onSendNotesToStudio: (title: string, markdown: string) => void;
+  initialTool?: V3Tool;
+  onOpenAppTab?: (tab: "studio" | "learn" | "teachBack") => void;
 }
 
-type V3Tool = "dictate" | "viva" | "dubbing" | "matrix";
+export type V3Tool = "dictate" | "viva" | "dubbing" | "matrix";
 
 interface VivaMessage {
   role: "tutor" | "learner";
@@ -35,23 +37,46 @@ interface VivaMessage {
   isLive?: boolean;
 }
 
-const PRODUCT_MATRIX = [
-  { name: "Saaras STT", endpoint: "POST /speech-to-text", status: "live", note: "Browser WebM/Opus → 16 kHz mono PCM WAV verified live" },
-  { name: "Sarvam TTS (Latest)", endpoint: "Isolated Python bridge", status: "live", note: "500-char cap, 90s timeout, env-configured model" },
-  { name: "Sarvam 105B", endpoint: "POST /v2/chat/completions", status: "live", note: "Deterministic rubric ID validation (0/33/67/100)" },
-  { name: "Sarvam Prism", endpoint: "POST /v2/systemone", status: "live", note: "Live misconception triage (caught chmod 777)" },
-  { name: "Sarvam Translate", endpoint: "POST /translate", status: "live", note: "8 complete 146/146 packs, 88/88 tokens preserved" },
-  { name: "Document AI", endpoint: "/doc-ai/v1/job/parse → status → download-url", status: "live", note: "Full async ZIP Markdown extractor + SSRF guard" },
-  { name: "Token Factory Embeddings", endpoint: "POST /v2/embeddings", status: "live", note: "768-dim semantic concept & gap discovery" },
-  { name: "Sarvam Dictate", endpoint: "POST /v2/dictate", status: "live", note: "Verified live (dictate-v1-2026-11-11, 1,420 ms, ₹0.50/min)" },
-  { name: "Content Studio Dubbing", endpoint: "POST /dubbing/jobs", status: "live", note: "Verified live 15s EN→HI MP4 (editor_flow=false, ₹40/min/lang)" },
-  { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Verified live v3 (48.95s audio, EN→HI code-mixed switch, 768 ms signed URL, ₹3.50/min)" },
-  { name: "LID & Transliterate", endpoint: "/text-lid, /transliterate", status: "utility", note: "Supporting helpers — NOT double-counted as products" },
-  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus", status: "evaluated", note: "Researched & intentionally skipped (no embedded runtime API)" },
-] as const;
+const PRODUCT_MATRIX: Array<{
+  name: string;
+  endpoint: string;
+  status: "live" | "utility" | "evaluated";
+  note: string;
+  action?: { label: string; target: V3Tool | "studio" | "teachBack" | "learn" };
+}> = [
+  { name: "Saaras STT", endpoint: "POST /speech-to-text", status: "live", note: "Browser WebM/Opus → 16 kHz mono PCM WAV verified live", action: { label: "Open Teach-Back", target: "teachBack" } },
+  { name: "Sarvam TTS (Latest)", endpoint: "Isolated Python bridge", status: "live", note: "500-char cap, 90s timeout, env-configured model", action: { label: "Open Lesson", target: "learn" } },
+  { name: "Sarvam 105B", endpoint: "POST /v2/chat/completions", status: "live", note: "Deterministic rubric ID validation (0/33/67/100)", action: { label: "Open Teach-Back", target: "teachBack" } },
+  { name: "Sarvam Prism", endpoint: "POST /v2/systemone", status: "live", note: "Live misconception triage (caught chmod 777 at 96.5%)", action: { label: "Try Prism Check", target: "teachBack" } },
+  { name: "Sarvam Translate", endpoint: "POST /translate", status: "live", note: "8 complete 146/146 packs, 88/88 tokens preserved", action: { label: "Open Teach-Back", target: "teachBack" } },
+  { name: "Document AI", endpoint: "/doc-ai/v1/job/parse → status → download-url", status: "live", note: "Full async ZIP Markdown extractor + SSRF guard", action: { label: "Open Study Studio", target: "studio" } },
+  { name: "Token Factory Embeddings", endpoint: "POST /v2/embeddings", status: "live", note: "768-dim semantic concept & gap discovery", action: { label: "Open Study Studio", target: "studio" } },
+  { name: "Sarvam Dictate", endpoint: "POST /v2/dictate", status: "live", note: "Verified live (dictate-v1-2026-11-11, 1,420 ms, ₹0.50/min)", action: { label: "Try Dictate", target: "dictate" } },
+  { name: "Content Studio Dubbing", endpoint: "POST /dubbing/jobs", status: "live", note: "Verified live 15s EN→HI MP4 (playable sample included, ₹40/min/lang)", action: { label: "Play 15s MP4", target: "dubbing" } },
+  { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Verified live v3 (48.95s audio, EN→HI switch, playable sample included)", action: { label: "Play Live Reply", target: "viva" } },
+  { name: "LID & Transliterate", endpoint: "/text-lid, /transliterate", status: "utility", note: "Supporting helpers — NOT double-counted as products", action: { label: "Open Tools", target: "teachBack" } },
+  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus", status: "evaluated", note: "Researched & intentionally skipped (hosted low-code OAuth workspace, no embedded runtime API)" },
+];
 
-export function V3LabPanel({ language, onSendNotesToStudio }: V3LabPanelProps) {
-  const [tool, setTool] = useState<V3Tool>("dictate");
+export function V3LabPanel({
+  language,
+  onSendNotesToStudio,
+  initialTool = "dictate",
+  onOpenAppTab,
+}: V3LabPanelProps) {
+  const [tool, setTool] = useState<V3Tool>(initialTool);
+
+  useEffect(() => {
+    setTool(initialTool);
+  }, [initialTool]);
+
+  function handleMatrixAction(target: V3Tool | "studio" | "teachBack" | "learn") {
+    if (target === "dictate" || target === "viva" || target === "dubbing" || target === "matrix") {
+      setTool(target);
+      return;
+    }
+    onOpenAppTab?.(target);
+  }
 
   // --- Dictate state ---
   const [rawDictateText, setRawDictateText] = useState(
@@ -928,6 +953,15 @@ export function V3LabPanel({ language, onSendNotesToStudio }: V3LabPanelProps) {
                   {row.endpoint}
                 </p>
                 <p className="mt-1 text-ink-muted">{row.note}</p>
+                {row.action && (
+                  <button
+                    type="button"
+                    onClick={() => handleMatrixAction(row.action!.target)}
+                    className="mt-2 inline-flex items-center gap-1 rounded-md border border-terracotta-border bg-terracotta-soft/60 px-2.5 py-1 text-[11px] font-semibold text-terracotta hover:bg-terracotta-soft"
+                  >
+                    <span>{row.action.label} →</span>
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -962,8 +996,21 @@ export function V3LabPanel({ language, onSendNotesToStudio }: V3LabPanelProps) {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-ink-muted">
-                      <span className="font-mono text-[11px] text-ink">{row.endpoint}</span> —{" "}
-                      {row.note}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          <span className="font-mono text-[11px] text-ink">{row.endpoint}</span> —{" "}
+                          {row.note}
+                        </span>
+                        {row.action && (
+                          <button
+                            type="button"
+                            onClick={() => handleMatrixAction(row.action!.target)}
+                            className="shrink-0 rounded-md border border-terracotta-border bg-terracotta-soft/60 px-2.5 py-1 text-[11px] font-semibold text-terracotta hover:bg-terracotta-soft"
+                          >
+                            {row.action.label} →
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

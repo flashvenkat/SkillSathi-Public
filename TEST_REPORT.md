@@ -3,6 +3,18 @@
 **Date**: December 25, 2026  
 **Environment**: Windows, Node.js `v24.12.0`, npm `11.7.0`, Python `3.12.10` (local `.venv-sarvam-tts`), Docker `29.10.2` (WSL2 `Ubuntu`, v2)
 
+## December 26 Phase 2–6 Independent Audit & Remediation Pass (`master`)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors (`skillsathi@3.0.0`) |
+| Typecheck | `npm run typecheck` | Passed | Strict TypeScript + `noUncheckedIndexedAccess` |
+| Unit & Security Tests | `npm run test` | Passed | **22 test files, 106 tests passed** (incl. `, like,` / `you know` Dictate cleanup preserving lowercase `chmod` & partial-Linux `67/100` regression) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone (`20` routes, `/` `165 kB` / `268 kB` First Load JS) |
+| E2E Tests | `npm run test:e2e` | Passed | **16/16 Playwright tests passed** (desktop, `390px` & `360px` mobile), verifying misconception-to-remediation jump, `10/10` matrix `Open Tool →` links, playable MP4/MP3 evidence, and zero `429` in Demo Mode |
+| Bug Caught & Fixed | `/api/prism-evaluate` | Fixed | Zero-cost offline demo calls no longer consume the `12/min` live sliding-window limiter; fixed stale `"typed input above"` in `ui-strings.ts` and `360px` `<pre>` wrapping in `LessonViewer.tsx` |
+| Build Streak Audit | `BUILD_STREAK_EVIDENCE.md` | Verified | `2026-12-25` (`6d18113`, `0b17387`, `d486999`) & `2026-12-26` (`719e19e`, `1c86847`) on public `main` (`HTTP 200`); noted `author.login: null` email-link observation |
+
 ## December 26 Judge-Audit Quality Polish (`feat/dec26-quality-polish`)
 
 | Check | Command | Result | Details |

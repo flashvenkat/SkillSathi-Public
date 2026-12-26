@@ -100,7 +100,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       scoreLabel: "Demo Score",
       voiceNoticeTitle: "Voice (STT / TTS) Status",
       voiceNoticeBody:
-        "Live Sarvam voice is not connected in this local prototype. Audio files are not fabricated into transcripts — please use the typed input above.",
+        "Public Demo Mode: Live Sarvam voice is disabled to protect API credits. Audio files are never fabricated into transcripts — please use the typed input below.",
       ttsButton: "Listen to Summary (TTS Boundary Check)",
       ttsDemoNote:
         "TTS endpoint checked in demo mode — live Sarvam audio playback is pending API activation.",

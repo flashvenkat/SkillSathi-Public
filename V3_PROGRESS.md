@@ -1,8 +1,8 @@
 # SkillSathi 3.0 — Engineering Sprint Report, 10/10 Product Matrix & Demo Storyboard
 
-**Date**: December 25, 2026  
-**Local Branch**: `feat/skillsathi-3` (branched from verified `master` @ **`889442e`**; private `master`, public `SkillSathi-Public` @ `0b17387`, and Render Free remain untouched until approval)  
-**Baseline Leaderboard (Owner Verified)**: Score **`178`**, Rank **`#24`**  
+**Date**: December 26, 2026  
+**Public Release**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) (MIT License) · **Live App**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`) · **Latest Demo**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8)  
+**Baseline Leaderboard (Owner Reported)**: Rank **`#15` / `6,427`**, **`219` pts** (`34/50` project quality, `10` Sarvam products recognized, `1` build day recognized, `0` feedback pts)  
 **Indus Credits**: **`887.24 Credits left`** settled before Stage B pending charges (`₹0.07` Dictate settled + `₹10.00` Dubbing pending + `₹3.50` Samvaad run #1 + `₹3.50` Samvaad run #2 = **`₹17.07` / `₹17.07` revised Option 2 cap** ⇒ **`~870.24 Credits left`** expected post-settlement; `₹0.00` remaining inside cap).
 
 ---

@@ -65,6 +65,9 @@ describe("SkillSathi 3.0 Sarvam adapters", () => {
     expect(cleanupTypedStudyNotesDemo("Um chmod 640 gives owner rw. Uh use 600 for secrets.")).toBe(
       "- chmod 640 gives owner rw.\n- use 600 for secrets."
     );
+    expect(cleanupTypedStudyNotesDemo("Um, like, chmod 600, you know, secures keys.")).toBe(
+      "- chmod 600 secures keys."
+    );
 
     const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(

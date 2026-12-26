@@ -16,6 +16,7 @@ interface TeachBackPanelProps {
   evaluation: TeachBackEvaluation | null;
   onEvaluated: (result: TeachBackEvaluation) => void;
   onContinue: () => void;
+  onRemediateInLab?: (focusNote: string) => void;
 }
 
 const MAX_RECORDING_SECONDS = 30;
@@ -27,6 +28,7 @@ export function TeachBackPanel({
   evaluation,
   onEvaluated,
   onContinue,
+  onRemediateInLab,
 }: TeachBackPanelProps) {
   const lesson = lessonView.rawLesson;
   const coreLang = toCoreLanguage(language);
@@ -831,6 +833,23 @@ export function TeachBackPanel({
                   );
                 })}
               </div>
+              {onRemediateInLab &&
+                (prismDiagnostic.misconception.code !== "none" ||
+                  prismDiagnostic.rubricProbabilities.some((p) => !p.met)) && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-terracotta-border/60 pt-3">
+                    <span className="text-xs font-medium text-ink">
+                      Turn this feedback into practice inside the safe interactive lab:
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="remediate-in-lab-btn"
+                      onClick={() => onRemediateInLab(prismDiagnostic.misconception.tip)}
+                      className="rounded-lg bg-terracotta px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-terracotta-hover"
+                    >
+                      Practice in Interactive Lab →
+                    </button>
+                  </div>
+                )}
             </div>
           )}
         </section>

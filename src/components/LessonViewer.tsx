@@ -13,12 +13,16 @@ interface LessonViewerProps {
   lessonView: LocalizedLessonView;
   language: PlatformLanguage;
   onContinue: () => void;
+  remediationNote?: string | null;
+  onDismissRemediation?: () => void;
 }
 
 export function LessonViewer({
   lessonView,
   language,
   onContinue,
+  remediationNote,
+  onDismissRemediation,
 }: LessonViewerProps) {
   const fullUi = getPlatformUiStrings(language);
   const ui = fullUi.lesson;
@@ -67,6 +71,29 @@ export function LessonViewer({
 
   return (
     <article className="space-y-6">
+      {remediationNote && (
+        <div
+          role="status"
+          data-testid="remediation-focus-banner"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-terracotta-border bg-terracotta-soft/70 p-4 text-sm text-ink"
+        >
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
+              Focused Remediation From Teach-Back
+            </p>
+            <p className="mt-1">{remediationNote}</p>
+          </div>
+          {onDismissRemediation && (
+            <button
+              type="button"
+              onClick={onDismissRemediation}
+              className="rounded-lg border border-terracotta-border bg-paper-card px-2.5 py-1 text-xs font-semibold text-terracotta hover:bg-paper"
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
       <header className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
           <div className="flex flex-wrap items-center gap-2">
@@ -147,7 +174,7 @@ export function LessonViewer({
             </p>
             {section.codeExample && (
               <div className="mt-4 overflow-hidden rounded-lg border border-paper-border bg-[#231F1C] text-[#FAF6EE]">
-                <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed sm:text-sm">
                   <code>{section.codeExample}</code>
                 </pre>
                 {section.codeCaption && (

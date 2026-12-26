@@ -55,6 +55,24 @@ export async function POST(request: Request) {
       );
     }
 
+    const isCustom = !getLessonById(parsed.data.lessonId);
+    const wantsLive = !killSwitch && liveReady && authorized;
+
+    if (!parsed.data.requireLive && !wantsLive) {
+      const result = await evaluateWithPrism(
+        lesson,
+        parsed.data.language,
+        parsed.data.explanation,
+        { signal: request.signal, liveEnabledOverride: false }
+      );
+      return NextResponse.json({
+        ok: true,
+        evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
+        ...result,
+        authorized,
+      });
+    }
+
     dedupeKey = `${parsed.data.lessonId}:${parsed.data.explanation.length}`;
     const gate = checkAndAcquireRequestSlot(sessionKey, "prism", dedupeKey);
     if (!gate.allowed) {
@@ -80,7 +98,6 @@ export async function POST(request: Request) {
         }
       }
 
-      const wantsLive = !killSwitch && liveReady && authorized;
       const allowLive = wantsLive && tryConsumeGlobalLiveCall();
       if (parsed.data.requireLive && !allowLive) {
         return NextResponse.json(
@@ -89,7 +106,6 @@ export async function POST(request: Request) {
         );
       }
 
-      const isCustom = !getLessonById(parsed.data.lessonId);
       const result = await evaluateWithPrism(
         lesson,
         parsed.data.language,

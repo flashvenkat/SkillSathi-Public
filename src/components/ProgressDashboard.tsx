@@ -226,6 +226,26 @@ export function ProgressDashboard({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
+                  {rec && (
+                    <p className="mt-2 text-[11px] text-ink-subtle">
+                      Explainable rule: Teach-Back{" "}
+                      <strong>
+                        {rec.lastTeachBackScore !== null ? `${rec.lastTeachBackScore}/100` : "skipped"}
+                      </strong>{" "}
+                      + Quiz{" "}
+                      <strong>
+                        {rec.lastQuizResult
+                          ? `${rec.lastQuizResult.correctCount}/${rec.lastQuizResult.totalQuestions}`
+                          : "—"}
+                      </strong>{" "}
+                      →{" "}
+                      {rec.review.band === "relearn"
+                        ? "Immediate review (<50 combined or any wrong quiz answer)."
+                        : rec.review.band === "consolidate"
+                          ? "1→3→7 day schedule (50–79.99 combined with 5/5 quiz)."
+                          : "5→14→30 day schedule (80–100 combined with 5/5 quiz)."}
+                    </p>
+                  )}
                 </div>
               );
             })}
