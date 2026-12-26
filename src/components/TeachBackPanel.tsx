@@ -17,6 +17,7 @@ interface TeachBackPanelProps {
   onEvaluated: (result: TeachBackEvaluation) => void;
   onContinue: () => void;
   onRemediateInLab?: (focusNote: string) => void;
+  onMisconceptionEvent?: (event: { code: string; label: string; cleared: boolean }) => void;
 }
 
 const MAX_RECORDING_SECONDS = 30;
@@ -29,6 +30,7 @@ export function TeachBackPanel({
   onEvaluated,
   onContinue,
   onRemediateInLab,
+  onMisconceptionEvent,
 }: TeachBackPanelProps) {
   const lesson = lessonView.rawLesson;
   const coreLang = toCoreLanguage(language);
@@ -387,7 +389,25 @@ export function TeachBackPanel({
         setError(data.error ?? "Prism diagnostic failed.");
         return;
       }
-      if (data.diagnostic) setPrismDiagnostic(data.diagnostic);
+      if (data.diagnostic) {
+        setPrismDiagnostic(data.diagnostic);
+        if (onMisconceptionEvent) {
+          const code = data.diagnostic.misconception.code;
+          if (code !== "none") {
+            onMisconceptionEvent({
+              code,
+              label: code.replace(/_/g, " "),
+              cleared: false,
+            });
+          } else {
+            onMisconceptionEvent({
+              code: "all",
+              label: "",
+              cleared: true,
+            });
+          }
+        }
+      }
       onEvaluated(data);
     } catch {
       setError("Network error while running Prism check.");

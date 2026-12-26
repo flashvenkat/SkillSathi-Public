@@ -24,6 +24,7 @@ interface LandingDashboardProps {
   onSelectLesson: (lessonId: string) => void;
   onOpenEvidence?: () => void;
   onOpenStudio?: () => void;
+  onStartJudgeTour?: () => void;
 }
 
 function getRecommendedLesson(
@@ -55,6 +56,7 @@ export function LandingDashboard({
   onSelectLesson,
   onOpenEvidence,
   onOpenStudio,
+  onStartJudgeTour,
 }: LandingDashboardProps) {
   const ui = getPlatformUiStrings(language);
   const copy = ui.dashboard;
@@ -149,7 +151,24 @@ export function LandingDashboard({
               <span>Upload Study Notes</span>
             </button>
           )}
+          {onStartJudgeTour && (
+            <button
+              type="button"
+              data-testid="start-judge-tour-btn"
+              onClick={onStartJudgeTour}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-forest-border bg-forest-soft px-4 py-2.5 text-sm font-semibold text-forest transition-colors hover:border-forest"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Start 90s Judge Tour</span>
+            </button>
+          )}
         </div>
+        <p className="mt-2.5 text-xs font-medium text-ink-muted">
+          Adaptive loop:{" "}
+          <span className="text-ink">
+            Diagnostic → Focused Lesson → Interactive Lab → Teach-Back + Prism → 5-Q Quiz → Transfer Check → Impact Report
+          </span>
+        </p>
         <p className="mt-3 text-xs text-ink-subtle">
           Public Demo Mode runs all lessons, interactive labs, quizzes, and revision scheduling offline at ₹0. Live Sarvam API calls are disabled on this public URL to protect credits; play real recorded Dubbing &amp; Samvaad outputs inside{" "}
           {onOpenEvidence ? (

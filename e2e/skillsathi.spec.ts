@@ -566,4 +566,63 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false);
   });
+
+  test("completes 90s Judge Tour: diagnostic -> personalized lesson -> transfer -> learning impact report", async ({
+    page,
+  }, testInfo) => {
+    const isMobile = testInfo.project.name.includes("mobile");
+    const device = isMobile ? "mobile" : "desktop";
+    if (isMobile) {
+      await page.setViewportSize({ width: 360, height: 780 });
+    }
+    await page.goto("/");
+
+    // Start 90s Judge Tour
+    await page.getByTestId("start-judge-tour-btn").click();
+    await expect(page.getByTestId("judge-walkthrough-bar")).toBeVisible();
+    await expect(page.getByTestId("adaptive-diagnostic-panel")).toBeVisible();
+
+    // Answer Diagnostic with 1 intentional gap (Q1 right, Q2 wrong, Q3 right -> 67%)
+    await page.locator('input[name="dx-linux-1-bits"][value="b"]').check();
+    await page.locator('input[name="dx-linux-2-ugo"][value="a"]').check();
+    await page.locator('input[name="dx-linux-3-chmod"][value="a"]').check();
+    await page.getByTestId("submit-diagnostic-btn").click();
+    await expect(page.getByTestId("diagnostic-result-summary")).toContainText("67%");
+    await page.screenshot({ path: `e2e/screenshots/v4-judge-tour-${device}.png`, fullPage: false });
+
+    // Open personalized lesson -> confirm missed concept section is highlighted
+    await page.getByTestId("diagnostic-continue-btn").click();
+    await expect(page.getByTestId("adaptive-lesson-plan-banner")).toContainText("1 highlighted concept");
+    await expect(page.locator('[data-diagnostic-focus="priority"]')).toHaveCount(1);
+
+    // Jump to Teach-Back via walkthrough bar -> flag chmod 777 misconception
+    await page.getByTestId("judge-walkthrough-bar").getByRole("button", { name: /3\. Teach-Back/i }).click();
+    await page.fill("#teach-back-input", "Always use chmod 777 because it is safe.");
+    await page.getByRole("button", { name: "Prism Check" }).click();
+    await expect(page.getByTestId("prism-diagnostic-card")).toBeVisible();
+
+    // Jump to Transfer Assessment via walkthrough bar -> score 3/3 (100%, +33 delta)
+    await page.getByTestId("judge-walkthrough-bar").getByRole("button", { name: /5\. Transfer/i }).click();
+    await expect(page.getByTestId("adaptive-transfer-panel")).toBeVisible();
+    await page.locator('input[name="tr-linux-1-dir"][value="a"]').check();
+    await page.locator('input[name="tr-linux-2-scope"][value="b"]').check();
+    await page.locator('input[name="tr-linux-3-harden"][value="b"]').check();
+    await page.getByTestId("submit-transfer-btn").click();
+    await expect(page.getByTestId("transfer-result-summary")).toContainText("100%");
+
+    // Open Learning Impact Report -> confirm delta, local session badge, and honest illustrative toggle
+    await page.getByTestId("transfer-continue-btn").click();
+    await expect(page.getByTestId("learning-impact-report")).toBeVisible();
+    await expect(page.getByTestId("impact-source-badge")).toHaveText("Your Local Session");
+    await expect(page.getByTestId("impact-delta-badge")).toHaveText("+33 pts");
+    await page.screenshot({ path: `e2e/screenshots/v4-impact-${device}.png`, fullPage: false });
+
+    // Toggle Illustrative Sample -> must clearly warn NOT real data
+    await page.getByTestId("toggle-sample-impact-btn").click();
+    await expect(page.getByTestId("impact-source-badge")).toContainText("Not Real Learner Data");
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    ).toBe(false);
+  });
 });

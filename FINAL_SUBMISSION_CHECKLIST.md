@@ -1,0 +1,42 @@
+# SkillSathi 4.0 — Final Submission & Launch Checklist
+
+**Track**: Learn a New Skill  
+**Deadline Target**: December 29, 2026, 21:00 IST  
+**Status**: Ready for final owner review — **do not auto-submit or auto-post**.
+
+---
+
+## 1. Verified Public Links
+
+- **Live App (Public Demo Mode, `$0/mo` Render Free)**: `https://skillsathi-c4zs.onrender.com`
+- **Public MIT GitHub Repository**: `https://github.com/flashvenkat/SkillSathi-Public`
+- **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health`
+- **Current Verified Demo Video (`119s`, `1080p`, `30 fps`)**: `https://youtu.be/heKrdbpNkB8`
+- **Build Streak Evidence**: [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) (`2bd3360` verified `author.login: flashvenkat`)
+
+---
+
+## 2. Pre-Submission Technical & Security Gates
+
+- [x] `SARVAM_LIVE_ENABLED=false` locally and on Render Free (`₹0.00` spent in V4 pass)
+- [x] Private development repositories remain `PRIVATE`
+- [x] Zero API keys, `.env.local`, or confidential preview identifiers in public repo or client bundles
+- [x] Unauthorized live bypass routes (`/api/voice-agent`, `/api/dubbing`, `/api/evaluate`, `/api/prism-evaluate`) fail closed (`HTTP 403`)
+- [x] Playable real historical Sarvam MP4 (`/evidence/dubbing-15s-hi.mp4`) & MP3 (`/evidence/samvaad-v3-hindi-turn.mp3`) serve `HTTP 200`
+- [x] Local repo Git email configured to `167698120+flashvenkat@users.noreply.github.com` (no history rewritten or force-pushed)
+- [x] Non-overlapping Diagnostic (9 Qs), Quiz (15 Qs), and Transfer (9 Qs) banks verified
+- [x] Honest disclosures: AI-translated Indic packs badged; illustrative sample fixture clearly labelled *Not Real Learner Data*; no fabricated efficacy claims
+- [ ] *(Owner action)* Confirm global Git config if desired: `git config --global user.email "167698120+flashvenkat@users.noreply.github.com"`
+- [ ] *(Owner action)* Check official Sarvam Discord announcements for final submission form link, exact closing time, and track dropdown (`Learn a New Skill`)
+- [ ] *(Owner action)* Monitor existing Day 2 build-streak & product-feedback support requests — do **not** submit duplicate tickets
+- [ ] *(Optional Dec 27–29)* Make genuine daily development commits (e.g., native-speaker review refinements, small UX polish, human-pilot feedback form/notes) for daily build streak eligibility
+- [ ] *(Owner approval required)* Publish final social media drafts & submit hackathon entry
+
+---
+
+## 3. Ready-to-Paste Final Submission Summary
+
+- **Title**: SkillSathi 4.0 — Multilingual Adaptive Technical Learning Coach
+- **Track**: Learn a New Skill
+- **One-liner**: Learn technical skills in 11 Indian languages, prove understanding through interactive labs + teach-back + misconception correction, and measure real pre-to-post transfer with 10/10 live-verified Sarvam AI products.
+- **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 10 Sarvam products were verified live under bounded budgets prior to public release.

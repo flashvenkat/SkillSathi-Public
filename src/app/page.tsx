@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles } from "lucide-react";
+import { AdaptiveCheckPanel } from "@/components/AdaptiveCheckPanel";
+import { JudgeWalkthroughBar, type WalkthroughStepId } from "@/components/JudgeWalkthroughBar";
 import { LandingDashboard } from "@/components/LandingDashboard";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LessonViewer } from "@/components/LessonViewer";
@@ -10,6 +12,7 @@ import { QuizPanel } from "@/components/QuizPanel";
 import { StudyStudio } from "@/components/StudyStudio";
 import { TeachBackPanel } from "@/components/TeachBackPanel";
 import { V3LabPanel, type V3Tool } from "@/components/V3LabPanel";
+import { buildAdaptivePlan, type AdaptiveCheckResult } from "@/lib/adaptive/engine";
 import { LANGUAGE_BY_CODE, type PlatformLanguage } from "@/lib/languages";
 import { LESSONS } from "@/lib/lessons";
 import {
@@ -29,9 +32,11 @@ import {
   loadProgress,
   resetProgress,
   saveProgress,
+  upsertAdaptiveProgress,
   upsertLessonProgress,
 } from "@/lib/storage";
 import type {
+  AdaptiveProgressRecord,
   Lesson,
   LessonProgressRecord,
   LocalProgressStore,
@@ -39,7 +44,16 @@ import type {
   TeachBackEvaluation,
 } from "@/lib/types";
 
-type ActiveTab = "dashboard" | "studio" | "v3lab" | "learn" | "teachBack" | "quiz" | "progress";
+type ActiveTab =
+  | "dashboard"
+  | "studio"
+  | "v3lab"
+  | "diagnostic"
+  | "learn"
+  | "teachBack"
+  | "quiz"
+  | "transfer"
+  | "progress";
 
 export default function HomePage() {
   const [platformLanguage, setPlatformLanguage] = useState<PlatformLanguage>("en");
@@ -62,6 +76,9 @@ export default function HomePage() {
   const [resetNotice, setResetNotice] = useState(false);
   const [v3InitialTool, setV3InitialTool] = useState<V3Tool>("dictate");
   const [remediationNote, setRemediationNote] = useState<string | null>(null);
+  const [judgeTourOpen, setJudgeTourOpen] = useState(false);
+  const [lastDiagnostic, setLastDiagnostic] = useState<AdaptiveCheckResult | null>(null);
+  const [lastTransfer, setLastTransfer] = useState<AdaptiveCheckResult | null>(null);
 
   useEffect(() => {
     const loaded = loadProgress();
@@ -85,7 +102,89 @@ export default function HomePage() {
   const fontClass = LANGUAGE_BY_CODE[platformLanguage].fontClass;
   const lessonView = buildLocalizedLessonView(currentLesson, platformLanguage);
   const currentRecord = store.lessons[currentLesson.id];
+  const currentAdaptive = store.adaptive?.[currentLesson.id] ?? null;
+  const adaptivePlan = buildAdaptivePlan(
+    currentLesson.id,
+    currentAdaptive && currentAdaptive.diagnosticScore !== null
+      ? {
+          scorePercent: currentAdaptive.diagnosticScore,
+          masteredConceptIds: currentAdaptive.diagnosticMasteredConcepts,
+          gapConceptIds: currentAdaptive.diagnosticGapConcepts,
+        }
+      : null
+  );
   const showAiTranslatedChip = isAiTranslatedLanguage(platformLanguage);
+
+  function saveAdaptiveUpdate(
+    updater: (prev: AdaptiveProgressRecord) => AdaptiveProgressRecord
+  ) {
+    const base: AdaptiveProgressRecord = currentAdaptive ?? {
+      lessonId: currentLesson!.id,
+      diagnosticScore: null,
+      diagnosticMasteredConcepts: [],
+      diagnosticGapConcepts: [],
+      transferScore: null,
+      transferMasteredConcepts: [],
+      transferGapConcepts: [],
+      misconceptionsDetected: [],
+      misconceptionsCorrected: [],
+      updatedAt: new Date().toISOString(),
+    };
+    const next = updater(base);
+    const nextStore = upsertAdaptiveProgress({
+      ...next,
+      updatedAt: new Date().toISOString(),
+    });
+    setStore(nextStore);
+  }
+
+  function handleDiagnosticComplete(result: AdaptiveCheckResult) {
+    setLastDiagnostic(result);
+    saveAdaptiveUpdate((prev) => ({
+      ...prev,
+      diagnosticScore: result.scorePercent,
+      diagnosticMasteredConcepts: result.masteredConceptIds,
+      diagnosticGapConcepts: result.gapConceptIds,
+    }));
+  }
+
+  function handleTransferComplete(result: AdaptiveCheckResult) {
+    setLastTransfer(result);
+    saveAdaptiveUpdate((prev) => ({
+      ...prev,
+      transferScore: result.scorePercent,
+      transferMasteredConcepts: result.masteredConceptIds,
+      transferGapConcepts: result.gapConceptIds,
+    }));
+  }
+
+  function handleMisconceptionEvent(event: { code: string; label: string; cleared: boolean }) {
+    if (!event.cleared && event.label) {
+      saveAdaptiveUpdate((prev) => ({
+        ...prev,
+        misconceptionsDetected: prev.misconceptionsDetected.includes(event.label)
+          ? prev.misconceptionsDetected
+          : [...prev.misconceptionsDetected, event.label],
+      }));
+    } else if (event.cleared) {
+      saveAdaptiveUpdate((prev) => {
+        if (prev.misconceptionsDetected.length === 0) return prev;
+        return {
+          ...prev,
+          misconceptionsCorrected: Array.from(
+            new Set([...prev.misconceptionsCorrected, ...prev.misconceptionsDetected])
+          ),
+        };
+      });
+    }
+  }
+
+  function handleJudgeJump(step: WalkthroughStepId) {
+    if (step === "v3lab") {
+      setV3InitialTool("matrix");
+    }
+    setActiveTab(step);
+  }
 
   function handleLanguageChange(nextLang: PlatformLanguage) {
     setPlatformLanguage(nextLang);
@@ -102,6 +201,8 @@ export default function HomePage() {
     setSelectedLessonId(lessonId);
     setTeachBackEval(null);
     setQuizResult(null);
+    setLastDiagnostic(null);
+    setLastTransfer(null);
     setActiveTab("learn");
   }
 
@@ -113,6 +214,8 @@ export default function HomePage() {
     setSelectedLessonId(lesson.id);
     setTeachBackEval(null);
     setQuizResult(null);
+    setLastDiagnostic(null);
+    setLastTransfer(null);
     setActiveTab("learn");
   }
 
@@ -167,6 +270,8 @@ export default function HomePage() {
     setStore(preservedLangStore);
     setTeachBackEval(null);
     setQuizResult(null);
+    setLastDiagnostic(null);
+    setLastTransfer(null);
     setResetNotice(true);
   }
 
@@ -229,6 +334,14 @@ export default function HomePage() {
       </header>
 
       <main id="main-content" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        {judgeTourOpen && (
+          <JudgeWalkthroughBar
+            currentTab={activeTab}
+            onJump={handleJudgeJump}
+            onClose={() => setJudgeTourOpen(false)}
+          />
+        )}
+
         {/* Learning Journey Navigation */}
         <nav
           aria-label="Learning journey"
@@ -292,6 +405,8 @@ export default function HomePage() {
                       setSelectedLessonId(lesson.id);
                       setTeachBackEval(null);
                       setQuizResult(null);
+                      setLastDiagnostic(null);
+                      setLastTransfer(null);
                     }}
                     aria-pressed={active}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
@@ -321,6 +436,23 @@ export default function HomePage() {
               setActiveTab("v3lab");
             }}
             onOpenStudio={() => setActiveTab("studio")}
+            onStartJudgeTour={() => {
+              setJudgeTourOpen(true);
+              setActiveTab("diagnostic");
+            }}
+          />
+        )}
+
+        {activeTab === "diagnostic" && (
+          <AdaptiveCheckPanel
+            key={`dx-${currentLesson.id}`}
+            lessonId={currentLesson.id}
+            stage="diagnostic"
+            language={platformLanguage}
+            existingResult={lastDiagnostic}
+            onComplete={handleDiagnosticComplete}
+            onContinue={() => setActiveTab("learn")}
+            continueLabel="Open Personalized Lesson"
           />
         )}
 
@@ -352,6 +484,8 @@ export default function HomePage() {
             language={platformLanguage}
             remediationNote={remediationNote}
             onDismissRemediation={() => setRemediationNote(null)}
+            adaptivePlan={adaptivePlan}
+            onOpenDiagnostic={() => setActiveTab("diagnostic")}
             onContinue={() => setActiveTab("teachBack")}
           />
         )}
@@ -362,6 +496,7 @@ export default function HomePage() {
             language={platformLanguage}
             evaluation={teachBackEval}
             onEvaluated={setTeachBackEval}
+            onMisconceptionEvent={handleMisconceptionEvent}
             onContinue={() => setActiveTab("quiz")}
             onRemediateInLab={(note) => {
               setRemediationNote(note);
@@ -382,7 +517,21 @@ export default function HomePage() {
             language={platformLanguage}
             gradeResult={quizResult}
             onGraded={handleQuizGraded}
+            onTakeTransfer={() => setActiveTab("transfer")}
             onViewProgress={() => setActiveTab("progress")}
+          />
+        )}
+
+        {activeTab === "transfer" && (
+          <AdaptiveCheckPanel
+            key={`tr-${currentLesson.id}`}
+            lessonId={currentLesson.id}
+            stage="transfer"
+            language={platformLanguage}
+            existingResult={lastTransfer}
+            onComplete={handleTransferComplete}
+            onContinue={() => setActiveTab("progress")}
+            continueLabel="View Learning Impact Report"
           />
         )}
 
@@ -392,6 +541,7 @@ export default function HomePage() {
             lessons={allLessons}
             store={store}
             record={currentRecord}
+            activeLessonId={currentLesson.id}
             resolveTitle={(lesson) => resolveLessonTitle(lesson, platformLanguage)}
             onReset={handleReset}
             resetNotice={resetNotice}

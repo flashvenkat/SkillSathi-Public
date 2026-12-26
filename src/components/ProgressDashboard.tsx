@@ -1,5 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import {
+  buildLearningImpactReport,
+  ILLUSTRATIVE_SAMPLE_IMPACT,
+} from "@/lib/adaptive/engine";
 import type { PlatformLanguage } from "@/lib/languages";
 import { getPlatformUiStrings, toIntlLocale } from "@/lib/locales/platform-ui";
 import { computeVerifiedMasterySummary, isCustomLessonId } from "@/lib/mastery-utils";
@@ -14,10 +19,14 @@ interface ProgressDashboardProps {
   lessons: Lesson[];
   store: LocalProgressStore;
   record: LessonProgressRecord | undefined;
+  activeLessonId: string;
   resolveTitle: (lesson: Lesson) => string;
   onReset: () => void;
   resetNotice: boolean;
-  onActionNavigate?: (tab: "learn" | "teachBack" | "quiz", lessonId?: string) => void;
+  onActionNavigate?: (
+    tab: "diagnostic" | "learn" | "teachBack" | "quiz" | "transfer",
+    lessonId?: string
+  ) => void;
 }
 
 export function ProgressDashboard({
@@ -25,6 +34,7 @@ export function ProgressDashboard({
   lessons,
   store,
   record,
+  activeLessonId,
   resolveTitle,
   onReset,
   resetNotice,
@@ -34,6 +44,15 @@ export function ProgressDashboard({
   const ui = fullUi.progress;
   const ml = fullUi.masteryBreakdown;
   const summary = computeVerifiedMasterySummary(store);
+  const [showSampleFixture, setShowSampleFixture] = useState(false);
+
+  const realImpact = buildLearningImpactReport({
+    lessonId: activeLessonId,
+    adaptive: store.adaptive?.[activeLessonId] ?? null,
+    progress: record ?? null,
+    isIllustrativeFixture: false,
+  });
+  const impact = showSampleFixture ? ILLUSTRATIVE_SAMPLE_IMPACT : realImpact;
 
   function formatDue(rec: LessonProgressRecord): string {
     if (rec.review.band === "relearn") return ui.immediateReview;
@@ -178,6 +197,166 @@ export function ProgressDashboard({
             </div>
           </div>
         )}
+
+        {/* Learning Impact Report (SkillSathi 4.0) */}
+        <section
+          data-testid="learning-impact-report"
+          aria-label="Learning Impact Report"
+          className="mt-6 rounded-xl border border-paper-border bg-paper p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-ink">Learning Impact Report</h3>
+                <span
+                  data-testid="impact-source-badge"
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    impact.isIllustrativeFixture
+                      ? "border-ochre-border bg-ochre-soft text-ochre"
+                      : "border-forest-border bg-forest-soft text-forest"
+                  }`}
+                >
+                  {impact.isIllustrativeFixture
+                    ? "Illustrative Sample — Not Real Learner Data"
+                    : "Your Local Session"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-ink-muted">
+                Compares your pre-instruction diagnostic against post-instruction quiz, teach-back, and new transfer scenarios.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="toggle-sample-impact-btn"
+              onClick={() => setShowSampleFixture((prev) => !prev)}
+              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink-muted hover:border-ochre hover:text-ochre"
+            >
+              {showSampleFixture ? "Back to My Session" : "Preview Illustrative Sample"}
+            </button>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+              <p className="text-[11px] font-medium text-ink-subtle">Diagnostic (Pre)</p>
+              <p className="mt-1 font-mono text-lg font-bold text-ink">
+                {impact.diagnosticScore !== null ? `${impact.diagnosticScore}%` : "—"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+              <p className="text-[11px] font-medium text-ink-subtle">Teach-Back</p>
+              <p className="mt-1 font-mono text-lg font-bold text-ink">
+                {impact.teachBackScore !== null ? `${impact.teachBackScore}%` : "—"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+              <p className="text-[11px] font-medium text-ink-subtle">5-Q Quiz</p>
+              <p className="mt-1 font-mono text-lg font-bold text-ink">
+                {impact.lessonQuizScore !== null ? `${impact.lessonQuizScore}%` : "—"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+              <p className="text-[11px] font-medium text-ink-subtle">Transfer (Post)</p>
+              <p className="mt-1 font-mono text-lg font-bold text-forest">
+                {impact.transferScore !== null ? `${impact.transferScore}%` : "—"}
+                {impact.deltaPoints !== null && (
+                  <span
+                    data-testid="impact-delta-badge"
+                    className={`ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      impact.deltaPoints > 0
+                        ? "bg-forest-soft text-forest"
+                        : impact.deltaPoints < 0
+                          ? "bg-terracotta-soft text-terracotta"
+                          : "bg-paper-muted text-ink-muted"
+                    }`}
+                  >
+                    {impact.deltaPoints >= 0 ? `+${impact.deltaPoints}` : impact.deltaPoints} pts
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-forest-border bg-forest-soft/30 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-forest">
+                Concepts Mastered
+              </p>
+              {impact.conceptsMastered.length > 0 ? (
+                <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                  {impact.conceptsMastered.map((c) => (
+                    <li key={c}>✓ {c}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1.5 text-xs text-ink-muted">Complete Diagnostic or Transfer Check to populate.</p>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-terracotta-border bg-terracotta-soft/25 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-terracotta">
+                Misconceptions Corrected
+              </p>
+              {impact.misconceptionsCorrected.length > 0 ? (
+                <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                  {impact.misconceptionsCorrected.map((m) => (
+                    <li key={m}>✓ {m}</li>
+                  ))}
+                </ul>
+              ) : impact.misconceptionsDetected.length > 0 ? (
+                <p className="mt-1.5 text-xs text-terracotta">
+                  Flagged: {impact.misconceptionsDetected.join(", ")} — retry Teach-Back to clear!
+                </p>
+              ) : (
+                <p className="mt-1.5 text-xs text-ink-muted">None flagged yet (try Prism Check with chmod 777).</p>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-paper-border bg-paper-card p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                Remaining Gaps
+              </p>
+              {impact.remainingGaps.length > 0 ? (
+                <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                  {impact.remainingGaps.map((g) => (
+                    <li key={g}>○ {g}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1.5 text-xs text-ink-muted">No open gaps recorded for this view.</p>
+              )}
+            </div>
+          </div>
+
+          {!showSampleFixture && onActionNavigate && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {realImpact.diagnosticScore === null && (
+                <button
+                  type="button"
+                  onClick={() => onActionNavigate("diagnostic", activeLessonId)}
+                  className="rounded-lg border border-terracotta-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-terracotta hover:bg-terracotta-soft"
+                >
+                  Take Diagnostic Pre-Check →
+                </button>
+              )}
+              {realImpact.transferScore === null && (
+                <button
+                  type="button"
+                  onClick={() => onActionNavigate("transfer", activeLessonId)}
+                  className="rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                >
+                  Take Transfer Assessment →
+                </button>
+              )}
+            </div>
+          )}
+
+          <p className="mt-3 border-t border-paper-border pt-2.5 text-[11px] leading-relaxed text-ink-subtle">
+            <strong className="text-ink-muted">Transparent rule:</strong> {impact.scoringFormula}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-subtle">
+            <strong className="text-ink-muted">Disclosure:</strong> {impact.honestCaveat}
+          </p>
+        </section>
 
         {/* All-skills mastery overview with real visual progress bars */}
         <div className="mt-6 border-t border-paper-border pt-5">

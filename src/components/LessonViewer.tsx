@@ -5,6 +5,7 @@ import { Loader2, Mic, Volume2 } from "lucide-react";
 import { LinuxPermissionPlayground } from "@/components/playgrounds/LinuxPermissionPlayground";
 import { PhishingUrlLab } from "@/components/playgrounds/PhishingUrlLab";
 import { PythonValidationSimulator } from "@/components/playgrounds/PythonValidationSimulator";
+import type { AdaptiveLessonPlan } from "@/lib/adaptive/engine";
 import type { PlatformLanguage } from "@/lib/languages";
 import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
 import type { LocalizedLessonView } from "@/lib/locales/types";
@@ -15,6 +16,8 @@ interface LessonViewerProps {
   onContinue: () => void;
   remediationNote?: string | null;
   onDismissRemediation?: () => void;
+  adaptivePlan?: AdaptiveLessonPlan | null;
+  onOpenDiagnostic?: () => void;
 }
 
 export function LessonViewer({
@@ -23,6 +26,8 @@ export function LessonViewer({
   onContinue,
   remediationNote,
   onDismissRemediation,
+  adaptivePlan,
+  onOpenDiagnostic,
 }: LessonViewerProps) {
   const fullUi = getPlatformUiStrings(language);
   const ui = fullUi.lesson;
@@ -160,15 +165,67 @@ export function LessonViewer({
         </p>
       </header>
 
+      {adaptivePlan?.hasDiagnostic ? (
+        <div
+          role="status"
+          data-testid="adaptive-lesson-plan-banner"
+          className="rounded-xl border border-forest-border bg-forest-soft/50 p-4 text-sm text-ink"
+        >
+          <p className="text-xs font-bold uppercase tracking-wide text-forest">
+            Personalized From Your Diagnostic Pre-Check
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-ink">{adaptivePlan.summary}</p>
+        </div>
+      ) : (
+        onOpenDiagnostic && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-paper-border bg-paper-card px-4 py-3 text-xs text-ink-muted">
+            <span>Want this lesson to highlight the exact concepts you need most?</span>
+            <button
+              type="button"
+              onClick={onOpenDiagnostic}
+              className="rounded-lg border border-terracotta-border bg-terracotta-soft px-3 py-1.5 font-semibold text-terracotta hover:bg-paper-muted"
+            >
+              Take 3-Q Diagnostic →
+            </button>
+          </div>
+        )
+      )}
+
       <div className="space-y-4">
-        {lessonView.sections.map((section) => (
+        {lessonView.sections.map((section) => {
+          const isPriority = Boolean(
+            adaptivePlan?.hasDiagnostic && adaptivePlan.prioritySectionIds.includes(section.id)
+          );
+          const isFamiliar = Boolean(
+            adaptivePlan?.hasDiagnostic &&
+              !isPriority &&
+              adaptivePlan.prioritySectionIds.length > 0
+          );
+          return (
           <section
             key={section.id}
-            className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6"
+            data-diagnostic-focus={isPriority ? "priority" : isFamiliar ? "familiar" : "none"}
+            className={`rounded-xl border p-5 shadow-sm sm:p-6 ${
+              isPriority
+                ? "border-terracotta bg-terracotta-soft/20"
+                : "border-paper-border bg-paper-card"
+            }`}
           >
-            <h3 className="text-lg font-semibold text-ink">
-              {section.title}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-semibold text-ink">
+                {section.title}
+              </h3>
+              {isPriority && (
+                <span className="rounded-full border border-terracotta-border bg-terracotta-soft px-2.5 py-0.5 text-[11px] font-bold text-terracotta">
+                  Focus First (Diagnostic Gap)
+                </span>
+              )}
+              {isFamiliar && (
+                <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
+                  Looks Familiar ✓
+                </span>
+              )}
+            </div>
             <p className="mt-2 text-base leading-relaxed text-ink-muted">
               {section.body}
             </p>
@@ -185,7 +242,8 @@ export function LessonViewer({
               </div>
             )}
           </section>
-        ))}
+          );
+        })}
       </div>
 
       {/* Interactive Playground per Lesson */}
@@ -212,7 +270,7 @@ export function LessonViewer({
               className="rounded-lg border border-paper-border bg-paper p-4"
             >
               <p className="text-sm font-semibold text-ink">{ex.title}</p>
-              <pre className="mt-2 overflow-x-auto rounded bg-[#231F1C] px-3 py-2 font-mono text-sm text-[#FAF6EE]">
+              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded bg-[#231F1C] px-3 py-2 font-mono text-xs text-[#FAF6EE] sm:text-sm">
                 <code>{ex.command}</code>
               </pre>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">

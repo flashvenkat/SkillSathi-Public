@@ -1,7 +1,21 @@
 # SkillSathi — Test & Security Report
 
-**Date**: December 25, 2026  
+**Date**: December 26, 2026  
 **Environment**: Windows, Node.js `v24.12.0`, npm `11.7.0`, Python `3.12.10` (local `.venv-sarvam-tts`), Docker `29.10.2` (WSL2 `Ubuntu`, v2)
+
+## SkillSathi 4.0 — Learning Impact Edition Pass (Dec 26, 2026)
+
+| Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Linter | `npm run lint` | Passed | `0` ESLint warnings or errors (`skillsathi@4.0.0`) |
+| TypeScript | `npm run typecheck` | Passed | `0` errors (`tsc --noEmit`) |
+| Unit & Benchmark | `npm run test` | Passed | **`23/23` files, `113/113` tests** (incl. 9 Diagnostic + 9 Transfer + multi-profile evaluation benchmark) |
+| Production Build | `npm run build` | Passed | Next.js `15.5.31` standalone, `20/20` routes (`/` `186 kB` / `289 kB` First Load JS) |
+| E2E Playwright | `npx playwright test --workers=1` | Passed | **`18/18` tests** (incl. 90s Judge Tour → Diagnostic → Focus Banner → Teach-Back Prism → Transfer → Learning Impact Report on desktop & `360px` mobile) |
+| Bug Caught & Fixed | `evaluation-benchmark.test.ts` | Fixed | `"Read, write, execute control owner, group, and others; chmod 640 follows least privilege."` returned `0/100` before adding missing English/Telenglish verbs (`control`, `follows`, `and`, `untayi`, `untundi`, `valla`) to `src/lib/evaluate-demo.ts` |
+| Inline Code Chips | `AdaptiveCheckPanel.tsx` | Fixed | Added `renderInlineCode` helper so diagnostic/transfer prompts render monospace `` `code` `` chips cleanly instead of raw backticks |
+| Confidentiality | Full source + `.next/static` + docs scan | Passed | `0` secret values, `0` leaks in public docs (unrelated private repo reference removed from `FINAL_SUBMISSION_CHECKLIST.md`) |
+| Credit Spend | `.env.local` & Render Free | `₹0.00` | `SARVAM_LIVE_ENABLED=false`, zero Sarvam API requests executed |
 
 ## December 26 Phase 2–6 Independent Audit & Remediation Pass (`master`)
 

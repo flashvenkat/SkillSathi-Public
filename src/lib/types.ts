@@ -150,9 +150,23 @@ export interface LessonProgressRecord {
   updatedAt: string;
 }
 
+export interface AdaptiveProgressRecord {
+  lessonId: string;
+  diagnosticScore: number | null;
+  diagnosticMasteredConcepts: string[];
+  diagnosticGapConcepts: string[];
+  transferScore: number | null;
+  transferMasteredConcepts: string[];
+  transferGapConcepts: string[];
+  misconceptionsDetected: string[];
+  misconceptionsCorrected: string[];
+  updatedAt: string;
+}
+
 export interface LocalProgressStore {
   version: 1;
   language: Language;
   platformLanguage?: PlatformLanguage;
   lessons: Record<string, LessonProgressRecord>;
+  adaptive?: Record<string, AdaptiveProgressRecord>;
 }

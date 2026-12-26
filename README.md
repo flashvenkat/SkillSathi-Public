@@ -1,28 +1,25 @@
-# SkillSathi 3.0
+# SkillSathi 4.0 — Learning Impact Edition
 
-**Learn in your language. Prove your understanding. Master your skills.**
+**Learn in your language. Prove your understanding. Measure real transfer.**
 
-An open-source (MIT) multilingual AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10/10 live-verified Sarvam AI products**.
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10/10 live-verified Sarvam AI products**.
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`$0/mo` Render Free, `SARVAM_LIVE_ENABLED=false`)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Demo Video (SkillSathi 3.0)**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`, `1080p`, `30 fps`, features genuine live dubbed Hindi video & Samvaad v3 EN→HI audio)
+- **Demo Video (Current Verified)**: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`, `1080p`, `30 fps`, features genuine live dubbed Hindi video & Samvaad v3 EN→HI audio)
 
 ---
 
-## 60-Second Judge Quick-Test Guide
+## 90-Second Judge Quick-Test Guide
 
-1. **Overview** → See the 3-step guided journey, click **Start Here: Linux File Permissions**, and switch languages (`हिन्दी`, `தமிழ்`, `తెలుగు`, `മലയാളം`, `ଓଡ଼ିଆ`, etc.).
-2. **1. Micro-Lesson** → Toggle permissions in the **Linux Permission Playground** (`640 → 600 → 777`). Notice real-time octal/symbolic updates, least-privilege warnings, and zero shell execution.
-3. **2. Teach-Back** → Type `"Always use chmod 777 because it is safe"` and click **Prism Check** to see calibrated misconception coaching with human-readable rubric labels (no raw IDs!). Try an incomplete answer to verify the heuristic no longer blindly awards `100/100`.
-4. **3. Quiz & 4. Mastery** → Submit the 5-question quiz (styled inline `` `code` `` chips) and land on **4. Mastery**, featuring real **Recommended Next Action** buttons (*Review Micro-Lesson*, *Retry Teach-Back*, *Retake Quiz*) driven strictly by local progress.
-5. **AI Lab (`10/10` Sarvam Proof)** →
-   - **Dictate Study Notes**: Clean spoken fillers into bulleted Markdown and send directly to **Study Studio**.
-   - **Micro-Video Dubbing**: Play the **real `15s` live Sarvam dubbed Hindi MP4** embedded right in the browser!
-   - **Viva Voice Tutor**: Play the **real live Samvaad v3 EN→HI/Hinglish audio clip** and inspect the unedited transcript (live calling is cleanly gated on the public demo URL — zero `HTTP 403` dead-ends!).
-   - **10-Product Matrix**: Inspect all 10 distinct live-verified products, 2 supporting utilities (not double-counted), and why Sarvam Cowork was intentionally skipped.
+1. **Overview → Start 90s Judge Tour** → Launches the inline **Judge Walkthrough Bar** mapping all **10 Sarvam products** to each stage — zero sign-in, zero API keys, `₹0` cost.
+2. **Diagnostic Pre-Check (3 Qs)** → Intentionally miss a question (e.g., *Owner / Group / Others*) to watch SkillSathi flag the gap.
+3. **Personalized Micro-Lesson & Safe Lab** → Missed concepts display **Focus First (Diagnostic Gap)** highlights. Toggle `640 → 600 → 777` in the zero-execution Linux Lab.
+4. **Teach-Back + Prism Misconception Loop** → Try `"Always use chmod 777 because it is safe"` and click **Prism Check** to see calibrated misconception coaching and jump straight to lab remediation (no keyword-stuffing loophole!).
+5. **5-Q Quiz → Transfer Check → Learning Impact Report** → Answer **3 new transfer scenarios** and inspect **Diagnostic → Quiz → Transfer** delta, *Concepts Mastered*, *Misconceptions Corrected*, *Remaining Gaps*, and the transparent scoring rule. Toggle **Preview Illustrative Sample** to see the explicit *Not Real Learner Data* disclosure.
+6. **AI Lab (`10/10` Sarvam Proof)** → Play the real `15s` live Sarvam dubbed Hindi MP4 and real `48.95s` Samvaad v3 EN→HI MP3, inspect the 10-Product Matrix, and test Dictate → Study Studio.
 
 ---
 
@@ -85,7 +82,12 @@ flowchart LR
 
 ## Documentation
 
-- [V3_PROGRESS.md](./V3_PROGRESS.md) — 10/10 live verification log, Samvaad transcript & demo storyboard
+- [JUDGE_RUBRIC_AUDIT.md](./JUDGE_RUBRIC_AUDIT.md) — Independent 5-criterion audit & V4 acceptance tests
+- [LEARNING_IMPACT_REPORT.md](./LEARNING_IMPACT_REPORT.md) — Closed-loop design, automated benchmark & honest limitations
+- [RELEASE_NOTES_V4.md](./RELEASE_NOTES_V4.md) — SkillSathi 3.0 → 4.0 diff & impact-focused storyboard
+- [FINAL_SUBMISSION_CHECKLIST.md](./FINAL_SUBMISSION_CHECKLIST.md) — Pre-submission gates & verified links
+- [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) — Dec 25–26 commits & verified `flashvenkat` attribution
+- [V3_PROGRESS.md](./V3_PROGRESS.md) — 10/10 live verification log & Samvaad transcript
 - [TEST_REPORT.md](./TEST_REPORT.md) — Full test & confidentiality audit report
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System layout & security guarantees
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Docker & Render Free setup

@@ -3,12 +3,26 @@ import { PlatformLanguageSchema, type PlatformLanguage } from "@/lib/languages";
 import {
   LanguageSchema,
   ReviewStateSchema,
+  type AdaptiveProgressRecord,
   type Language,
   type LessonProgressRecord,
   type LocalProgressStore,
 } from "@/lib/types";
 
 export const STORAGE_KEY = "skillsathi.progress.v1";
+
+const AdaptiveProgressRecordSchema = z.object({
+  lessonId: z.string().min(1),
+  diagnosticScore: z.number().finite().min(0).max(100).nullable(),
+  diagnosticMasteredConcepts: z.array(z.string().min(1)).max(12),
+  diagnosticGapConcepts: z.array(z.string().min(1)).max(12),
+  transferScore: z.number().finite().min(0).max(100).nullable(),
+  transferMasteredConcepts: z.array(z.string().min(1)).max(12),
+  transferGapConcepts: z.array(z.string().min(1)).max(12),
+  misconceptionsDetected: z.array(z.string().min(1).max(160)).max(12),
+  misconceptionsCorrected: z.array(z.string().min(1).max(160)).max(12),
+  updatedAt: z.string().datetime(),
+});
 
 const LessonProgressRecordSchema = z.object({
   lessonId: z.string().min(1),
@@ -31,6 +45,7 @@ const LocalProgressStoreSchema = z.object({
   language: LanguageSchema,
   platformLanguage: PlatformLanguageSchema.optional(),
   lessons: z.record(z.string(), LessonProgressRecordSchema),
+  adaptive: z.record(z.string(), AdaptiveProgressRecordSchema).optional(),
 });
 
 export function createDefaultProgressStore(
@@ -114,6 +129,23 @@ export function upsertLessonProgress(
     platformLanguage: platformLanguage ?? current.platformLanguage ?? language ?? current.language,
     lessons: {
       ...current.lessons,
+      [record.lessonId]: record,
+    },
+    ...(current.adaptive ? { adaptive: current.adaptive } : {}),
+  };
+  saveProgress(next, customStorage);
+  return next;
+}
+
+export function upsertAdaptiveProgress(
+  record: AdaptiveProgressRecord,
+  customStorage?: StorageLike
+): LocalProgressStore {
+  const current = loadProgress(customStorage);
+  const next: LocalProgressStore = {
+    ...current,
+    adaptive: {
+      ...(current.adaptive ?? {}),
       [record.lessonId]: record,
     },
   };

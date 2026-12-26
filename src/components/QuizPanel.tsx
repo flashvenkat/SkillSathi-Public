@@ -29,6 +29,7 @@ interface QuizPanelProps {
   gradeResult: QuizGradeResult | null;
   onGraded: (result: QuizGradeResult) => void;
   onViewProgress: () => void;
+  onTakeTransfer?: () => void;
 }
 
 export function QuizPanel({
@@ -37,6 +38,7 @@ export function QuizPanel({
   gradeResult,
   onGraded,
   onViewProgress,
+  onTakeTransfer,
 }: QuizPanelProps) {
   const fullUi = getPlatformUiStrings(language);
   const ui = fullUi.quiz;
@@ -174,13 +176,25 @@ export function QuizPanel({
           </button>
 
           {gradeResult && (
-            <button
-              type="button"
-              onClick={onViewProgress}
-              className="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover"
-            >
-              {ui.viewProgress}
-            </button>
+            <>
+              {onTakeTransfer && (
+                <button
+                  type="button"
+                  data-testid="quiz-to-transfer-btn"
+                  onClick={onTakeTransfer}
+                  className="rounded-lg border border-forest bg-forest-soft px-4 py-2.5 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+                >
+                  Take Transfer Check →
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onViewProgress}
+                className="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover"
+              >
+                {ui.viewProgress}
+              </button>
+            </>
           )}
         </div>
       </div>
