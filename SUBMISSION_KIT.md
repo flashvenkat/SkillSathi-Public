@@ -2,7 +2,7 @@
 
 **Current Public Release**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) (MIT License)  
 **Live App (Public Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (Render Free `$0/mo`, `SARVAM_LIVE_ENABLED=false`)  
-**Official V4 Demo Video (`109.02s`, `1080p`, `30 FPS`)**: [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) *(Previous V3 demo preserved as historical evidence: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*  
+**Official V5 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) *(Historical: V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*  
 **Target Deadline**: December 29, 2026, 21:00 IST
 
 ---

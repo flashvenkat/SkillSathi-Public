@@ -8,7 +8,8 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Official V4 Demo Video (`109.02s`, `1080p`, `30 FPS`)**: [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) *(Previous V3 demo preserved as historical evidence: [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*
+- **Official SkillSathi 5.0 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI)
+- **Previous Official Demos (Historical Evidence)**: V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 
 ---
