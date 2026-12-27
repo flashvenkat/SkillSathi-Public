@@ -55,7 +55,7 @@ const PRODUCT_MATRIX: Array<{
   { name: "Content Studio Dubbing", endpoint: "POST /dubbing/jobs", status: "live", note: "Verified live 15s EN→HI MP4 (playable sample included, ₹40/min/lang)", action: { label: "Play 15s MP4", target: "dubbing" } },
   { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Verified live v3 (48.95s audio, EN→HI switch, playable sample included)", action: { label: "Play Live Reply", target: "viva" } },
   { name: "LID & Transliterate", endpoint: "/text-lid, /transliterate", status: "utility", note: "Supporting helpers — NOT double-counted as products", action: { label: "Open Tools", target: "teachBack" } },
-  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus", status: "evaluated", note: "Researched & intentionally skipped (hosted low-code OAuth workspace, no embedded runtime API)" },
+  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus (skillsathi.cowork.v1)", status: "live", note: "Live-verified Dec 27: SkillSathi Learning Operations Agent + skillsathi-revision-planner skill (₹0.00 consumed)", action: { label: "View Cowork Proof", target: "matrix" } },
 ];
 
 export function V3LabPanel({
@@ -455,7 +455,7 @@ export function V3LabPanel({
               <Sparkles className="h-5 w-5 text-terracotta" aria-hidden="true" />
               <h2 className="text-xl font-bold text-ink">SkillSathi 3.0 AI Lab</h2>
               <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
-                10/10 Live-Verified
+                11/11 Live-Verified
               </span>
             </div>
             <p className="mt-1.5 text-sm text-ink-muted">
@@ -476,7 +476,7 @@ export function V3LabPanel({
               { id: "dictate", label: "Dictate Study Notes", Icon: FileAudio2 },
               { id: "viva", label: "Viva Voice Tutor", Icon: MessageSquareText },
               { id: "dubbing", label: "Micro-Video Dubbing", Icon: Clapperboard },
-              { id: "matrix", label: "10-Product Matrix", Icon: ShieldCheck },
+              { id: "matrix", label: "11-Product Matrix", Icon: ShieldCheck },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = tool === id;
@@ -913,7 +913,7 @@ export function V3LabPanel({
         </section>
       )}
 
-      {/* 4. Honest 10-Product Sarvam Evidence Matrix */}
+      {/* 4. Honest 11-Product Sarvam Evidence Matrix */}
       {tool === "matrix" && (
         <section
           data-testid="v3-matrix-panel"
@@ -923,9 +923,51 @@ export function V3LabPanel({
             Sarvam Product Integration &amp; Evidence Matrix
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Honest status separation: 10/10 distinct Sarvam products live-verified (2 supporting
-            utilities not double-counted; Cowork evaluated &amp; skipped).
+            Honest status separation: 11/11 distinct Sarvam products live-verified (2 supporting
+            utilities not double-counted). Cowork verified Dec 27, 2026 at ₹0.00 consumed.
           </p>
+
+          {/* Verified Cowork Agent Visual Evidence */}
+          <div
+            data-testid="cowork-evidence-card"
+            className="mt-4 grid gap-3 rounded-xl border border-forest-border bg-forest-soft/40 p-4 sm:grid-cols-[1.3fr_1fr]"
+          >
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-forest">
+                11th Live-Verified Product: Sarvam Cowork (₹0.00)
+              </p>
+              <p className="mt-1 text-xs text-ink">
+                <strong>SkillSathi Learning Operations Agent</strong> using custom skill{" "}
+                <code className="rounded bg-paper-card px-1 font-mono">skillsathi-revision-planner</code>{" "}
+                transforms anonymized diagnostic JSON (<code className="rounded bg-paper-card px-1 font-mono">skillsathi.v1</code>)
+                into a prioritized Day 1–7 safe-lab plan (<code className="rounded bg-paper-card px-1 font-mono">skillsathi.cowork.v1</code>).
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <a
+                  href="/evidence/cowork-agent-verified.png"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-md border border-forest-border bg-paper-card px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-forest-soft"
+                >
+                  Open Verified Screenshot ↗
+                </a>
+                <a
+                  href="/evidence/cowork-verified-sample.json"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-terracotta hover:text-terracotta"
+                >
+                  Inspect Verified JSON ↗
+                </a>
+              </div>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/evidence/cowork-agent-verified.png"
+              alt="Verified Sarvam Cowork SkillSathi Learning Operations Agent response"
+              className="aspect-video w-full rounded-lg border border-paper-border bg-white object-cover"
+            />
+          </div>
           {/* Mobile stacked cards (zero horizontal scrolling) */}
           <div className="mt-4 space-y-2.5 sm:hidden">
             {PRODUCT_MATRIX.map((row) => (

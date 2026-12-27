@@ -82,7 +82,7 @@ export function LandingDashboard({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-forest-border bg-forest-soft px-3.5 py-1.5 text-xs font-semibold text-forest transition-colors hover:border-forest"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>10/10 Sarvam Proof</span>
+              <span>11/11 Sarvam Proof</span>
             </button>
           )}
         </div>
@@ -177,7 +177,7 @@ export function LandingDashboard({
               onClick={onOpenEvidence}
               className="font-semibold text-terracotta underline underline-offset-2 hover:text-terracotta-hover"
             >
-              AI Lab → 10-Product Proof
+              AI Lab → 11-Product Proof
             </button>
           ) : (
             <span className="font-semibold text-ink-muted">AI Lab</span>

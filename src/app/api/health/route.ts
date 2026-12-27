@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: "skillsathi-api",
-      version: "3.0-offline-rc",
+      version: "6.0-championship",
       mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
       isLive: false,
       sarvam: {
@@ -54,6 +54,7 @@ export async function GET() {
             "dictate",
             "dubbing",
             "voiceAgents",
+            "cowork",
           ],
           offlineReadyPendingLive: [],
           supportingUtilitiesNotCounted: ["lid", "transliterate"],

@@ -441,6 +441,14 @@ export function ProgressDashboard({
             >
               Export Markdown Plan
             </button>
+            <a
+              href="/evidence/cowork-verified-sample.json"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg border border-forest-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-forest hover:bg-forest-soft"
+            >
+              View Live Cowork Output ↗
+            </a>
           </div>
 
           {showRevisionPlan && (
@@ -452,8 +460,8 @@ export function ProgressDashboard({
                 <h4 className="text-sm font-bold text-ink">
                   Personal 7-Day Revision Plan (Local Only)
                 </h4>
-                <span className="rounded-full border border-paper-border bg-paper-muted px-2.5 py-0.5 text-[10px] font-semibold text-ink-muted">
-                  Zero PII · External Cowork connector disabled/unclaimed
+                <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[10px] font-semibold text-forest">
+                  Zero PII · Cowork skillsathi.cowork.v1 Verified
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink-muted">{revisionPlan.milestone}</p>

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "skillsathi.cowork.v1",
+  "lessonId": "linux-permissions-01",
+  "diagnosticScore": 33,
+  "hintsUsed": 1,
+  "weakConcepts": [
+    "Owner / Group / Others scope",
+    "Least-privilege chmod choice"
+  ],
+  "activeMisconceptions": [
+    "chmod 777 overprivilege"
+  ],
+  "focusOrder": [
+    {
+      "rank": 1,
+      "concept": "Owner / Group / Others scope",
+      "tip": "Read ls -l as three rwx triples (owner, group, others) before choosing a mode."
+    },
+    {
+      "rank": 2,
+      "concept": "Least-privilege chmod choice",
+      "tip": "Pick the smallest mode that works: 600 private, 644 shared read, 755 script or directory."
+    }
+  ],
+  "misconceptionFix": {
+    "chmod 777 overprivilege": "777 grants rwx to owner, group and others; anyone on the machine can write or execute. Ask who needs access and grant only that."
+  },
+  "plan": [
+    { "day": 1, "focus": "Owner / Group / Others scope", "lab": "Permission Decoder drill" },
+    { "day": 2, "focus": "Octal to rwx", "lab": "Octal Match" },
+    { "day": 3, "focus": "Least-privilege chmod", "lab": "chmod Picker" },
+    { "day": 4, "focus": "Break the 777 habit", "lab": "Misconception Fixer" },
+    { "day": 5, "focus": "Directory permissions", "lab": "Directory Traverse drill" },
+    { "day": 6, "focus": "Symbolic chmod and umask", "lab": "Symbolic Builder" },
+    { "day": 7, "focus": "Mixed quiz and retake", "lab": "Timed retake" }
+  ],
+  "safety": "Labs run inside the SkillSathi sandbox; no chmod 777, no eval(), no untrusted shell commands."
+}

@@ -308,6 +308,41 @@ export function LinuxPermissionPlayground({
           {t.safeNote}
         </p>
       )}
+
+      {/* Interactive Least-Privilege Practice Missions */}
+      <div
+        data-testid="linux-missions-panel"
+        className="mt-5 rounded-xl border border-paper-border bg-paper p-4"
+      >
+        <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
+          Hands-On Least-Privilege Missions (Live Check)
+        </p>
+        <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+          {[
+            { id: "secrets", label: "secrets.env (owner only)", target: "600" },
+            { id: "teamcfg", label: "team-config.yaml (group read)", target: "640" },
+            { id: "backup", label: "backup.sh (owner run)", target: "700" },
+          ].map((m) => {
+            const solved = octal === m.target;
+            return (
+              <div
+                key={m.id}
+                data-mission-solved={solved ? "true" : "false"}
+                className={`rounded-lg border px-3 py-2 text-xs ${
+                  solved
+                    ? "border-forest-border bg-forest-soft text-forest"
+                    : "border-paper-border bg-paper-card text-ink-muted"
+                }`}
+              >
+                <p className="font-semibold text-ink">{m.label}</p>
+                <p className="mt-0.5 font-mono text-[11px]">
+                  {solved ? `✓ Solved (${m.target})` : `Target mode: ${m.target}`}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

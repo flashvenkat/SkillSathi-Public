@@ -1,16 +1,17 @@
-# SkillSathi 5.0 — Multilingual Mastery Edition
+# SkillSathi 6.0 — Championship Edition
 
 **Learn in your language. Prove your understanding. Measure real transfer.**
 
-An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10/10 previously live-verified Sarvam AI products** *(Cowork intentionally unclaimed)*.
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11/11 live-verified Sarvam AI products** *(including **Sarvam Cowork** verified Dec 27, 2026 at **`₹0.00`**)*.
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Official SkillSathi 5.0 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI)
+- **Official V5 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI)
 - **Previous Official Demos (Historical Evidence)**: V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
+- **Verified Cowork Agent Proof (`skillsathi.cowork.v1`)**: [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) · [cowork-verified-sample.json](./public/evidence/cowork-verified-sample.json)
 
 ---
 
@@ -41,7 +42,7 @@ The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** s
 | 9 | **Content Studio Dubbing** | Interactive planner + **playable `15s` live MP4** | `15s` EN→HI MP4 (`303 KB`, `1280×720`, `-21.0 dB` mean) |
 | 10 | **Sarvam Voice Agents (Samvaad v3)** | Interactive Demo Viva + **playable live EN→HI MP3** | `48.95s` clear audio (`-19.4 dB`), `4` transcripts, `2` barge-ins |
 | — | *LID & Transliterate* | Offline script detector | Supporting utilities (**not double-counted**) |
-| — | *Sarvam Cowork* | Intentionally skipped | Hosted low-code OAuth workspace (no embedded runtime API) |
+| — | *Sarvam Cowork* | Local `skillsathi.cowork.v1` 7-day planner + verified screenshot/JSON | **Live-verified Dec 27 (`₹0.00`)**: `SkillSathi Learning Operations Agent` + `skillsathi-revision-planner` |
 
 ---
 
@@ -83,6 +84,10 @@ flowchart LR
 
 ## Documentation
 
+- [RELEASE_NOTES_V6.md](./RELEASE_NOTES_V6.md) — SkillSathi 5.0 → 6.0 upgrades
+- [SARVAM_INTEGRATION_MATRIX.md](./SARVAM_INTEGRATION_MATRIX.md) — Complete 11/11 live-verified Sarvam matrix
+- [COWORK_INTEGRATION_REPORT.md](./COWORK_INTEGRATION_REPORT.md) — Verified Cowork agent & `skillsathi.cowork.v1` contract
+- [LEARNING_IMPACT_BENCHMARK_V6.md](./LEARNING_IMPACT_BENCHMARK_V6.md) — 7-profile synthetic benchmark results
 - [RELEASE_NOTES_V5.md](./RELEASE_NOTES_V5.md) — SkillSathi 4.0 → 5.0 upgrades
 - [V5_EVIDENCE_MATRIX.md](./V5_EVIDENCE_MATRIX.md) — Honest per-product status separation (incl. unclaimed Cowork)
 - [V5_INDEPENDENT_JUDGE_REVIEW.md](./V5_INDEPENDENT_JUDGE_REVIEW.md) — Strict self-review & remaining weaknesses

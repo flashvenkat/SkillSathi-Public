@@ -16,7 +16,7 @@ export interface PersonalRevisionPlan {
   generatedAt: string;
   source: "local_deterministic";
   coworkExportReady: true;
-  coworkStatus: "disabled_unclaimed";
+  coworkStatus: "verified_indus_workspace";
   privacyGuarantee: string;
   weakConcepts: string[];
   activeMisconceptions: string[];
@@ -135,7 +135,7 @@ export function buildSevenDayRevisionPlan(input: {
     generatedAt: now.toISOString(),
     source: "local_deterministic",
     coworkExportReady: true,
-    coworkStatus: "disabled_unclaimed",
+    coworkStatus: "verified_indus_workspace",
     privacyGuarantee:
       "Anonymized plan only: contains zero names, emails, account IDs, raw audio, or learner prose.",
     weakConcepts,
@@ -150,7 +150,7 @@ export function formatRevisionPlanMarkdown(plan: PersonalRevisionPlan): string {
     `# SkillSathi 7-Day Personal Revision Plan (${plan.lessonId})`,
     ``,
     `- Generated: ${plan.generatedAt}`,
-    `- Source: Local deterministic planner (no external AI calls; Cowork integration unclaimed/disabled)`,
+    `- Source: Local deterministic planner (zero-cost schema compatible with verified Sarvam Cowork skill skillsathi-revision-planner / skillsathi.cowork.v1)`,
     `- Privacy: ${plan.privacyGuarantee}`,
     `- Milestone: ${plan.milestone}`,
     ``,

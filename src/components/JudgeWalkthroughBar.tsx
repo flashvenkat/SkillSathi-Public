@@ -56,13 +56,13 @@ const WALKTHROUGH_STEPS: Array<{
   {
     id: "progress",
     label: "6. Impact Report",
-    sarvamRole: "Pre→Post delta, misconceptions corrected & adaptive interval schedule",
-    modeTag: "Local-Only",
+    sarvamRole: "Pre→Post delta, misconceptions corrected & Sarvam Cowork 7-day plan schema",
+    modeTag: "Local · Cowork Verified",
   },
   {
     id: "v3lab",
-    label: "7. 10/10 Proof",
-    sarvamRole: "Playable Sarvam Dictate, Content Studio Dubbing MP4 & Samvaad v3 MP3",
+    label: "7. 11/11 Proof",
+    sarvamRole: "All 11 Sarvam products incl. Cowork agent, Dubbing MP4 & Samvaad v3 MP3",
     modeTag: "Recorded Live Evidence",
   },
 ];

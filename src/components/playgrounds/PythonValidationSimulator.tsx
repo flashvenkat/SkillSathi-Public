@@ -18,6 +18,8 @@ interface SampleInput {
 const SAMPLES: SampleInput[] = [
   { id: "valid-25", label: '"25"', rawValue: "25" },
   { id: "padded-18", label: '"  18  "', rawValue: "  18  " },
+  { id: "empty", label: '"" (empty)', rawValue: "" },
+  { id: "boundary-0", label: '"0"', rawValue: "0" },
   { id: "out-of-range", label: '"-5"', rawValue: "-5" },
   { id: "non-numeric", label: '"abc"', rawValue: "abc" },
   {
@@ -92,11 +94,16 @@ export function PythonValidationSimulator({
   language,
 }: PythonValidationSimulatorProps) {
   const [selectedId, setSelectedId] = useState<string>(SAMPLES[0]!.id);
+  const [prediction, setPrediction] = useState<"accept" | "reject" | null>(null);
   const currentSample =
     SAMPLES.find((s) => s.id === selectedId) ?? SAMPLES[0]!;
   const trace = simulateParseAge(currentSample.rawValue);
   const p = getPlatformUiStrings(language).playgrounds;
   const t = { title: p.pythonTitle, subtitle: p.pythonSubtitle, badge: p.pythonBadge };
+  const predictionMatches =
+    prediction !== null &&
+    ((prediction === "accept" && trace.accepted) ||
+      (prediction === "reject" && !trace.accepted));
 
   return (
     <section
@@ -123,7 +130,10 @@ export function PythonValidationSimulator({
             <button
               key={sample.id}
               type="button"
-              onClick={() => setSelectedId(sample.id)}
+              onClick={() => {
+                setSelectedId(sample.id);
+                setPrediction(null);
+              }}
               aria-pressed={active}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
                 active
@@ -135,6 +145,48 @@ export function PythonValidationSimulator({
             </button>
           );
         })}
+      </div>
+
+      <div
+        data-testid="python-predict-box"
+        className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-paper-border bg-paper p-3 text-xs"
+      >
+        <span className="font-semibold text-ink">Predict first:</span>
+        <button
+          type="button"
+          onClick={() => setPrediction("accept")}
+          aria-pressed={prediction === "accept"}
+          className={`rounded-md border px-2.5 py-1 font-semibold ${
+            prediction === "accept"
+              ? "border-forest bg-forest text-white"
+              : "border-paper-border bg-paper-card text-ink-muted hover:text-ink"
+          }`}
+        >
+          Accepted
+        </button>
+        <button
+          type="button"
+          onClick={() => setPrediction("reject")}
+          aria-pressed={prediction === "reject"}
+          className={`rounded-md border px-2.5 py-1 font-semibold ${
+            prediction === "reject"
+              ? "border-terracotta bg-terracotta text-white"
+              : "border-paper-border bg-paper-card text-ink-muted hover:text-ink"
+          }`}
+        >
+          Rejected
+        </button>
+        {prediction && (
+          <span
+            className={`font-semibold ${
+              predictionMatches ? "text-forest" : "text-terracotta"
+            }`}
+          >
+            {predictionMatches
+              ? `✓ Spot on! Input is ${trace.accepted ? "accepted" : "rejected"}.`
+              : `○ Actually ${trace.accepted ? "accepted" : "rejected"} — check the trace below.`}
+          </span>
+        )}
       </div>
 
       <div className="mt-5 space-y-2.5">

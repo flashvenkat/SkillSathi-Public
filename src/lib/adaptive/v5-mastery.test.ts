@@ -173,12 +173,12 @@ describe("SkillSathi 5.0 7-Day Personal Revision Planner (Cowork-unclaimed local
       now: new Date("2026-12-26T12:00:00.000Z"),
     });
     expect(plan.days).toHaveLength(7);
-    expect(plan.coworkStatus).toBe("disabled_unclaimed");
+    expect(plan.coworkStatus).toBe("verified_indus_workspace");
     expect(plan.source).toBe("local_deterministic");
     expect(plan.weakConcepts).toContain("Owner / Group / Others scope");
     const md = formatRevisionPlanMarkdown(plan);
     expect(md).toContain("Day 1:");
     expect(md).toContain("Day 7:");
-    expect(md).toContain("unclaimed/disabled");
+    expect(md).toContain("skillsathi.cowork.v1");
   });
 });

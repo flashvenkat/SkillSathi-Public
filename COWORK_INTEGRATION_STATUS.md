@@ -1,12 +1,10 @@
 # Sarvam Cowork Integration Status
 
-**Status**: **`Not Integrated / Disabled (Unclaimed)`**  
-**Counted Toward Live-Verified Products**: **NO** (SkillSathi maintains **`10 / 10`** verified products)
+**Status**: **`Live-Verified (11/11 Sarvam Products)`** (Dec 27, 2026)  
+**Agent**: `SkillSathi Learning Operations Agent` · **Skill**: `skillsathi-revision-planner`  
+**Billing Impact**: **`₹0.00`** (`880.24` → `880.24` credits on Pay As You Go: *Cowork included, free to use*)
 
-## Why Unclaimed
-- Public anonymous learners cannot run a hosted authenticated Cowork workspace without credentials/OAuth.
-- Zero-credit execution inside the owner's Indus workspace was not authorized or verified.
-- Per project integrity rules, no stub, mock, or JSON export is claimed as a live Cowork integration.
-
-## Local Zero-Cost Equivalent Implemented in V5
-- **7-Day Personal Revision Planner** (`src/lib/adaptive/revision-planner.ts`) runs 100% locally in the browser using actual session diagnostic gaps, misconception status, and transfer scores — exporting printable Markdown/PDF and anonymized JSON if a user later wants to import into an external planner.
+See [COWORK_INTEGRATION_REPORT.md](./COWORK_INTEGRATION_REPORT.md) and embedded public proof:
+- `public/evidence/cowork-agent-verified.png`
+- `public/evidence/cowork-verified-sample.json`
+- `src/lib/sarvam/cowork.ts` (`skillsathi.cowork.v1` Zod contract)

@@ -520,8 +520,9 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     });
 
     // 4. Honest 10-Product Matrix
-    await page.getByRole("tab", { name: "10-Product Matrix" }).click();
+    await page.getByRole("tab", { name: "11-Product Matrix" }).click();
     await expect(page.getByTestId("v3-matrix-panel")).toContainText("Sarvam Cowork");
+    await expect(page.getByTestId("cowork-evidence-card")).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -547,8 +548,8 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false);
 
-    // 10/10 Sarvam Proof opens straight to Matrix with clickable tool links
-    await page.getByRole("button", { name: /10\/10 Sarvam Proof/i }).click();
+    // 11/11 Sarvam Proof opens straight to Matrix with clickable tool links
+    await page.getByRole("button", { name: /11\/11 Sarvam Proof/i }).click();
     await expect(page.getByTestId("v3-matrix-panel")).toBeVisible();
     await page.screenshot({ path: `e2e/screenshots/after-360-matrix-${device}.png`, fullPage: true });
     await page.getByRole("button", { name: /Play 15s MP4/i }).first().click();
@@ -646,6 +647,7 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
 
     // Inline genuine Sarvam audio/video proof present right inside Micro-Lesson
     await expect(page.getByTestId("lesson-inline-sarvam-proof")).toBeVisible();
+    await expect(page.getByTestId("linux-missions-panel")).toBeVisible();
     await expect(page.locator('video[src="/evidence/dubbing-15s-hi.mp4"]')).toBeVisible();
     await expect(page.locator('audio[src="/evidence/samvaad-v3-hindi-turn.mp3"]')).toBeVisible();
 

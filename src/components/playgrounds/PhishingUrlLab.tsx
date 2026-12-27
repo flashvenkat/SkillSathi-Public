@@ -107,7 +107,7 @@ export function PhishingUrlLab({ language }: PhishingUrlLabProps) {
               key={item.id}
               className="rounded-lg border border-paper-border bg-paper p-4"
             >
-              <code className="block overflow-x-auto rounded bg-[#231F1C] px-3 py-2 font-mono text-xs text-[#FAF6EE] sm:text-sm">
+              <code className="block overflow-x-auto whitespace-pre-wrap break-words rounded bg-[#231F1C] px-3 py-2 font-mono text-xs text-[#FAF6EE] sm:text-sm">
                 {item.displayUrl}
               </code>
 
@@ -175,6 +175,33 @@ export function PhishingUrlLab({ language }: PhishingUrlLabProps) {
             </div>
           );
         })}
+      </div>
+
+      {/* Safe Fictional Email Header Inspector */}
+      <div
+        data-testid="phishing-email-inspector"
+        className="mt-5 rounded-xl border border-paper-border bg-paper p-4"
+      >
+        <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
+          Defensive Email Header Check (Fictional · Non-Clickable)
+        </p>
+        <dl className="mt-2 space-y-1 font-mono text-xs text-ink">
+          <div>
+            <dt className="inline font-bold text-ink-subtle">From:</dt>{" "}
+            <dd className="inline break-words">Scholarship Desk &lt;alerts@free-grant-now.invalid&gt;</dd>
+          </div>
+          <div>
+            <dt className="inline font-bold text-ink-subtle">Reply-To:</dt>{" "}
+            <dd className="inline break-words">verify-otp@personal-mail.invalid</dd>
+          </div>
+          <div>
+            <dt className="inline font-bold text-ink-subtle">Subject:</dt>{" "}
+            <dd className="inline break-words">URGENT: Confirm account in 10 minutes or lose stipend!</dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-xs text-ink-muted">
+          <strong>3 red flags:</strong> mismatched <code className="rounded bg-paper-muted px-1 font-mono">Reply-To</code> domain, artificial 10-minute urgency, and requesting verification via an external domain. Always open the official portal via bookmark instead.
+        </p>
       </div>
     </section>
   );
