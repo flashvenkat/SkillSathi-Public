@@ -4,32 +4,32 @@
 
 An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 live-verified Sarvam AI products** — including a **live-verified programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
 
-> **V7.1 status:** Built on branch `feat/skillsathi-v7-adaptive-mastery` (**194/194** automated checks passing, **11/11** Sarvam products live-verified including Managed Agents at `~₹0.03/plan`). Public production (`https://skillsathi-c4zs.onrender.com`) runs V7.1 in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
+> **V7.1 release status:** Live on Render Free (`version: "7.1-verified"`, **`194/194`** automated checks passing, **`11/11`** Sarvam products genuinely live-verified including programmatic Managed Agents / Cowork at `~₹0.0283` per run / `~₹0.1483` cumulative test spend). Public hosting runs in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Previous Official Demo Video (V6, `101s`, `1080p`, `30 FPS` — V7.1 upload pending)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw)
-- **Previous Official Demos (Historical Evidence)**: V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
+- **Official V7.1 Demo Video (`109s`, `1080p`, `30 FPS`, narrated)**: [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo)
+- **Previous Official Demos (Historical Evidence)**: V6 [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw) (`101s`) · V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
-- **Verified Cowork Agent Proof (`skillsathi.cowork.v1`)**: [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) · [cowork-verified-sample.json](./public/evidence/cowork-verified-sample.json)
+- **Verified Programmatic Cowork / Managed Agents Proof**: [cowork-managed-agents-v71-verified.json](./public/evidence/cowork-managed-agents-v71-verified.json) · [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) *(earlier Indus workspace proof)*
 
 ---
 
 ## 90-Second Judge Quick-Test Guide
 
-1. **Overview → Start 90s Judge Tour** → Launches the inline **Judge Walkthrough Bar** mapping all **11 Sarvam products** (incl. Cowork) to each stage — zero sign-in, zero API keys, `₹0` cost.
-2. **Diagnostic Pre-Check (3 Qs)** → Reveal an optional **Concept Hint** (honestly tracked as *Assisted*) or intentionally miss a question to flag the gap inside a unique `sessionId`.
-3. **Personalized Micro-Lesson, Safe Lab & Inline Sarvam Proof** → Missed concepts display **Focus First (Diagnostic Gap)** highlights. Toggle `640 → 600 → 777` in the zero-execution Linux Lab and **play genuine historical Sarvam Hindi dubbing MP4 + Samvaad v3 EN→HI MP3 right inside the lesson**.
-4. **Teach-Back + Selective Misconception Correction** → Try `"Always use chmod 777 because it is safe"` with **Prism Check**. Misconceptions clear **only** when meaningful evidence satisfies their *linked* rubric criterion or Transfer concept.
-5. **5-Q Quiz → Transfer Check → Impact Report & 7-Day Plan** → Answer **3 new transfer scenarios** (starting a new Diagnostic invalidates stale Transfer scores!). Open **Learning Impact Report** to view Pre→Post delta, Mastery Tier, **7-Day Personal Revision Plan**, **Print / Save PDF**, and **Export Anonymized JSON Plan**. Toggle **Preview Illustrative Sample** to see the explicit *Not Real Learner Data* disclosure.
+1. **Overview → Start learning** (or **For Judges & Reviewers → Start 90s Judge Tour**) → Explore a calm student-first opening screen mapping all **11 live-verified Sarvam products** — zero sign-in, zero API keys, `₹0` cost.
+2. **Telugu / Hindi / English Language Switch** → One tap switches UI, lessons, quizzes, and script fonts across **10 Indian languages + English** (commands like `chmod 640` stay in ASCII; 8 AI-translated packs are clearly badged).
+3. **Interactive Zero-Execution Labs & Inline Sarvam Proof** → Toggle `640 → 600 → 777` safely in the Linux Lab, test Python validation & phishing URLs, and **play genuine historical Sarvam Hindi dubbing MP4 + Samvaad v3 EN→HI MP3 right inside the app**.
+4. **Teach-Back + Selective Misconception Correction** → Try `U1` (`"chmod r=2 w=1 x=4 means everyone gets read and write access with 640."`) or click **Try Telugu example** — Teach-Back persists independently **even before the Quiz** and survives page reload!
+5. **5-Q Quiz → Transfer Check → Prove Your Mastery & 7-Day Plan** → Inspect the 7-stage **Prove Your Mastery** evidence chain, generate an adjusted **7-day study plan** (`"Only 15 minutes daily"`, `"Explain today's topic in Telugu"`, `"More practice with my weak concept"`), and open **Cowork Live Evidence ↗** for the verified Managed Agents JSON trace.
 
 ---
 
 ## Demo Mode vs. Live Verification Disclosure
 
-The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** so judges and students can use every lesson, interactive lab, quiz, 11-language pack, and revision scheduler offline at `₹0` without unexpected API errors or exposed keys. All **11 Sarvam integrations** (including **Sarvam Cowork** verified Dec 27 at `₹0.00`) were verified live against authorized Indus APIs under strict budgets:
+The public Render Free URL runs in **offline Demo Mode (`SARVAM_LIVE_ENABLED=false`)** so judges and students can use every lesson, interactive lab, quiz, 11-language pack, and revision scheduler at `₹0` without API errors or exposed keys. All **11 Sarvam products** below were verified live separately against authorized Indus APIs under strict budgets:
 
 | # | Sarvam Product | Public Demo Behavior | Verified Live Evidence |
 | --- | --- | --- | --- |
@@ -37,14 +37,14 @@ The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** s
 | 2 | **Sarvam's latest TTS model** | Boundary check (`500`-char limit) | Valid RIFF/WAVE audio via isolated Python bridge (`3.1–3.3s`) |
 | 3 | **Sarvam 105B** | Strict offline rubric heuristic (`0/33/67/100`) | Live rubric eval + grounded lessons (`636–714 ms`) |
 | 4 | **Sarvam Prism** (`/v2/systemone`) | Score-aware heuristic diagnostic | Live `chmod 777` misconception catch (`96.5%`, `594 ms`) |
-| 5 | **Sarvam Translate** (`sarvam-translate:v1`) | All 8 Indic packs bundled offline (`146/146` each) | `88/88` critical technical tokens preserved verbatim |
+| 5 | **Sarvam Translate / Mayura** (`sarvam-translate:v1`) | All 8 Indic packs bundled offline (`146/146` each) | `88/88` critical technical tokens preserved verbatim |
 | 6 | **Document AI** | Safe Markdown parser + sample notes | Async PDF → status → ZIP extraction (`1,256 ms`) |
 | 7 | **Token Factory Embeddings** (`embeddinggemma-2`) | Clean-boundary lexical concept/gap matcher | `768`-dim semantic vectors (`4` chunks live) |
 | 8 | **Sarvam Dictate** (`dictate-v1`) | Filler-stripping bulleted study-note cleaner | Live `POST /v2/dictate` (`1,420 ms`, `₹0.07` billed) |
 | 9 | **Content Studio Dubbing** | Interactive planner + **playable `15s` live MP4** | `15s` EN→HI MP4 (`303 KB`, `1280×720`, `-21.0 dB` mean) |
 | 10 | **Sarvam Voice Agents (Samvaad v3)** | Interactive Demo Viva + **playable `11.55s` live MP3 excerpt** | Full live session: `48.95s` (`-19.4 dB`), `4` transcripts, `2` barge-ins · Excerpt: `11.55s` EN→HI MP3 |
+| 11 | **Sarvam Cowork / Managed Agents** | Interactive zero-PII 7-day planner + read-only `/api/mcp` (3 tools) | **Live programmatic REST API (`chat.sarvamclaw.sarvam.ai`, Dec 27)**: `7/7` HTTP, `status: "completed"`, Zod-validated `7` distinct days (`15m` cap, Telugu note, weak-concept focus, `~₹0.0283` this run / `~₹0.1483` total) — [evidence JSON](./public/evidence/cowork-managed-agents-v71-verified.json) |
 | — | *LID & Transliterate* | Offline script detector | Supporting utilities (**not double-counted**) |
-| 11 | *Sarvam Cowork (Manual Workflow)* | Local `skillsathi.cowork.v1` 7-day planner + verified screenshot/JSON | **Manual Indus Playground run (Dec 27, `₹0.00`)** — NOT an active live REST API inside this app |
 
 ---
 
