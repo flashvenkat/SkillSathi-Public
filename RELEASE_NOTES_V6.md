@@ -2,6 +2,8 @@
 
 **Date**: December 27, 2026  
 **Branch**: `feat/skillsathi-v6-championship` → `master`  
+**Official V6 Demo Video (`101s`, `1080p`, `30 FPS`, Public)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw)  
+**Historical Demos**: V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)  
 **Additional Sarvam Credit Spend**: **`₹0.00`** (`880.24` → `880.24` credits; `₹15.00` approved cap preserved!)
 
 ## Championship Upgrades (SkillSathi 5.0 → 6.0)

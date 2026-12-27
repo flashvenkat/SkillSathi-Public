@@ -1,8 +1,8 @@
-# SkillSathi 4.0 — Final Submission & Launch Checklist
+# SkillSathi 6.0 — Final Submission & Launch Checklist
 
 **Track**: Learn a New Skill  
-**Deadline Target**: December 29, 2026, 21:00 IST  
-**Status**: Ready for final owner review — **do not auto-submit or auto-post**.
+**Deadline Target**: December 30, 2026, 00:00 IST  
+**Status**: V6 Championship release live & verified — awaiting Sarvam review (~3h) and final owner `Shipped` decision.
 
 ---
 
@@ -10,11 +10,13 @@
 
 - **Live App (Public Demo Mode, `$0/mo` Render Free)**: `https://skillsathi-c4zs.onrender.com`
 - **Public MIT GitHub Repository**: `https://github.com/flashvenkat/SkillSathi-Public`
-- **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health`
-- **Official SkillSathi 5.0 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: `https://youtu.be/IsbqOQSk8MI`
+- **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health` (`version: "6.0-championship"`, `11/11` `liveVerified`)
+- **Official SkillSathi 6.0 Demo Video (`101s`, `1080p`, `30 FPS`, Public)**: `https://youtu.be/YsRIRHp-Txw`
+- **Previous V5 Demo Video (Historical Evidence, `112.32s`, `1080p`, `30 FPS`)**: `https://youtu.be/IsbqOQSk8MI`
 - **Previous V4 Demo Video (Historical Evidence, `109.02s`, `1080p`, `30 FPS`)**: `https://youtu.be/YucQQGHQ_hk`
 - **Previous V3 Demo Video (Historical Evidence, `119s`, `1080p`, `30 FPS`)**: `https://youtu.be/heKrdbpNkB8`
-- **Build Streak Evidence**: [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) (`2bd3360` verified `author.login: flashvenkat`)
+- **Cowork Verified Proof (`₹0.00`)**: `https://skillsathi-c4zs.onrender.com/evidence/cowork-agent-verified.png` · `https://skillsathi-c4zs.onrender.com/evidence/cowork-verified-sample.json`
+- **Build Streak Evidence**: [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) (`c4d4e6b` verified `author.login: flashvenkat`)
 
 ---
 
@@ -38,7 +40,7 @@
 
 ## 3. Ready-to-Paste Final Submission Summary
 
-- **Title**: SkillSathi 4.0 — Multilingual Adaptive Technical Learning Coach
+- **Title**: SkillSathi 6.0 — Championship Edition (Multilingual Adaptive Technical Coach)
 - **Track**: Learn a New Skill
-- **One-liner**: Learn technical skills in 10 Indian languages plus English, prove understanding through interactive labs + teach-back + misconception correction, and measure real pre-to-post transfer with 10/10 live-verified Sarvam AI products.
-- **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 10 Sarvam products were verified live under bounded budgets prior to public release.
+- **One-liner**: Learn technical skills in 10 Indian languages plus English, prove understanding through zero-execution labs + teach-back + misconception correction, and measure real pre-to-post transfer with 11/11 live-verified Sarvam AI products (incl. Cowork at `₹0.00`).
+- **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, Cowork JSON/screenshot evidence, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 11 Sarvam products were verified live under strict budgets.

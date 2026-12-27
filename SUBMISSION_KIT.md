@@ -1,19 +1,19 @@
-# SkillSathi 3.0 — Hackathon Submission Kit
+# SkillSathi 6.0 — Hackathon Submission Kit
 
 **Current Public Release**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) (MIT License)  
 **Live App (Public Demo Mode)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (Render Free `$0/mo`, `SARVAM_LIVE_ENABLED=false`)  
-**Official V5 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) *(Historical: V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*  
-**Target Deadline**: December 29, 2026, 21:00 IST
+**Official V6 Demo Video (`101s`, `1080p`, `30 FPS`, Public)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw) *(Historical: V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8))*  
+**Official Deadline**: December 30, 2026, 00:00 IST
 
 ---
 
 ## 1. Ready-to-Paste Submission Copy
 
 ### Project Title
-**SkillSathi 3.0** — Multilingual Technical Learning Coach (10 Indian Languages + English)
+**SkillSathi 6.0 — Championship Edition** (Multilingual Adaptive Technical Learning Coach)
 
 ### Short Description (Tagline)
-An open-source (MIT) multilingual AI learning coach helping Indian students master Linux permissions, Python input validation, and phishing URL recognition across 10 Indian languages plus English, powered by 10/10 live-verified Sarvam AI products, interactive zero-execution labs, voice teach-back, and adaptive spaced review.
+An open-source (MIT) multilingual AI learning coach helping Indian students master Linux permissions, Python input validation, and phishing defense across 10 Indian languages plus English, powered by 11/11 live-verified Sarvam AI products (incl. Cowork at `₹0.00`), zero-execution mission labs, teach-back, and a 7-profile synthetic benchmark.
 
 ### Detailed Description
 Millions of Indian students learn foundational computer science and security concepts from English-only documentation, pushing them toward rote memorization instead of conceptual understanding.
@@ -30,7 +30,7 @@ Millions of Indian students learn foundational computer science and security con
 
 ### Technology Stack
 - **Frontend & Server**: Next.js 15 (App Router, `output: "standalone"`), React 19, TypeScript (strict + `noUncheckedIndexedAccess`), Tailwind CSS, Zod, `lucide-react`, script-aware Google Noto fonts (11 scripts)
-- **Sarvam AI Products (10/10 Distinct, Live-Verified)**:
+- **Sarvam AI Products (11/11 Distinct, Live-Verified)**:
   1. Saaras STT (`saaras:v4`) — browser WebM/Opus → 16 kHz mono PCM WAV
   2. Sarvam's latest TTS model — isolated Python bridge (`500`-char cap, `90s` timeout, `max_retries=0`)
   3. Sarvam 105B (`sarvam-105b-conversations`) — rubric eval & grounded lesson generation
@@ -41,8 +41,8 @@ Millions of Indian students learn foundational computer science and security con
   8. Sarvam Dictate (`dictate-v1`) — voice-to-notes cleanup with custom technical vocabulary
   9. Content Studio Dubbing (`POST /dubbing/jobs`) — live `15s` EN→HI micro-video (`editor_flow=false`)
   10. Sarvam Voice Agents (Samvaad v3) — live two-way EN→HI/Hinglish Viva Tutor via server-signed WSS
+  11. **Sarvam Cowork** (`skillsathi.cowork.v1`) — `SkillSathi Learning Operations Agent` + custom skill `skillsathi-revision-planner`, live-verified Dec 27, 2026 at **`₹0.00`** consumed (zero PII)
   - *Supporting utilities (not double-counted)*: Language ID (`/text-lid`), Transliteration (`/transliterate`)
-  - *Intentionally skipped*: Sarvam Cowork (hosted low-code OAuth workspace, no embedded learner runtime API)
 - **Quality & Deployment**: Vitest + Playwright desktop/mobile E2E (see [TEST_REPORT.md](./TEST_REPORT.md) for exact verified counts), multi-stage non-root Docker (`node:22-bookworm-slim` + Python 3), Render Free (`$0/mo`, `SARVAM_LIVE_ENABLED=false`)
 
 ---

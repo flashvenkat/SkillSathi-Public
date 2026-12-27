@@ -1,7 +1,7 @@
-# SkillSathi 3.0 — Build Streak Evidence (`flashvenkat/SkillSathi-Public`)
+# SkillSathi 6.0 — Build Streak Evidence (`flashvenkat/SkillSathi-Public`)
 
 **Repository**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public) (Default branch: **`main`**, Public unauthenticated access: **`HTTP 200`**)  
-**Verified On**: December 26, 2026 (read-only GitHub API check — zero history rewritten, zero backdated commits, zero force-pushes)
+**Verified On**: December 27, 2026 (read-only GitHub API check — zero history rewritten, zero backdated commits, zero force-pushes)
 
 ---
 
@@ -15,8 +15,9 @@
 | **Day 2 — Dec 26, 2026** | [`719e19e`](https://github.com/flashvenkat/SkillSathi-Public/commit/719e19e) | `2026-12-26 00:23:10Z` | `2026-12-26 05:53:10` | `HTTP 200` | Guided onboarding, personalized revision actions, playable live Sarvam MP4/MP3 evidence, rubric grading & Prism fixes |
 | **Day 2 — Dec 26, 2026** | [`1c86847`](https://github.com/flashvenkat/SkillSathi-Public/commit/1c86847) | `2026-12-26 00:25:56Z` | `2026-12-26 05:55:56` | `HTTP 200` | `Dockerfile` standalone fix copying `public/` so `/evidence/*` media serves cleanly (`HTTP 200` on Render) |
 | **Day 2 — Dec 26, 2026** | [`1eef4d9`](https://github.com/flashvenkat/SkillSathi-Public/commit/1eef4d9) | `2026-12-26 03:50:20Z` | `2026-12-26 09:20:20` | `HTTP 200` | Audit remediation: reconciled v3 docs, Prism demo rate-limit fix, misconception-to-lab remediation loop, clickable 10-Product Matrix links, `360px` polish |
+| **Day 3 — Dec 27, 2026** | [`c4d4e6b`](https://github.com/flashvenkat/SkillSathi-Public/commit/c4d4e6b) | `2026-12-27 03:31:24Z` | `2026-12-27 09:01:24` | `HTTP 200` | SkillSathi 6.0 Championship Edition: 11th verified Sarvam product (Cowork, ₹0.00), Linux least-privilege missions, Python Predict First edge cases, Phishing header inspector, 7-profile synthetic benchmark (`author.login: "flashvenkat"`, `id: 167698120`) |
 
-Both **`2026-12-25`** and **`2026-12-26`** contain genuine code and documentation commits on the default branch `main` regardless of whether dates are evaluated in **UTC** or **IST (`+05:30`)**. All 6 commits above were pushed via authenticated `flashvenkat` GitHub credentials and live on `flashvenkat/SkillSathi-Public`.
+All three calendar days — **`2026-12-25`**, **`2026-12-26`**, and **`2026-12-27`** — contain genuine code and documentation commits on the default branch `main` regardless of whether dates are evaluated in **UTC** or **IST (`+05:30`)**. All commits above were pushed via authenticated `flashvenkat` GitHub credentials and are live on `flashvenkat/SkillSathi-Public`.
 
 ---
 
@@ -61,8 +62,8 @@ Could you please help verify two leaderboard items for my SkillSathi 3.0 submiss
    Could you confirm whether my submitted product feedback is linked to my leaderboard entry? Happy to share submission details if needed!
 
 Live app: https://skillsathi-c4zs.onrender.com
-Latest V5 demo (112.32s, 1080p, 30 FPS): https://youtu.be/IsbqOQSk8MI
-Historical demos: V4 https://youtu.be/YucQQGHQ_hk · V3 https://youtu.be/heKrdbpNkB8
+Latest V6 demo (101s, 1080p, 30 FPS): https://youtu.be/YsRIRHp-Txw
+Historical demos: V5 https://youtu.be/IsbqOQSk8MI · V4 https://youtu.be/YucQQGHQ_hk · V3 https://youtu.be/heKrdbpNkB8
 
 Thank you for organizing the hackathon!
 ```

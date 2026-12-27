@@ -8,8 +8,8 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Official V5 Demo Video (`112.32s`, `1080p`, `30 FPS`)**: [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI)
-- **Previous Official Demos (Historical Evidence)**: V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
+- **Official V6 Demo Video (`101s`, `1080p`, `30 FPS`)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw)
+- **Previous Official Demos (Historical Evidence)**: V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 - **Verified Cowork Agent Proof (`skillsathi.cowork.v1`)**: [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) · [cowork-verified-sample.json](./public/evidence/cowork-verified-sample.json)
 
@@ -17,7 +17,7 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 ## 90-Second Judge Quick-Test Guide
 
-1. **Overview → Start 90s Judge Tour** → Launches the inline **Judge Walkthrough Bar** mapping all **10 Sarvam products** to each stage — zero sign-in, zero API keys, `₹0` cost.
+1. **Overview → Start 90s Judge Tour** → Launches the inline **Judge Walkthrough Bar** mapping all **11 Sarvam products** (incl. Cowork) to each stage — zero sign-in, zero API keys, `₹0` cost.
 2. **Diagnostic Pre-Check (3 Qs)** → Reveal an optional **Concept Hint** (honestly tracked as *Assisted*) or intentionally miss a question to flag the gap inside a unique `sessionId`.
 3. **Personalized Micro-Lesson, Safe Lab & Inline Sarvam Proof** → Missed concepts display **Focus First (Diagnostic Gap)** highlights. Toggle `640 → 600 → 777` in the zero-execution Linux Lab and **play genuine historical Sarvam Hindi dubbing MP4 + Samvaad v3 EN→HI MP3 right inside the lesson**.
 4. **Teach-Back + Selective Misconception Correction** → Try `"Always use chmod 777 because it is safe"` with **Prism Check**. Misconceptions clear **only** when meaningful evidence satisfies their *linked* rubric criterion or Transfer concept.
@@ -27,7 +27,7 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 ## Demo Mode vs. Live Verification Disclosure
 
-The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** so judges and students can use every lesson, interactive lab, quiz, 11-language pack, and revision scheduler offline at `₹0` without unexpected API errors or exposed keys. All **10 Sarvam integrations** were verified live against authorized Indus APIs under strict budgets:
+The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** so judges and students can use every lesson, interactive lab, quiz, 11-language pack, and revision scheduler offline at `₹0` without unexpected API errors or exposed keys. All **11 Sarvam integrations** (including **Sarvam Cowork** verified Dec 27 at `₹0.00`) were verified live against authorized Indus APIs under strict budgets:
 
 | # | Sarvam Product | Public Demo Behavior | Verified Live Evidence |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ flowchart LR
 - [JUDGE_RUBRIC_AUDIT.md](./JUDGE_RUBRIC_AUDIT.md) — 5-criterion rubric audit
 - [LEARNING_IMPACT_REPORT.md](./LEARNING_IMPACT_REPORT.md) — Automated benchmark & honest limitations
 - [FINAL_SUBMISSION_CHECKLIST.md](./FINAL_SUBMISSION_CHECKLIST.md) — Pre-submission gates & verified links
-- [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) — Dec 25–26 commits & verified `flashvenkat` attribution
+- [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) — Dec 25–27 commits & verified `flashvenkat` attribution
 - [TEST_REPORT.md](./TEST_REPORT.md) — Full test & confidentiality audit report
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System layout & security guarantees
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Docker & Render Free setup
