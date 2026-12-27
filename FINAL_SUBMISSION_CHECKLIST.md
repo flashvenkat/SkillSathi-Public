@@ -1,8 +1,8 @@
-# SkillSathi 6.0 — Final Submission & Launch Checklist
+# SkillSathi 8.0 — Final Submission & Launch Checklist
 
 **Track**: Learn a New Skill  
 **Deadline Target**: December 30, 2026, 00:00 IST  
-**Status**: V6 Championship release live & verified — awaiting Sarvam review (~3h) and final owner `Shipped` decision.
+**Status**: V8.0 Day 4 release live & verified on Render Free (`dep-dcoltjflk1mc73fb4nug`) — awaiting separate Discord final submission form and team registration form.
 
 ---
 
@@ -10,12 +10,14 @@
 
 - **Live App (Public Demo Mode, `$0/mo` Render Free)**: `https://skillsathi-c4zs.onrender.com`
 - **Public MIT GitHub Repository**: `https://github.com/flashvenkat/SkillSathi-Public`
-- **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health` (`version: "6.0-championship"`, `11/11` `liveVerified`)
-- **Official SkillSathi 6.0 Demo Video (`101s`, `1080p`, `30 FPS`, Public)**: `https://youtu.be/YsRIRHp-Txw`
+- **Health Endpoint**: `https://skillsathi-c4zs.onrender.com/api/health` (`version: "8.0-fix-my-mistake"`, `11/11` `liveVerified`, `mode: "demo"`)
+- **Official SkillSathi 8.0 Demo Video (`114s`, `1080p`, `30 FPS`, Public)**: `https://youtu.be/pae7HUn4z_o`
+- **Previous V7.1 Demo Video (Historical Evidence, `109s`, `1080p`, `30 FPS`)**: `https://youtu.be/5s6U_TRytRo`
+- **Previous V6 Demo Video (Historical Evidence, `101s`, `1080p`, `30 FPS`)**: `https://youtu.be/YsRIRHp-Txw`
 - **Previous V5 Demo Video (Historical Evidence, `112.32s`, `1080p`, `30 FPS`)**: `https://youtu.be/IsbqOQSk8MI`
 - **Previous V4 Demo Video (Historical Evidence, `109.02s`, `1080p`, `30 FPS`)**: `https://youtu.be/YucQQGHQ_hk`
 - **Previous V3 Demo Video (Historical Evidence, `119s`, `1080p`, `30 FPS`)**: `https://youtu.be/heKrdbpNkB8`
-- **Cowork Verified Proof (`₹0.00`)**: `https://skillsathi-c4zs.onrender.com/evidence/cowork-agent-verified.png` · `https://skillsathi-c4zs.onrender.com/evidence/cowork-verified-sample.json`
+- **Managed Agents Live Proof (`~₹0.0283` run / `~₹0.1483` total)**: `https://skillsathi-c4zs.onrender.com/evidence/cowork-managed-agents-v71-verified.json`
 - **Build Streak Evidence**: [BUILD_STREAK_EVIDENCE.md](./BUILD_STREAK_EVIDENCE.md) (`c4d4e6b` verified `author.login: flashvenkat`)
 
 ---
@@ -40,7 +42,7 @@
 
 ## 3. Ready-to-Paste Final Submission Summary
 
-- **Title**: SkillSathi 6.0 — Championship Edition (Multilingual Adaptive Technical Coach)
+- **Title**: SkillSathi 8.0 — Fix My Mistake & Role-Verified Mastery Edition
 - **Track**: Learn a New Skill
-- **One-liner**: Learn technical skills in 10 Indian languages plus English, prove understanding through zero-execution labs + teach-back + misconception correction, and measure real pre-to-post transfer with 11/11 live-verified Sarvam AI products (incl. Cowork at `₹0.00`).
-- **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, Cowork JSON/screenshot evidence, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 11 Sarvam products were verified live under strict budgets.
+- **One-liner**: Learn technical skills in 10 Indian languages plus English, catch real conceptual swaps mathematically (`chmod 640` EN/HI/TE), fix broken setups in a safe zero-execution lab, pass fresh `650` transfer + unambiguous `650 → 640` viva checks, and prove independent mastery with `11/11` live-verified Sarvam AI products.
+- **Public Demo Disclosure**: The deployed URL runs offline/demo mode (`SARVAM_LIVE_ENABLED=false`) so judges can test the entire Fix My Mistake & adaptive loop, 11 languages, interactive labs, quizzes, transfer checks, Managed Agents JSON evidence, and recorded live Sarvam MP4/MP3 outputs at `₹0` with zero setup. All 11 Sarvam products were verified live under strict budgets (`~₹0.1483` cumulative V7.1 spend; `₹0.00` in V8.0).

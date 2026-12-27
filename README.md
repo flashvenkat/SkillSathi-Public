@@ -10,12 +10,12 @@ Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Current Published Demo Video (V7.1, `109s`, `1080p`, `30 FPS`, narrated)**: [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo) *(V8.0 narrated demo & SRT captions prepared locally — upload pending owner confirmation)*
-- **Previous Official Demos (Historical Evidence)**: V6 [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw) (`101s`) · V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
+- **Official V8.0 Demo Video (`114s`, `1080p`, `30 FPS`, narrated, Public)**: [https://youtu.be/pae7HUn4z_o](https://youtu.be/pae7HUn4z_o)
+- **Previous Official Demos (Historical Evidence)**: V7.1 [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo) (`109s`) · V6 [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw) (`101s`) · V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 - **Verified Programmatic Cowork / Managed Agents Proof**: [cowork-managed-agents-v71-verified.json](./public/evidence/cowork-managed-agents-v71-verified.json) · [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) *(earlier Indus workspace proof)*
 
-> **Render Free Cold-Start Note & Instant Video Fallback:** The free Render instance spins down after ~15 minutes of inactivity, so the very first visit may briefly display a wake-up screen (`~30–60s`). While it wakes up — or if you prefer a zero-wait overview — watch the captioned narrated walkthrough at [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo) (V7.1 live), or run locally in seconds (`npm ci && npm run dev`, warm responses `< 50 ms`).
+> **Render Free Cold-Start Note & Instant Video Fallback:** The free Render instance spins down after ~15 minutes of inactivity, so the very first visit may briefly display a wake-up screen (`~30–60s`). While it wakes up — or if you prefer a zero-wait overview — watch the official V8.0 narrated walkthrough at [https://youtu.be/pae7HUn4z_o](https://youtu.be/pae7HUn4z_o) (`114s`), or run locally in seconds (`npm ci && npm run dev`, warm responses `< 50 ms`).
 
 ---
 

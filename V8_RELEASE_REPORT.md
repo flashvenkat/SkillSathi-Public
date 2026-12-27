@@ -1,8 +1,9 @@
 # SkillSathi 8.0 — Fix My Mistake Release Report
 
 **Release Date (IST):** December 28, 2026 (Day 4 — final deadline **Dec 30, 12:00 AM IST**)  
+**Official V8.0 Demo Video:** [https://youtu.be/pae7HUn4z_o](https://youtu.be/pae7HUn4z_o) (`114s`, Public, `PLAYABILITY=OK`) — previous V7.1 demo preserved: [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo)  
 **Additional Sarvam Spend:** **`₹0.00`** (`SARVAM_LIVE_ENABLED=false`; cumulative V7.1 spend remains `~₹0.1483` vs `₹15.00` ceiling)  
-**Verification:** **`224 / 224`** automated checks passing (`190` Vitest + `34` Playwright across desktop & mobile, single-row `1280px` nav, onboarding spotlight, zero overflow `320–1920px`).
+**Live Deployment:** Render Free `dep-dcoltjflk1mc73fb4nug` (`c3c806d`, `/api/health` = `8.0-fix-my-mistake`, `SARVAM_LIVE_ENABLED=false`) · Public repo `a182973` (MIT)
 
 ---
 
@@ -32,7 +33,7 @@
 
 ---
 
-## 3. Baseline vs Final Automated Verification (**222 / 222 PASS**)
+## 3. Baseline vs Final Automated Verification (**224 / 224 PASS**)
 
 | Check | V7.1 Baseline | V8.0 Final |
 | --- | :---: | :---: |
@@ -40,8 +41,8 @@
 | TypeScript (`tsc --noEmit`) | `0` errors | **`0` errors** |
 | Vitest | `31` files / `168` tests | **`34` files / `190` tests PASS (`0` failed, `0` skipped)** |
 | Next.js `15.5.31` Build | `22` routes (`302 kB` JS) | **`22` routes (`310 kB` JS, `103 kB` shared)** |
-| Playwright E2E | `26` tests | **`32` tests PASS (`0` failed, `0` skipped, `0` console errors)** |
-| Responsive Overflow | `320–1920px` | **Zero overflow at `320`, `390`, `768`, `1440` (+ `360`, `1920`) px** |
+| Playwright E2E | `26` tests | **`34` tests PASS (`0` failed, `0` skipped, `0` console errors)** |
+| Responsive Overflow | `320–1920px` | **Single-row nav at `1280px`; zero overflow at `320`, `390`, `768`, `1280`, `1440`, `1920` px** |
 | Privacy & Secret Scan | `0` hits | **`V8_PRIVACY_HITS=0`** |
 
 ## 4. Remaining Honest Gaps & Unverified Items
@@ -52,5 +53,5 @@
 - Cold-start note: Render Free sleeps after inactivity; warm local requests respond in `< 50 ms`, while Render Free cold start is typically ~30–60s (documented honestly with README quick-try fallback).
 
 ## 5. Earned Points Snapshot (Separate From Forecasts)
-- **Currently credited (Dec 27, 8:08 PM IST):** **`276` pts, Rank `#28`, `46/50` project quality, `11/11` Sarvam products, `3` streak days, `15` approved posts.**
+- **Currently credited (Dec 27, 11:17 PM IST):** **`276` pts, Rank `#38` (tied with `#1–#37`), `46/50` project quality, `11/11` Sarvam products, `3` streak days, `15` approved posts.**
 - **Upcoming legitimate opportunities (not guaranteed):** Dec 28 up to `+25` (`5` streak + `20` posts), Dec 29 up to `+40` (`5` streak + `15` five-day bonus + `20` posts), `Shipped` `+20` over `Building`, Project score `0–4` more pts possible.
