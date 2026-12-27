@@ -22,9 +22,9 @@ describe("API route handlers", () => {
     };
     expect(body.ok).toBe(true);
     expect(body.isLive).toBe(false);
-    expect(body.sarvam.models.tts).toBe("sarvam-latest-tts");
+    expect(body.sarvam.models.tts).toBe("env-configured-sarvam-tts-bridge");
     const serialized = JSON.stringify(body);
-    expect(serialized).not.toMatch(/preview-internal-model|0\.1\.\d+a\d+|_edtech|_narration/i);
+    expect(serialized).not.toMatch(/bulbul:v4|0\.1\.54|simran|ishita|kavitha|shubh|roopa/i);
   });
 
   it("POST /api/evaluate validates input and returns demo feedback", async () => {

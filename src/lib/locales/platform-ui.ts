@@ -107,7 +107,7 @@ const EXTRA_CORE: Record<Language, Omit<PlatformUiStrings, keyof UiStrings>> = {
     dashboard: {
       heroTitle: "Learn core technical skills in your own language.",
       heroSubtitle:
-        "Read a focused micro-lesson, practice in an interactive lab, explain it back in any of 11 languages, and lock in retention with a 5-question quiz.",
+        "Read a focused micro-lesson, practice in a safe interactive lab, explain it back (offline checks cover EN, HI, TE & code-mix; 8 Indic packs include quizzes & self-check), and lock in retention.",
       statsLessons: "Built-in Skills",
       statsStarted: "In Progress",
       statsMastered: "Verified Mastered",

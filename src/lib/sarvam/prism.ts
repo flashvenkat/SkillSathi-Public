@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { evaluateTeachBackDemo } from "@/lib/evaluate-demo";
+import {
+  detectTeachBackMisconceptions,
+  evaluateTeachBackDemo,
+} from "@/lib/evaluate-demo";
 import { validateAndScoreRubric } from "@/lib/rubric-scoring";
 import {
   getSarvamApiKey,
@@ -10,6 +13,7 @@ import {
 } from "@/lib/sarvam/config";
 import { isKillSwitchActive } from "@/lib/sarvam/demo-auth";
 import { recordProviderOutcome } from "@/lib/sarvam/rate-limit";
+import type { PlatformLanguage } from "@/lib/languages";
 import type { Language, Lesson, TeachBackEvaluation } from "@/lib/types";
 
 /**
@@ -119,6 +123,7 @@ export interface PrismOptions {
   apiKeyOverride?: string | null;
   liveEnabledOverride?: boolean;
   threshold?: number;
+  selectedLanguage?: PlatformLanguage;
 }
 
 function clarityLabel(val: number): PrismDiagnostic["clarityBand"]["label"] {
@@ -129,48 +134,30 @@ function clarityLabel(val: number): PrismDiagnostic["clarityBand"]["label"] {
 }
 
 function detectDemoMisconception(lessonId: string, explanation: string): string {
-  const lower = explanation.toLowerCase();
-  if (lessonId === "linux-permissions-01") {
-    if (/\b777\b/.test(lower) && /(safe|good|best|recommended|always|use 777)/.test(lower)) {
-      return "chmod_777_overprivilege";
-    }
-    if (/secret|password|key/.test(lower) && /\b644\b|\b640\b/.test(lower) && /(should|recommended|safe)/.test(lower)) {
-      return "secret_group_readable";
-    }
-    if (/directory|folder/.test(lower) && /only write|without x|no execute/.test(lower)) {
-      return "directory_x_missing";
-    }
-  }
-  if (lessonId === "python-validation-01") {
-    if (/\beval\s*\(/.test(lower) && !/(never|avoid|don't|do not|unsafe|bad|instead|mat|vaddu)/.test(lower)) {
-      return "eval_unsafe";
-    }
-  }
-  if (lessonId === "phishing-urls-01") {
-    if (/https/.test(lower) && /(always safe|proves safe|means legit|guaranteed safe)/.test(lower)) {
-      return "https_means_safe";
-    }
-  }
-  return "none";
+  const issues = detectTeachBackMisconceptions(lessonId, explanation);
+  return issues[0]?.misconceptionCode ?? "none";
 }
 
 function buildDemoPrismResult(
   lesson: Lesson,
   explanation: string,
-  extra?: Partial<Pick<PrismEvaluateResult, "errorCode" | "fallbackReason">>
+  extra?: Partial<Pick<PrismEvaluateResult, "errorCode" | "fallbackReason">>,
+  selectedLanguage?: PlatformLanguage
 ): PrismEvaluateResult {
-  const demo = evaluateTeachBackDemo(lesson, explanation);
+  const demo = evaluateTeachBackDemo(lesson, explanation, selectedLanguage);
   const code = detectDemoMisconception(lesson.id, explanation);
   const metCount = demo.rubricResults.filter((r) => r.met).length;
   const clarityVal = metCount;
   const tip =
-    code !== "none"
-      ? (MISCONCEPTION_TIPS[code] ?? MISCONCEPTION_TIPS.none!)
-      : metCount === 0
-        ? "No major misconception detected, but key concepts are still missing — try explaining each rubric point in your own words."
-        : metCount < lesson.rubric.length
-          ? `No major misconception detected (${metCount}/${lesson.rubric.length} points covered) — add the remaining point(s) highlighted below to strengthen your explanation.`
-          : MISCONCEPTION_TIPS.none!;
+    demo.evaluationStatus === "unsupported_language"
+      ? "Offline demo grading does not cover this script yet — no misconception penalty applied. Use the rubric self-check or Quiz."
+      : code !== "none"
+        ? (MISCONCEPTION_TIPS[code] ?? demo.detectedContradictions?.[0] ?? MISCONCEPTION_TIPS.none!)
+        : metCount === 0
+          ? "No misconception detected, but key concepts are still missing — try explaining each rubric point in complete sentences."
+          : metCount < lesson.rubric.length
+            ? `No misconception detected (${metCount}/${lesson.rubric.length} points covered) — add the remaining point(s) highlighted below to strengthen your explanation.`
+            : MISCONCEPTION_TIPS.none!;
 
   return {
     ...demo,
@@ -213,7 +200,7 @@ export async function evaluateWithPrism(
       : status.liveReady && !isKillSwitchActive();
 
   if (!liveReady || !apiKey) {
-    return buildDemoPrismResult(lesson, explanation);
+    return buildDemoPrismResult(lesson, explanation, undefined, options.selectedLanguage);
   }
 
   const misconceptionCriteria =

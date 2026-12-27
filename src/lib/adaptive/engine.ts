@@ -152,17 +152,34 @@ export function createSessionId(now: Date = new Date()): string {
 }
 
 export function mapMisconceptionToRubric(code: string, lessonId: string): string {
-  if (code === "chmod_777_overprivilege" || code === "secrets_group_readable") {
+  if (
+    code === "chmod_777_overprivilege" ||
+    code === "chmod_640_misread" ||
+    code === "secrets_group_readable" ||
+    code === "secret_group_readable"
+  ) {
     return "rubric-chmod-640";
   }
-  if (code === "directory_x_missing") {
+  if (code === "directory_x_missing" || code === "rwx_reversed") {
     return "rubric-rwx";
+  }
+  if (code === "roles_dismissed") {
+    return "rubric-ugo";
   }
   if (code === "python_eval_safe" || code === "eval_unsafe") {
     return "rubric-py-no-eval";
   }
-  if (code === "phishing_https_myth" || code === "https_guarantee") {
+  if (code === "validation_dismissed" || code === "missing_bounds" || code === "swallow_exception") {
+    return "rubric-py-parse";
+  }
+  if (code === "phishing_https_myth" || code === "https_guarantee" || code === "https_means_safe") {
     return "rubric-phish-https";
+  }
+  if (code === "subdomain_spoof") {
+    return "rubric-phish-domain";
+  }
+  if (code === "userinfo_redirect") {
+    return "rubric-phish-tricks";
   }
   if (lessonId === "python-validation-01") return "rubric-py-no-eval";
   if (lessonId === "phishing-urls-01") return "rubric-phish-https";
@@ -230,7 +247,10 @@ export function applyMisconceptionEvaluation(
   prev: AdaptiveProgressRecord,
   event: {
     activeCode: string | null;
+    activeCodes?: string[];
     activeLabel?: string;
+    hasContradiction?: boolean;
+    evaluationStatus?: "evaluated" | "insufficient_evidence" | "unsupported_language";
     explanationLength: number;
     evaluationScore: number;
     metRubricIds: string[];
@@ -240,32 +260,48 @@ export function applyMisconceptionEvaluation(
   const nowIso = (event.now ?? new Date()).toISOString();
   const states: MisconceptionState[] = (prev.misconceptionStates ?? []).map((s) => ({ ...s }));
 
-  // 1. Flag newly detected / repeated misconception
-  if (event.activeCode && event.activeCode !== "none") {
-    const label = event.activeLabel?.trim() || event.activeCode.replace(/_/g, " ");
-    const existing = states.find((s) => s.code === event.activeCode);
-    if (existing) {
-      existing.status = "active";
-      existing.repeatCount += 1;
-      existing.detectedAt = nowIso;
-    } else {
-      states.push({
-        code: event.activeCode,
-        label,
-        linkedRubricId: mapMisconceptionToRubric(event.activeCode, prev.lessonId),
-        status: "active",
-        detectedAt: nowIso,
-        repeatCount: 1,
-      });
+  const incomingCodes = Array.from(
+    new Set([
+      ...(event.activeCodes ?? []),
+      ...(event.activeCode && event.activeCode !== "none" ? [event.activeCode] : []),
+    ])
+  ).filter((c) => c && c !== "none");
+
+  // 1. Flag newly detected / repeated misconceptions (fixes H1: normal Check now passes codes too!)
+  if (incomingCodes.length > 0) {
+    for (const code of incomingCodes) {
+      const label =
+        incomingCodes.length === 1 && event.activeLabel?.trim()
+          ? event.activeLabel.trim()
+          : code.replace(/_/g, " ");
+      const existing = states.find((s) => s.code === code);
+      if (existing) {
+        existing.status = "active";
+        existing.repeatCount += 1;
+        existing.detectedAt = nowIso;
+      } else {
+        states.push({
+          code,
+          label,
+          linkedRubricId: mapMisconceptionToRubric(code, prev.lessonId),
+          status: "active",
+          detectedAt: nowIso,
+          repeatCount: 1,
+        });
+      }
     }
   } else {
-    // 2. Selective clearing ONLY when meaningful evidence meets the linked rubric criterion
-    const hasMeaningfulEvidence =
+    // 2. Selective clearing ONLY when there are NO contradictions, valid evaluated status,
+    // meaningful prose (>= 20 chars), strong score (>= 67), AND the linked rubric ID is met.
+    const canAttemptClear =
+      !event.hasContradiction &&
+      event.evaluationStatus !== "unsupported_language" &&
+      event.evaluationStatus !== "insufficient_evidence" &&
       event.explanationLength >= 20 &&
-      event.evaluationScore >= 33 &&
+      event.evaluationScore >= 67 &&
       event.metRubricIds.length > 0;
 
-    if (hasMeaningfulEvidence) {
+    if (canAttemptClear) {
       const metSet = new Set(event.metRubricIds);
       for (const st of states) {
         if (st.status === "active" && metSet.has(st.linkedRubricId)) {
@@ -317,15 +353,35 @@ export function clearMisconceptionsByTransfer(
 export function computeMasteryTier(input: {
   diagnosticScore: number | null;
   transferScore: number | null;
+  teachBackScore?: number | null;
+  teachBackStatus?: "evaluated" | "insufficient_evidence" | "unsupported_language" | null;
   lessonQuizAllCorrect: boolean;
   hintsUsed: number;
   activeMisconceptionCount: number;
   reviewBand: ReviewBand | null;
 }): MasteryTier {
-  if (input.reviewBand === "mastered" && input.activeMisconceptionCount === 0 && input.transferScore === 100 && input.hintsUsed === 0) {
+  // M5: An evaluated low Teach-Back score (< 67) prevents awarding full independent mastery.
+  // Unsupported offline languages are NEVER penalized.
+  const teachBackBlocksMastery =
+    input.teachBackStatus !== "unsupported_language" &&
+    input.teachBackScore !== null &&
+    input.teachBackScore !== undefined &&
+    input.teachBackScore < 67;
+
+  if (
+    input.reviewBand === "mastered" &&
+    input.activeMisconceptionCount === 0 &&
+    input.transferScore === 100 &&
+    input.hintsUsed === 0 &&
+    !teachBackBlocksMastery
+  ) {
     return "retained_scheduled";
   }
-  if (input.transferScore === 100 && input.activeMisconceptionCount === 0) {
+  if (
+    input.transferScore === 100 &&
+    input.activeMisconceptionCount === 0 &&
+    !teachBackBlocksMastery
+  ) {
     return input.hintsUsed > 0 ? "assisted_correct" : "independent_mastery";
   }
   if (input.transferScore !== null || input.lessonQuizAllCorrect) {
@@ -473,6 +529,8 @@ export function buildLearningImpactReport(input: {
   const masteryTier = computeMasteryTier({
     diagnosticScore,
     transferScore,
+    teachBackScore,
+    teachBackStatus: progress?.lastTeachBackStatus ?? null,
     lessonQuizAllCorrect: allQuizCorrect,
     hintsUsed,
     activeMisconceptionCount: activeMisconceptions.length,

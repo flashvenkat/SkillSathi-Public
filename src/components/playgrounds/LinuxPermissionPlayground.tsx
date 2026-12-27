@@ -135,6 +135,10 @@ export function LinuxPermissionPlayground({
   language,
 }: LinuxPermissionPlaygroundProps) {
   const [matrix, setMatrix] = useState<Matrix>(INITIAL_MATRIX);
+  const [solvedMissions, setSolvedMissions] = useState<string[]>(() => {
+    const initialOctal = `${calcOctalDigit(INITIAL_MATRIX.owner)}${calcOctalDigit(INITIAL_MATRIX.group)}${calcOctalDigit(INITIAL_MATRIX.others)}`;
+    return initialOctal === "640" ? ["teamcfg"] : [];
+  });
   const core = LABELS[toCoreLanguage(language)];
   const p = getPlatformUiStrings(language).playgrounds;
   const t = {
@@ -157,14 +161,35 @@ export function LinuxPermissionPlayground({
   const activePreset =
     (["600", "640", "750", "777"] as const).find((p) => p === octal) ?? null;
 
+  function recordMissionSolve(nextMatrix: Matrix) {
+    const nextOctal = `${calcOctalDigit(nextMatrix.owner)}${calcOctalDigit(nextMatrix.group)}${calcOctalDigit(nextMatrix.others)}`;
+    const matchedMission =
+      nextOctal === "600"
+        ? "secrets"
+        : nextOctal === "640"
+          ? "teamcfg"
+          : nextOctal === "700"
+            ? "backup"
+            : null;
+    if (matchedMission) {
+      setSolvedMissions((prev) =>
+        prev.includes(matchedMission) ? prev : [...prev, matchedMission]
+      );
+    }
+  }
+
   function toggle(role: Role, bit: Bit) {
-    setMatrix((prev) => ({
-      ...prev,
-      [role]: {
-        ...prev[role],
-        [bit]: !prev[role][bit],
-      },
-    }));
+    setMatrix((prev) => {
+      const next = {
+        ...prev,
+        [role]: {
+          ...prev[role],
+          [bit]: !prev[role][bit],
+        },
+      };
+      recordMissionSolve(next);
+      return next;
+    });
   }
 
   function applyPreset(code: "600" | "640" | "750" | "777") {
@@ -173,11 +198,13 @@ export function LinuxPermissionPlayground({
       w: (d & 2) !== 0,
       x: (d & 1) !== 0,
     });
-    setMatrix({
+    const next = {
       owner: parseDigit(Number(code[0])),
       group: parseDigit(Number(code[1])),
       others: parseDigit(Number(code[2])),
-    });
+    };
+    setMatrix(next);
+    recordMissionSolve(next);
   }
 
   return (
@@ -309,21 +336,33 @@ export function LinuxPermissionPlayground({
         </p>
       )}
 
-      {/* Interactive Least-Privilege Practice Missions */}
+      {/* Interactive Cumulative Least-Privilege Practice Missions */}
       <div
         data-testid="linux-missions-panel"
         className="mt-5 rounded-xl border border-paper-border bg-paper p-4"
       >
-        <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
-          Hands-On Least-Privilege Missions (Live Check)
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-terracotta">
+            Hands-On Least-Privilege Missions ({solvedMissions.length}/3 Solved)
+          </p>
+          {solvedMissions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSolvedMissions([])}
+              className="rounded border border-paper-border bg-paper-card px-2 py-0.5 text-[11px] font-medium text-ink-muted hover:text-ink"
+            >
+              Reset Missions
+            </button>
+          )}
+        </div>
         <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
           {[
             { id: "secrets", label: "secrets.env (owner only)", target: "600" },
             { id: "teamcfg", label: "team-config.yaml (group read)", target: "640" },
             { id: "backup", label: "backup.sh (owner run)", target: "700" },
           ].map((m) => {
-            const solved = octal === m.target;
+            const solved = solvedMissions.includes(m.id);
+            const activeNow = octal === m.target;
             return (
               <div
                 key={m.id}
@@ -336,7 +375,11 @@ export function LinuxPermissionPlayground({
               >
                 <p className="font-semibold text-ink">{m.label}</p>
                 <p className="mt-0.5 font-mono text-[11px]">
-                  {solved ? `✓ Solved (${m.target})` : `Target mode: ${m.target}`}
+                  {solved
+                    ? activeNow
+                      ? `✓ Solved (${m.target} active)`
+                      : `✓ Solved (${m.target})`
+                    : `Target mode: ${m.target}`}
                 </p>
               </div>
             );

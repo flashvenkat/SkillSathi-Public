@@ -66,25 +66,13 @@ export function LandingDashboard({
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-paper-border bg-paper-card p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              {copy.heroTitle}
-            </h2>
-            <p className="mt-2.5 text-base leading-relaxed text-ink-muted">
-              {copy.heroSubtitle}
-            </p>
-          </div>
-          {onOpenEvidence && (
-            <button
-              type="button"
-              onClick={onOpenEvidence}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-forest-border bg-forest-soft px-3.5 py-1.5 text-xs font-semibold text-forest transition-colors hover:border-forest"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>11/11 Sarvam Proof</span>
-            </button>
-          )}
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {copy.heroTitle}
+          </h2>
+          <p className="mt-2.5 text-base leading-relaxed text-ink-muted">
+            {copy.heroSubtitle}
+          </p>
         </div>
 
         {/* Guided 3-step learner onboarding strip */}
@@ -121,7 +109,7 @@ export function LandingDashboard({
           </div>
         </div>
 
-        {/* Primary CTA + honest public Demo Mode note */}
+        {/* Primary learner CTAs */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {recommended && (
             <button
@@ -151,38 +139,9 @@ export function LandingDashboard({
               <span>Upload Study Notes</span>
             </button>
           )}
-          {onStartJudgeTour && (
-            <button
-              type="button"
-              data-testid="start-judge-tour-btn"
-              onClick={onStartJudgeTour}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-forest-border bg-forest-soft px-4 py-2.5 text-sm font-semibold text-forest transition-colors hover:border-forest"
-            >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Start 90s Judge Tour</span>
-            </button>
-          )}
         </div>
-        <p className="mt-2.5 text-xs font-medium text-ink-muted">
-          Adaptive loop:{" "}
-          <span className="text-ink">
-            Diagnostic → Focused Lesson → Interactive Lab → Teach-Back + Prism → 5-Q Quiz → Transfer Check → Impact Report
-          </span>
-        </p>
         <p className="mt-3 text-xs text-ink-subtle">
-          Public Demo Mode runs all lessons, interactive labs, quizzes, and revision scheduling offline at ₹0. Live Sarvam API calls are disabled on this public URL to protect credits; play real recorded Dubbing &amp; Samvaad outputs inside{" "}
-          {onOpenEvidence ? (
-            <button
-              type="button"
-              onClick={onOpenEvidence}
-              className="font-semibold text-terracotta underline underline-offset-2 hover:text-terracotta-hover"
-            >
-              AI Lab → 11-Product Proof
-            </button>
-          ) : (
-            <span className="font-semibold text-ink-muted">AI Lab</span>
-          )}
-          .
+          Public demo mode runs offline at ₹0. Offline Teach-Back keyword checks currently cover English, Hindi, Telugu &amp; code-mix; the 8 additional Indic languages offer full lesson reading, quizzes, and ungraded self-check rubrics.
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
@@ -296,6 +255,40 @@ export function LandingDashboard({
           );
         })}
       </section>
+
+      {/* Subtle reviewer/judge strip moved out of the primary learner hero (fixes L4) */}
+      {(onStartJudgeTour || onOpenEvidence) && (
+        <aside
+          aria-label="Hackathon reviewer tools"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-border bg-paper-muted/60 px-4 py-3 text-xs text-ink-muted"
+        >
+          <span>
+            <strong className="text-ink">For Judges &amp; Reviewers:</strong> Public demo runs offline at ₹0 (10 programmatic REST/SDK adapters verified historically + 1 manual Indus Cowork workflow).
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {onStartJudgeTour && (
+              <button
+                type="button"
+                data-testid="start-judge-tour-btn"
+                onClick={onStartJudgeTour}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-forest-border bg-paper-card px-3 py-1.5 font-semibold text-forest transition-colors hover:bg-forest-soft"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Start 90s Judge Tour</span>
+              </button>
+            )}
+            {onOpenEvidence && (
+              <button
+                type="button"
+                onClick={onOpenEvidence}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 font-semibold text-ink transition-colors hover:border-terracotta hover:text-terracotta"
+              >
+                <span>Sarvam Integration Matrix →</span>
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

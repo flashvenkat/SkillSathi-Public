@@ -55,7 +55,7 @@ export function LanguageSelector({
       </div>
 
       <label className="relative inline-flex items-center">
-        <span className="sr-only">Select from 10 Indian languages plus English</span>
+        <span className="sr-only">All 11 languages</span>
         <Globe
           className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-terracotta"
           aria-hidden="true"

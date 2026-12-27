@@ -14,6 +14,7 @@ import {
 } from "@/lib/sarvam/config";
 import { isKillSwitchActive } from "@/lib/sarvam/demo-auth";
 import { recordProviderOutcome } from "@/lib/sarvam/rate-limit";
+import type { PlatformLanguage } from "@/lib/languages";
 import type { Language, Lesson, TeachBackEvaluation } from "@/lib/types";
 
 export type TtsVariant = "flash" | "expressive";
@@ -44,6 +45,7 @@ export interface AdapterOptions {
   /** Explicit override for unit testing live/mocked adapter paths without mutating process.env */
   apiKeyOverride?: string | null;
   liveEnabledOverride?: boolean;
+  selectedLanguage?: PlatformLanguage;
 }
 
 export type ProviderErrorCode =
@@ -768,7 +770,7 @@ export async function evaluateWithSarvam(
 
   if (!liveReady || !apiKey) {
     return {
-      ...evaluateTeachBackDemo(lesson, explanation),
+      ...evaluateTeachBackDemo(lesson, explanation, options.selectedLanguage),
       liveVerified: false,
     };
   }

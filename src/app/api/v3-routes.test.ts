@@ -25,7 +25,7 @@ describe("SkillSathi 3.0 API routes & security guards", () => {
         };
       };
     };
-    expect(body.sarvam.models.tts).toBe("sarvam-latest-tts");
+    expect(body.sarvam.models.tts).toBe("env-configured-sarvam-tts-bridge");
     expect(body.sarvam.models.dictate).toBe("dictate-v1");
     expect(body.sarvam.productStatus.liveVerified.length).toBe(11);
     expect(body.sarvam.productStatus.offlineReadyPendingLive).toEqual([]);

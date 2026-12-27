@@ -19,7 +19,10 @@ interface TeachBackPanelProps {
   onRemediateInLab?: (focusNote: string) => void;
   onMisconceptionEvent?: (event: {
     activeCode: string | null;
+    activeCodes?: string[];
     activeLabel?: string;
+    hasContradiction?: boolean;
+    evaluationStatus?: "evaluated" | "insufficient_evidence" | "unsupported_language";
     explanationLength: number;
     evaluationScore: number;
     metRubricIds: string[];
@@ -301,12 +304,13 @@ export function TeachBackPanel({
       const response = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lessonId: lesson.id,
-          language: coreLang,
-          explanation: explanation.trim(),
-          ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
-        }),
+          body: JSON.stringify({
+            lessonId: lesson.id,
+            language: coreLang,
+            selectedLanguage: language,
+            explanation: explanation.trim(),
+            ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
+          }),
       });
 
       const data = (await response.json()) as TeachBackEvaluation & {
@@ -324,8 +328,15 @@ export function TeachBackPanel({
         const metRubricIds = data.rubricResults
           .filter((r) => r.met)
           .map((r) => r.criterionId);
+        const activeCodes = data.detectedMisconceptions ?? [];
+        const hasContradiction =
+          (data.detectedContradictions?.length ?? 0) > 0 || activeCodes.length > 0;
         onMisconceptionEvent({
-          activeCode: null,
+          activeCode: activeCodes[0] ?? null,
+          activeCodes,
+          activeLabel: activeCodes[0]?.replace(/_/g, " "),
+          hasContradiction,
+          evaluationStatus: data.evaluationStatus ?? "evaluated",
           explanationLength: explanation.trim().length,
           evaluationScore: data.score,
           metRubricIds,
@@ -390,12 +401,13 @@ export function TeachBackPanel({
       const response = await fetch("/api/prism-evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lessonId: lesson.id,
-          language: coreLang,
-          explanation: explanation.trim(),
-          ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
-        }),
+          body: JSON.stringify({
+            lessonId: lesson.id,
+            language: coreLang,
+            selectedLanguage: language,
+            explanation: explanation.trim(),
+            ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
+          }),
       });
       const data = (await response.json()) as TeachBackEvaluation & {
         ok?: boolean;
@@ -410,12 +422,22 @@ export function TeachBackPanel({
         setPrismDiagnostic(data.diagnostic);
         if (onMisconceptionEvent) {
           const code = data.diagnostic.misconception.code;
+          const activeCodes = Array.from(
+            new Set([
+              ...(data.detectedMisconceptions ?? []),
+              ...(code !== "none" ? [code] : []),
+            ])
+          );
           const metRubricIds = data.rubricResults
             .filter((r) => r.met)
             .map((r) => r.criterionId);
           onMisconceptionEvent({
-            activeCode: code !== "none" ? code : null,
-            activeLabel: code !== "none" ? code.replace(/_/g, " ") : undefined,
+            activeCode: activeCodes[0] ?? null,
+            activeCodes,
+            activeLabel: activeCodes[0]?.replace(/_/g, " "),
+            hasContradiction:
+              activeCodes.length > 0 || (data.detectedContradictions?.length ?? 0) > 0,
+            evaluationStatus: data.evaluationStatus ?? "evaluated",
             explanationLength: explanation.trim().length,
             evaluationScore: data.score,
             metRubricIds,
@@ -646,7 +668,7 @@ export function TeachBackPanel({
 
         {/* Editable Transcript / Typed Input */}
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <label htmlFor="teach-back-input" className="sr-only">
+          <label htmlFor="teach-back-input" className="mb-1.5 block text-xs font-semibold text-ink-muted">
             {ui.heading}
           </label>
           <textarea
@@ -775,10 +797,20 @@ export function TeachBackPanel({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full border border-ochre-border bg-ochre-soft px-3 py-1 text-xs font-semibold text-ochre">
-              {evaluation.isLive ? v.liveBadge : ui.demoBadge}
+              {evaluation.isLive
+                ? v.liveBadge
+                : evaluation.evaluationStatus === "unsupported_language"
+                  ? "Ungraded Offline (Self-Check)"
+                  : evaluation.evaluationStatus === "insufficient_evidence"
+                    ? "Insufficient Evidence (Demo)"
+                    : "Keyword Coverage Check (Demo)"}
             </span>
             <span className="text-sm font-bold text-ink">
-              {ui.scoreLabel}: {evaluation.score}/100
+              {evaluation.evaluationStatus === "unsupported_language"
+                ? "Not Graded Offline"
+                : evaluation.isLive
+                  ? `${ui.scoreLabel}: ${evaluation.score}/100`
+                  : `Coverage: ${evaluation.score}/100`}
             </span>
           </div>
 

@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: "skillsathi-api",
-      version: "6.0-championship",
+      version: "6.1-trust",
       mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
       isLive: false,
       sarvam: {
@@ -36,7 +36,7 @@ export async function GET() {
         models: {
           stt: SARVAM_MODELS.stt,
           dictate: SARVAM_MODELS.dictate,
-          tts: "sarvam-latest-tts",
+          tts: "env-configured-sarvam-tts-bridge",
           chat: SARVAM_MODELS.chat,
           prism: SARVAM_MODELS.prism,
           translate: SARVAM_MODELS.translate,
@@ -56,6 +56,19 @@ export async function GET() {
             "voiceAgents",
             "cowork",
           ],
+          programmaticRestOrSdk: [
+            "stt",
+            "tts",
+            "chat",
+            "prism",
+            "translate",
+            "docAi",
+            "embeddings",
+            "dictate",
+            "dubbing",
+            "voiceAgents",
+          ],
+          manualWorkflowVerified: ["cowork"],
           offlineReadyPendingLive: [],
           supportingUtilitiesNotCounted: ["lid", "transliterate"],
         },

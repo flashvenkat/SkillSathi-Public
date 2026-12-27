@@ -127,10 +127,20 @@ export interface RubricCriterionFeedback {
   note: LocalizedText;
 }
 
+export type TeachBackEvaluationStatus =
+  | "evaluated"
+  | "insufficient_evidence"
+  | "unsupported_language";
+
 export interface TeachBackEvaluation {
   mode: "demo" | "live";
   isLive: boolean;
   score: number;
+  evaluationStatus?: TeachBackEvaluationStatus;
+  detectedLanguage?: PlatformLanguage;
+  detectedMisconceptions?: string[];
+  detectedContradictions?: string[];
+  isKeywordCoverageCheck?: boolean;
   rubricResults: RubricCriterionFeedback[];
   summary: LocalizedText;
   disclaimer: LocalizedText;
@@ -139,6 +149,7 @@ export interface TeachBackEvaluation {
 export interface LessonProgressRecord {
   lessonId: string;
   lastTeachBackScore: number | null;
+  lastTeachBackStatus?: TeachBackEvaluationStatus | null;
   evaluationMode?: "demo" | "live" | null;
   evaluationTrust?: "verified_builtin" | "custom_untrusted" | null;
   lastQuizResult: {

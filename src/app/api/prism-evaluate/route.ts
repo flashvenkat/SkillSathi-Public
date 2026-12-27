@@ -19,6 +19,9 @@ import { LanguageSchema } from "@/lib/types";
 const PrismRequestSchema = z.object({
   lessonId: z.string().min(1).max(64),
   language: LanguageSchema,
+  selectedLanguage: z
+    .enum(["en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "or"])
+    .optional(),
   explanation: z.string().trim().min(1).max(SARVAM_LIMITS.evaluateMaxChars),
   requireLive: z.boolean().optional(),
   customLesson: z.unknown().optional(),
@@ -63,7 +66,11 @@ export async function POST(request: Request) {
         lesson,
         parsed.data.language,
         parsed.data.explanation,
-        { signal: request.signal, liveEnabledOverride: false }
+        {
+          signal: request.signal,
+          liveEnabledOverride: false,
+          selectedLanguage: parsed.data.selectedLanguage,
+        }
       );
       return NextResponse.json({
         ok: true,
@@ -110,7 +117,11 @@ export async function POST(request: Request) {
         lesson,
         parsed.data.language,
         parsed.data.explanation,
-        { signal: request.signal, liveEnabledOverride: allowLive }
+        {
+          signal: request.signal,
+          liveEnabledOverride: allowLive,
+          selectedLanguage: parsed.data.selectedLanguage,
+        }
       );
 
       return NextResponse.json({

@@ -25,7 +25,7 @@ describe("SkillSathi 2.0 API routes & security guards", () => {
         supportedPlatformLanguages: Array<{ code: string; sarvamCode: string }>;
       };
     };
-    expect(body.sarvam.models.tts).toBe("sarvam-latest-tts");
+    expect(body.sarvam.models.tts).toBe("env-configured-sarvam-tts-bridge");
     expect(body.sarvam.productStatus.liveVerified).toEqual([
       "stt",
       "tts",

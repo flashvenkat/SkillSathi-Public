@@ -13,6 +13,7 @@ export interface RevisionPlanDay {
 
 export interface PersonalRevisionPlan {
   lessonId: string;
+  profileTag: string;
   generatedAt: string;
   source: "local_deterministic";
   coworkExportReady: true;
@@ -20,19 +21,54 @@ export interface PersonalRevisionPlan {
   privacyGuarantee: string;
   weakConcepts: string[];
   activeMisconceptions: string[];
+  hintsUsed: number;
   days: RevisionPlanDay[];
   milestone: string;
 }
 
 const LAB_TASK_BY_LESSON: Record<string, string> = {
-  "linux-permissions-01": "Build 600, 640, and 750 in the Linux Lab and explain why 777 is unsafe.",
-  "python-validation-01": "Run invalid string, negative number, and eval() payloads inside the Python Simulator.",
-  "phishing-urls-01": "Inspect all non-clickable .invalid links in the Phishing Lab using right-to-left parsing.",
+  "linux-permissions-01": "Complete all 3 cumulative missions (secrets.env 600, team-config.yaml 640, backup.sh 700) in the Linux Lab.",
+  "python-validation-01": "Run '', '0', '-5', 'abc', and eval() payloads in the Python Simulator using Predict First.",
+  "phishing-urls-01": "Inspect every non-clickable .invalid link and the fictional Email Header Check in the Phishing Lab.",
+};
+
+const MISCONCEPTION_DRILL: Record<string, { title: string; task: string; goal: string }> = {
+  chmod_777_overprivilege: {
+    title: "Break the chmod 777 Habit",
+    task: "Toggle 777 vs 600/640 in the Linux Lab and write one sentence naming who actually needs access.",
+    goal: "Replace 777 with least-privilege modes for every mission file.",
+  },
+  chmod_640_misread: {
+    title: "Fix chmod 640 Digit Reading",
+    task: "Inspect owner=6 (rw-), group=4 (r--), others=0 (---) inside the Linux Lab.",
+    goal: "Correctly explain that the final 0 blocks others completely.",
+  },
+  rwx_reversed: {
+    title: "Reset r/w/x Bit Weights",
+    task: "Practice toggling Read (4), Write (2), and Execute (1) individually to verify octal sums.",
+    goal: "Recall r=4, w=2, x=1 accurately without notes.",
+  },
+  eval_unsafe: {
+    title: "Replace eval() with Safe Parsing",
+    task: "Test untrusted payloads in the Python Simulator and compare eval() vs int()/json.loads().",
+    goal: "Explain why eval() enables arbitrary code execution.",
+  },
+  validation_dismissed: {
+    title: "Trace Explicit Validation Steps",
+    task: "Step through strip() -> int() -> ValueError -> bounds check on empty ('') and zero ('0') inputs.",
+    goal: "Catch bad types and out-of-range values explicitly.",
+  },
+  https_means_safe: {
+    title: "Separate HTTPS from Trustworthiness",
+    task: "Compare fictional https:// phishing lookalikes right-to-left before the first '/'.",
+    goal: "Explain why a padlock only encrypts transit, not identity.",
+  },
 };
 
 /**
- * Generates a deterministic, privacy-preserving 7-day Personal Revision Plan
- * strictly from local session gaps and misconception flags.
+ * Generates a truly profile-specific, deterministic, privacy-preserving 7-day
+ * Personal Revision Plan driven by diagnostic gaps, active misconceptions,
+ * hint-assisted usage, teach-back score, transfer score, and spaced review band.
  * Zero PII, names, emails, recordings, or raw prose are included.
  */
 export function buildSevenDayRevisionPlan(input: {
@@ -48,90 +84,207 @@ export function buildSevenDayRevisionPlan(input: {
       : adaptive?.diagnosticGapConcepts ?? [];
   const weakConcepts = rawGaps.map(labelConcept);
 
-  const activeMisconceptions = (adaptive?.misconceptionStates ?? [])
-    .filter((m) => m.status === "active")
-    .map((m) => m.label);
+  const activeStates = (adaptive?.misconceptionStates ?? []).filter(
+    (m) => m.status === "active"
+  );
+  const activeMisconceptions = activeStates.map((m) => m.label);
+  const primaryMisconceptionCode = activeStates[0]?.code ?? null;
+  const hintsUsed = adaptive?.hintsUsed ?? 0;
+  const teachBackScore = progress?.lastTeachBackScore ?? null;
+  const transferScore = adaptive?.transferScore ?? null;
+  const band = progress?.review.band ?? null;
 
-  const primaryFocus = weakConcepts[0] ?? activeMisconceptions[0] ?? "Core concept reinforcement";
-  const secondaryFocus = weakConcepts[1] ?? "Edge cases & safe defaults";
-  const labTask = LAB_TASK_BY_LESSON[lessonId] ?? "Review key examples in the safe interactive lab.";
+  const isMasteredClean =
+    band === "mastered" &&
+    weakConcepts.length === 0 &&
+    activeMisconceptions.length === 0 &&
+    hintsUsed === 0 &&
+    (transferScore === null || transferScore === 100);
+
+  const profileTag = isMasteredClean
+    ? "retention_maintenance"
+    : activeMisconceptions.length > 0
+      ? "misconception_remediation"
+      : hintsUsed > 0
+        ? "hint_independence_building"
+        : weakConcepts.length > 0
+          ? "gap_closing"
+          : transferScore === null
+            ? "transfer_readiness"
+            : "consolidation";
+
+  const labTask =
+    LAB_TASK_BY_LESSON[lessonId] ?? "Review key examples in the safe interactive lab.";
+
+  const primaryFocus =
+    weakConcepts[0] ?? activeMisconceptions[0] ?? (isMasteredClean ? "Spaced retention" : "Core synthesis");
+  const secondaryFocus =
+    weakConcepts[1] ??
+    (hintsUsed > 0
+      ? "Unaided recall (no hints)"
+      : activeMisconceptions[1] ?? "Cross-scenario transfer");
+
+  const miscDrill = primaryMisconceptionCode
+    ? MISCONCEPTION_DRILL[primaryMisconceptionCode]
+    : null;
 
   const days: RevisionPlanDay[] = [
     {
       day: 1,
-      title: "Fix Top Gap",
+      title: miscDrill
+        ? miscDrill.title
+        : weakConcepts.length > 0
+          ? `Close Gap: ${weakConcepts[0]}`
+          : isMasteredClean
+            ? "Quick Retrieval Warm-Up"
+            : "Core Concept Check",
       focusConcept: primaryFocus,
-      activity: `Re-read the highlighted section for "${primaryFocus}" (5 min).`,
+      activity: miscDrill
+        ? miscDrill.task
+        : weakConcepts.length > 0
+          ? `Re-read the highlighted lesson section for "${weakConcepts[0]}" (5 min) and summarize its key rule.`
+          : isMasteredClean
+            ? "Write 2 key rules from memory before opening notes (3 min)."
+            : "Review the 3 rubric criteria and match each to a concrete example.",
       practiceLabTask: labTask,
-      goal: "Identify the exact rule in your own words without checking notes.",
-      checkType: "lesson",
+      goal: miscDrill
+        ? miscDrill.goal
+        : weakConcepts.length > 0
+          ? `Recall the exact rule for "${weakConcepts[0]}" accurately without checking notes.`
+          : "Confirm zero hesitation on foundational rules.",
+      checkType: miscDrill ? "lab" : "lesson",
     },
     {
       day: 2,
-      title: "Hands-On Lab Drill",
-      focusConcept: activeMisconceptions[0] ?? primaryFocus,
-      activity: "Test both safe and unsafe scenarios in the interactive simulator (5 min).",
+      title:
+        hintsUsed > 0
+          ? `Rebuild Independence (${hintsUsed} hint(s) used)`
+          : activeMisconceptions.length > 0
+            ? "Misconception Contrast Drill"
+            : "Applied Lab Practice",
+      focusConcept:
+        hintsUsed > 0
+          ? "Unaided recall"
+          : activeMisconceptions[0] ?? primaryFocus,
+      activity:
+        hintsUsed > 0
+          ? `Re-attempt the ${hintsUsed} hint-assisted question concept(s) strictly with hints hidden.`
+          : "Predict the outcome before toggling safe vs unsafe cases in the simulator.",
       practiceLabTask: labTask,
-      goal: "Predict the outcome before toggling each setting.",
+      goal:
+        hintsUsed > 0
+          ? "Answer correctly with 0 hints revealed."
+          : "Distinguish safe defaults from common production mistakes.",
       checkType: "lab",
     },
     {
       day: 3,
-      title: "Teach-Back Check",
+      title:
+        teachBackScore !== null && teachBackScore < 67
+          ? `Retry Teach-Back (was ${teachBackScore}/100)`
+          : "Teach-Back Verification",
       focusConcept: primaryFocus,
-      activity: "Write or speak a 2–3 sentence explanation in EN, HI, TE, or code-mixed style.",
-      practiceLabTask: "Run Prism Check to verify zero active misconceptions.",
-      goal: "Achieve at least 2/3 rubric criteria with zero contradictions.",
+      activity:
+        teachBackScore !== null && teachBackScore < 67
+          ? `Target your missing rubric point(s) in 2–3 complete sentences (avoid bare keyword lists).`
+          : "Explain the concept in EN, HI, TE, or code-mix as if teaching a classmate.",
+      practiceLabTask: "Run Check / Prism Check and confirm zero contradictions flagged.",
+      goal: "Hit 3/3 rubric criteria with zero contradictions.",
       checkType: "teach_back",
     },
     {
       day: 4,
-      title: "Strengthen Secondary Concept",
+      title:
+        weakConcepts.length >= 2
+          ? `Close Gap: ${weakConcepts[1]}`
+          : isMasteredClean
+            ? "Edge-Case Stress Test"
+            : "Secondary Concept Drill",
       focusConcept: secondaryFocus,
-      activity: `Review "${secondaryFocus}" and compare against a common mistake card.`,
+      activity:
+        weakConcepts.length >= 2
+          ? `Focus exclusively on "${weakConcepts[1]}" and test its boundary case in the lab.`
+          : "Walk through one tricky edge case (directory w+x, empty string '', or userinfo-redirect trick).",
       practiceLabTask: labTask,
-      goal: "Explain why the common mistake fails in production.",
+      goal: `Explain why "${secondaryFocus}" matters in real systems.`,
       checkType: "lesson",
     },
     {
       day: 5,
-      title: "Independent 5-Q Quiz",
-      focusConcept: "All lesson concepts",
-      activity: "Attempt the deterministic 5-question quiz without hints.",
-      practiceLabTask: "Revisit only missed question explanations.",
-      goal: "Reach 5/5 (100%) independently.",
+      title:
+        progress?.lastQuizResult && !progress.lastQuizResult.allCorrect
+          ? `Fix Missed Quiz (${progress.lastQuizResult.correctCount}/${progress.lastQuizResult.totalQuestions})`
+          : isMasteredClean
+            ? "Interleaved Mixed Practice"
+            : "Independent 5-Q Quiz",
+      focusConcept:
+        progress?.lastQuizResult && !progress.lastQuizResult.allCorrect
+          ? "Missed quiz items"
+          : "All lesson concepts",
+      activity:
+        progress?.lastQuizResult && !progress.lastQuizResult.allCorrect
+          ? "Retake the 5-question quiz focusing on the previously missed item explanations."
+          : "Attempt the 5-question deterministic quiz cleanly with no notes.",
+      practiceLabTask: "Confirm every incorrect choice's explanation makes sense.",
+      goal: "Score 5/5 (100%) independently.",
       checkType: "quiz",
     },
     {
       day: 6,
-      title: "New Scenario Transfer",
-      focusConcept: "Real-world application",
-      activity: "Complete the 3-question Transfer Post-Assessment without opening hints.",
-      practiceLabTask: "Check your Learning Impact Report delta vs. diagnostic.",
-      goal: "Achieve 3/3 independent transfer accuracy.",
+      title:
+        transferScore !== null && transferScore < 100
+          ? `Retake Transfer (was ${transferScore}%)`
+          : transferScore === null
+            ? "Complete First Transfer Check"
+            : "Cross-Topic Transfer Challenge",
+      focusConcept: "Unseen scenario transfer",
+      activity:
+        transferScore !== null && transferScore < 100
+          ? "Re-take the 3-question Transfer Assessment targeting missed scenarios without hints."
+          : transferScore === null
+            ? "Take the 3 unseen Transfer scenarios to measure true Pre -> Post gain."
+            : "Apply least privilege / validation / domain checks to a sibling SkillSathi module.",
+      practiceLabTask: "Inspect Learning Impact Report delta and active misconception count.",
+      goal:
+        transferScore === 100 && hintsUsed === 0
+          ? "Maintain 100% independent transfer on a second topic."
+          : "Reach 3/3 (100%) independent transfer.",
       checkType: "transfer",
     },
     {
       day: 7,
-      title: "Retention Check-In",
-      focusConcept: "Long-term spacing",
-      activity: "Skim your session summary and verify your next scheduled review date.",
-      practiceLabTask: "Try one other SkillSathi module to build cross-topic fluency.",
+      title:
+        band === "mastered"
+          ? "Long-Term Spacing Check"
+          : band === "consolidate"
+            ? "Consolidate -> Mastered Gate"
+            : "Weekly Reset & Next Target",
+      focusConcept:
+        band === "mastered"
+          ? "5 -> 14 -> 30d schedule"
+          : band === "consolidate"
+            ? "1 -> 3 -> 7d schedule"
+            : "Immediate relearn loop",
+      activity:
+        band === "mastered"
+          ? "Check your due review date (proposed 5->14->30d schedule) and export your plan if helpful."
+          : "Verify your updated mastery band and schedule next week's top priority.",
+      practiceLabTask: "Open a second built-in module once this skill shows zero active misconceptions.",
       goal:
-        progress?.review.band === "mastered"
-          ? "Maintain Mastered streak (5→14→30d proposed schedule)."
-          : "Move into Consolidating/Mastered with zero active misconceptions.",
+        band === "mastered"
+          ? "Retain Mastered status with zero active misconceptions."
+          : "Advance toward Independent Mastery with 0 hints.",
       checkType: "review",
     },
   ];
 
-  const milestone =
-    weakConcepts.length === 0 && activeMisconceptions.length === 0
-      ? "All tracked concepts clear — reinforce with Day 5–7 independent retention checks."
-      : `Close ${weakConcepts.length} open gap(s) and ${activeMisconceptions.length} active misconception(s) within 7 short sessions.`;
+  const milestone = isMasteredClean
+    ? "Retention mode: all tracked concepts clear with 0 hints — follow Day 5–7 spaced checks."
+    : `Profile: ${profileTag.replace(/_/g, " ")} — close ${weakConcepts.length} open gap(s), ${activeMisconceptions.length} misconception(s), and reduce ${hintsUsed} hint(s) to 0.`;
 
   return {
     lessonId,
+    profileTag,
     generatedAt: now.toISOString(),
     source: "local_deterministic",
     coworkExportReady: true,
@@ -140,6 +293,7 @@ export function buildSevenDayRevisionPlan(input: {
       "Anonymized plan only: contains zero names, emails, account IDs, raw audio, or learner prose.",
     weakConcepts,
     activeMisconceptions,
+    hintsUsed,
     days,
     milestone,
   };
@@ -149,9 +303,11 @@ export function formatRevisionPlanMarkdown(plan: PersonalRevisionPlan): string {
   const lines = [
     `# SkillSathi 7-Day Personal Revision Plan (${plan.lessonId})`,
     ``,
+    `- Profile: ${plan.profileTag}`,
     `- Generated: ${plan.generatedAt}`,
-    `- Source: Local deterministic planner (zero-cost schema compatible with verified Sarvam Cowork skill skillsathi-revision-planner / skillsathi.cowork.v1)`,
+    `- Source: Local deterministic planner (zero-cost schema compatible with verified manual Sarvam Cowork skill skillsathi-revision-planner / skillsathi.cowork.v1)`,
     `- Privacy: ${plan.privacyGuarantee}`,
+    `- Hints Used: ${plan.hintsUsed}`,
     `- Milestone: ${plan.milestone}`,
     ``,
   ];

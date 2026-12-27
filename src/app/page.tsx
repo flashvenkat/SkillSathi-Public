@@ -180,12 +180,36 @@ export default function HomePage() {
 
   function handleMisconceptionEvent(event: {
     activeCode: string | null;
+    activeCodes?: string[];
     activeLabel?: string;
+    hasContradiction?: boolean;
+    evaluationStatus?: "evaluated" | "insufficient_evidence" | "unsupported_language";
     explanationLength: number;
     evaluationScore: number;
     metRubricIds: string[];
   }) {
     saveAdaptiveUpdate((prev) => applyMisconceptionEvaluation(prev, event));
+  }
+
+  function handleTeachBackEvaluated(result: TeachBackEvaluation) {
+    setTeachBackEval(result);
+    if (currentRecord && result.evaluationStatus !== "unsupported_language") {
+      const updatedRecord: LessonProgressRecord = {
+        ...currentRecord,
+        lastTeachBackScore: result.score,
+        lastTeachBackStatus: result.evaluationStatus ?? "evaluated",
+        evaluationMode: result.isLive ? "live" : "demo",
+        updatedAt: new Date().toISOString(),
+      };
+      setStore(
+        upsertLessonProgress(
+          updatedRecord,
+          toCoreLanguage(platformLanguage),
+          undefined,
+          platformLanguage
+        )
+      );
+    }
   }
 
   function handleJudgeJump(step: WalkthroughStepId) {
@@ -206,13 +230,23 @@ export default function HomePage() {
     saveProgress(updated);
   }
 
+  function navigateToTab(tab: ActiveTab) {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        const mainEl = document.getElementById("main-content");
+        mainEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 30);
+    }
+  }
+
   function handleSelectLesson(lessonId: string) {
     setSelectedLessonId(lessonId);
     setTeachBackEval(null);
     setQuizResult(null);
     setLastDiagnostic(null);
     setLastTransfer(null);
-    setActiveTab("learn");
+    navigateToTab("learn");
   }
 
   function handleLaunchCustomLesson(lesson: Lesson) {
@@ -246,7 +280,12 @@ export default function HomePage() {
     const isCustom = isCustomLessonId(currentLesson!.id);
     const record: LessonProgressRecord = {
       lessonId: currentLesson!.id,
-      lastTeachBackScore: teachBackEval?.score ?? null,
+      lastTeachBackScore:
+        teachBackEval && teachBackEval.evaluationStatus !== "unsupported_language"
+          ? teachBackEval.score
+          : (currentRecord?.lastTeachBackScore ?? null),
+      lastTeachBackStatus:
+        teachBackEval?.evaluationStatus ?? currentRecord?.lastTeachBackStatus ?? null,
       evaluationMode: teachBackEval ? (teachBackEval.isLive ? "live" : "demo") : null,
       evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
       lastQuizResult: {
@@ -505,7 +544,7 @@ export default function HomePage() {
             lessonView={lessonView}
             language={platformLanguage}
             evaluation={teachBackEval}
-            onEvaluated={setTeachBackEval}
+            onEvaluated={handleTeachBackEvaluated}
             onMisconceptionEvent={handleMisconceptionEvent}
             onContinue={() => setActiveTab("quiz")}
             onRemediateInLab={(note) => {

@@ -447,7 +447,7 @@ export function ProgressDashboard({
               rel="noreferrer"
               className="rounded-lg border border-forest-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-forest hover:bg-forest-soft"
             >
-              View Live Cowork Output ↗
+              Sample Cowork JSON ↗
             </a>
           </div>
 
@@ -461,7 +461,7 @@ export function ProgressDashboard({
                   Personal 7-Day Revision Plan (Local Only)
                 </h4>
                 <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[10px] font-semibold text-forest">
-                  Zero PII · Cowork skillsathi.cowork.v1 Verified
+                  Zero PII · Compatible w/ Manual Cowork Schema
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink-muted">{revisionPlan.milestone}</p>
@@ -476,6 +476,7 @@ export function ProgressDashboard({
                     </p>
                     <p className="mt-1 font-semibold text-ink">{d.focusConcept}</p>
                     <p className="mt-1 text-ink-muted">{d.activity}</p>
+                    <p className="mt-1 text-[11px] text-ink-subtle">Lab: {d.practiceLabTask}</p>
                     <p className="mt-1 text-[11px] text-forest">Goal: {d.goal}</p>
                   </div>
                 ))}

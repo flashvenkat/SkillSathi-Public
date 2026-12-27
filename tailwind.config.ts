@@ -17,8 +17,8 @@ const config: Config = {
         },
         ink: {
           DEFAULT: "#1E1B18",
-          muted: "#574F47",
-          subtle: "#786E64",
+          muted: "#4F4740",
+          subtle: "#5E554D",
         },
         terracotta: {
           DEFAULT: "#C24E2D",
@@ -32,7 +32,7 @@ const config: Config = {
           border: "#B7D9C6",
         },
         ochre: {
-          DEFAULT: "#9A6315",
+          DEFAULT: "#7F4F0D",
           soft: "#FDF4E3",
           border: "#EBD3A5",
         },

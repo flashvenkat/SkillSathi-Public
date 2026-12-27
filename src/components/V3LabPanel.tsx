@@ -40,7 +40,7 @@ interface VivaMessage {
 const PRODUCT_MATRIX: Array<{
   name: string;
   endpoint: string;
-  status: "live" | "utility" | "evaluated";
+  status: "live" | "manual" | "utility" | "evaluated";
   note: string;
   action?: { label: string; target: V3Tool | "studio" | "teachBack" | "learn" };
 }> = [
@@ -53,9 +53,9 @@ const PRODUCT_MATRIX: Array<{
   { name: "Token Factory Embeddings", endpoint: "POST /v2/embeddings", status: "live", note: "768-dim semantic concept & gap discovery", action: { label: "Open Study Studio", target: "studio" } },
   { name: "Sarvam Dictate", endpoint: "POST /v2/dictate", status: "live", note: "Verified live (dictate-v1-2026-11-11, 1,420 ms, ₹0.50/min)", action: { label: "Try Dictate", target: "dictate" } },
   { name: "Content Studio Dubbing", endpoint: "POST /dubbing/jobs", status: "live", note: "Verified live 15s EN→HI MP4 (playable sample included, ₹40/min/lang)", action: { label: "Play 15s MP4", target: "dubbing" } },
-  { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Verified live v3 (48.95s audio, EN→HI switch, playable sample included)", action: { label: "Play Live Reply", target: "viva" } },
+  { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Full live session: 48.95s (4 transcripts, 2 barge-ins) · Committed replay excerpt: 11.55s EN→HI MP3", action: { label: "Play 11.55s Clip", target: "viva" } },
   { name: "LID & Transliterate", endpoint: "/text-lid, /transliterate", status: "utility", note: "Supporting helpers — NOT double-counted as products", action: { label: "Open Tools", target: "teachBack" } },
-  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus (skillsathi.cowork.v1)", status: "live", note: "Live-verified Dec 27: SkillSathi Learning Operations Agent + skillsathi-revision-planner skill (₹0.00 consumed)", action: { label: "View Cowork Proof", target: "matrix" } },
+  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus (manual workflow)", status: "manual", note: "Manual Indus Playground workflow verified Dec 27 (skillsathi.cowork.v1 JSON, ₹0.00) — NOT an active live REST API call inside this app", action: { label: "View Cowork Proof", target: "matrix" } },
 ];
 
 export function V3LabPanel({
@@ -923,24 +923,24 @@ export function V3LabPanel({
             Sarvam Product Integration &amp; Evidence Matrix
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Honest status separation: 11/11 distinct Sarvam products live-verified (2 supporting
-            utilities not double-counted). Cowork verified Dec 27, 2026 at ₹0.00 consumed.
+            Honest integration breakdown: <strong>10 programmatic REST/SDK adapters</strong> (verified live historically; public site runs offline demo mode) + <strong>1 manual Indus Cowork workflow</strong> (verified Dec 27 at ₹0.00, NOT an active runtime REST API). Supporting utilities (LID &amp; Transliterate) are not double-counted.
           </p>
 
           {/* Verified Cowork Agent Visual Evidence */}
           <div
             data-testid="cowork-evidence-card"
-            className="mt-4 grid gap-3 rounded-xl border border-forest-border bg-forest-soft/40 p-4 sm:grid-cols-[1.3fr_1fr]"
+            className="mt-4 grid items-center gap-4 rounded-xl border border-forest-border bg-forest-soft/40 p-4 sm:grid-cols-[1.2fr_1fr]"
           >
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-forest">
-                11th Live-Verified Product: Sarvam Cowork (₹0.00)
+                Manual Workflow Verified: Sarvam Cowork (₹0.00 · Not a Live REST API)
               </p>
               <p className="mt-1 text-xs text-ink">
                 <strong>SkillSathi Learning Operations Agent</strong> using custom skill{" "}
                 <code className="rounded bg-paper-card px-1 font-mono">skillsathi-revision-planner</code>{" "}
-                transforms anonymized diagnostic JSON (<code className="rounded bg-paper-card px-1 font-mono">skillsathi.v1</code>)
-                into a prioritized Day 1–7 safe-lab plan (<code className="rounded bg-paper-card px-1 font-mono">skillsathi.cowork.v1</code>).
+                was manually executed in Indus Cowork Playground to turn anonymized diagnostic JSON (
+                <code className="rounded bg-paper-card px-1 font-mono">skillsathi.v1</code>) into a Day 1–7 safe-lab plan (
+                <code className="rounded bg-paper-card px-1 font-mono">skillsathi.cowork.v1</code>). The web app runs this schema locally at ₹0.
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <a
@@ -961,12 +961,21 @@ export function V3LabPanel({
                 </a>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/evidence/cowork-agent-verified.png"
-              alt="Verified Sarvam Cowork SkillSathi Learning Operations Agent response"
-              className="aspect-video w-full rounded-lg border border-paper-border bg-white object-cover"
-            />
+            <figure className="overflow-hidden rounded-lg border border-paper-border bg-[#FAF6EE]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/evidence/cowork-agent-verified.png"
+                alt="Verified Sarvam Cowork SkillSathi Learning Operations Agent Playground output"
+                width={1024}
+                height={640}
+                loading="eager"
+                decoding="async"
+                className="block h-auto w-full bg-[#FAF6EE] object-contain"
+              />
+              <figcaption className="border-t border-paper-border bg-paper-card px-2.5 py-1 text-[10px] text-ink-muted">
+                Manual Indus Playground capture (Dec 27, 2026 · 880.24 → 880.24 cr)
+              </figcaption>
+            </figure>
           </div>
           {/* Mobile stacked cards (zero horizontal scrolling) */}
           <div className="mt-4 space-y-2.5 sm:hidden">
@@ -985,10 +994,12 @@ export function V3LabPanel({
                     }`}
                   >
                     {row.status === "live"
-                      ? "Live-Verified"
-                      : row.status === "utility"
-                        ? "Utility (0 pts)"
-                        : "Evaluated (Skipped)"}
+                      ? "REST/SDK Verified"
+                      : row.status === "manual"
+                        ? "Manual Workflow"
+                        : row.status === "utility"
+                          ? "Utility (0 pts)"
+                          : "Evaluated (Skipped)"}
                   </span>
                 </div>
                 <p className="mt-1 break-all font-mono text-[11px] text-ink">
@@ -1031,10 +1042,12 @@ export function V3LabPanel({
                         }`}
                       >
                         {row.status === "live"
-                          ? "Live-Verified"
-                          : row.status === "utility"
-                            ? "Utility (0 pts)"
-                            : "Evaluated (Skipped)"}
+                          ? "REST/SDK Verified"
+                          : row.status === "manual"
+                            ? "Manual Workflow"
+                            : row.status === "utility"
+                              ? "Utility (0 pts)"
+                              : "Evaluated (Skipped)"}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-ink-muted">

@@ -19,6 +19,9 @@ import { LanguageSchema } from "@/lib/types";
 const EvaluateRequestSchema = z.object({
   lessonId: z.string().min(1).max(100),
   language: LanguageSchema,
+  selectedLanguage: z
+    .enum(["en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "or"])
+    .optional(),
   explanation: z
     .string()
     .trim()
@@ -70,6 +73,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const isCustom = !getLessonById(parsed.data.lessonId);
+    const wantsLive = liveReady && !killSwitch && authorized;
+
+    // Offline demo mode costs ₹0 and makes zero upstream API calls — never block
+    // learners iterating rapidly on Teach-Back corrections with HTTP 429!
+    if (!parsed.data.requireLive && !wantsLive) {
+      const evaluation = await evaluateWithSarvam(
+        lesson,
+        parsed.data.language,
+        parsed.data.explanation,
+        {
+          signal: request.signal,
+          liveEnabledOverride: false,
+          selectedLanguage: parsed.data.selectedLanguage,
+        }
+      );
+      return NextResponse.json({
+        ok: true,
+        authorized,
+        evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
+        ...evaluation,
+      });
+    }
+
     const sessionKey = extractSessionKey(request);
     const dedupeKey = `${parsed.data.lessonId}:${parsed.data.language}:${parsed.data.explanation.length}`;
     const gate = checkAndAcquireRequestSlot(sessionKey, "evaluate", dedupeKey);
@@ -100,8 +127,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const canCallLive =
-        liveReady && !killSwitch && authorized && tryConsumeGlobalLiveCall();
+      const canCallLive = wantsLive && tryConsumeGlobalLiveCall();
 
       if (parsed.data.requireLive && !canCallLive) {
         return NextResponse.json(
@@ -118,12 +144,15 @@ export async function POST(request: Request) {
         );
       }
 
-      const isCustom = !getLessonById(parsed.data.lessonId);
       const evaluation = await evaluateWithSarvam(
         lesson,
         parsed.data.language,
         parsed.data.explanation,
-        { signal: request.signal, liveEnabledOverride: canCallLive }
+        {
+          signal: request.signal,
+          liveEnabledOverride: canCallLive,
+          selectedLanguage: parsed.data.selectedLanguage,
+        }
       );
 
       return NextResponse.json({

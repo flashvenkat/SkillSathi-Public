@@ -1,8 +1,8 @@
-# SkillSathi 6.0 — Championship Edition
+# SkillSathi 6.1 — Trust & Reliability Edition
 
 **Learn in your language. Prove your understanding. Measure real transfer.**
 
-An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11/11 live-verified Sarvam AI products** *(including **Sarvam Cowork** verified Dec 27, 2026 at **`₹0.00`**)*.
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10 programmatic Sarvam AI REST/SDK adapters** *(historically verified live)* plus **1 manual Indus Cowork workflow** *(`skillsathi.cowork.v1`, verified Dec 27, 2026 at **`₹0.00`** — NOT an active runtime REST API)*.
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
@@ -40,9 +40,9 @@ The public Render Free URL runs in **Demo Mode (`SARVAM_LIVE_ENABLED=false`)** s
 | 7 | **Token Factory Embeddings** (`embeddinggemma-2`) | Clean-boundary lexical concept/gap matcher | `768`-dim semantic vectors (`4` chunks live) |
 | 8 | **Sarvam Dictate** (`dictate-v1`) | Filler-stripping bulleted study-note cleaner | Live `POST /v2/dictate` (`1,420 ms`, `₹0.07` billed) |
 | 9 | **Content Studio Dubbing** | Interactive planner + **playable `15s` live MP4** | `15s` EN→HI MP4 (`303 KB`, `1280×720`, `-21.0 dB` mean) |
-| 10 | **Sarvam Voice Agents (Samvaad v3)** | Interactive Demo Viva + **playable live EN→HI MP3** | `48.95s` clear audio (`-19.4 dB`), `4` transcripts, `2` barge-ins |
+| 10 | **Sarvam Voice Agents (Samvaad v3)** | Interactive Demo Viva + **playable `11.55s` live MP3 excerpt** | Full live session: `48.95s` (`-19.4 dB`), `4` transcripts, `2` barge-ins · Excerpt: `11.55s` EN→HI MP3 |
 | — | *LID & Transliterate* | Offline script detector | Supporting utilities (**not double-counted**) |
-| — | *Sarvam Cowork* | Local `skillsathi.cowork.v1` 7-day planner + verified screenshot/JSON | **Live-verified Dec 27 (`₹0.00`)**: `SkillSathi Learning Operations Agent` + `skillsathi-revision-planner` |
+| 11 | *Sarvam Cowork (Manual Workflow)* | Local `skillsathi.cowork.v1` 7-day planner + verified screenshot/JSON | **Manual Indus Playground run (Dec 27, `₹0.00`)** — NOT an active live REST API inside this app |
 
 ---
 
@@ -84,6 +84,15 @@ flowchart LR
 
 ## Documentation
 
+- **Documentation (SkillSathi 6.1)**:
+  - [INDEPENDENT_AUDIT_RESPONSE_V6.1.md](./INDEPENDENT_AUDIT_RESPONSE_V6.1.md) — Point-by-point response to external audits (`35/50`, `32/50`)
+  - [V6.1_BUG_RESOLUTION_MATRIX.md](./V6.1_BUG_RESOLUTION_MATRIX.md) — All 17 findings (`C1–C3`, `H1–H5`, `M1–M5`, `L1–L4`)
+  - [EDUCATIONAL_GRADING_BENCHMARK.md](./EDUCATIONAL_GRADING_BENCHMARK.md) — Before/after Teach-Back regression suite
+  - [MULTILINGUAL_GRADING_COVERAGE.md](./MULTILINGUAL_GRADING_COVERAGE.md) — UI translation vs offline grading coverage across 11 languages
+  - [SARVAM_INTEGRATION_VERIFICATION.md](./SARVAM_INTEGRATION_VERIFICATION.md) — 10 REST/SDK adapters vs 1 manual Cowork workflow
+  - [TEST_REPORT_V6.1.md](./TEST_REPORT_V6.1.md) — **`154/154`** automated tests (`132` Vitest + `22` Playwright E2E)
+  - [RELEASE_NOTES_V6.1.md](./RELEASE_NOTES_V6.1.md) — SkillSathi 6.0 → 6.1 fixes
+  - [CHECKPOINT_3_STRANGER_TEST_REPORT.md](./CHECKPOINT_3_STRANGER_TEST_REPORT.md) — Honest pending human stranger test kit
 - [RELEASE_NOTES_V6.md](./RELEASE_NOTES_V6.md) — SkillSathi 5.0 → 6.0 upgrades
 - [SARVAM_INTEGRATION_MATRIX.md](./SARVAM_INTEGRATION_MATRIX.md) — Complete 11/11 live-verified Sarvam matrix
 - [COWORK_INTEGRATION_REPORT.md](./COWORK_INTEGRATION_REPORT.md) — Verified Cowork agent & `skillsathi.cowork.v1` contract

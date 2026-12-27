@@ -85,7 +85,7 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
         "r means read, w means write, x means execute for owner, group, and others. chmod 640 gives owner rw and group read."
       );
     await page.getByRole("button", { name: /Check My Explanation/i }).click();
-    await expect(page.getByText("Demo Score: 100/100")).toBeVisible();
+    await expect(page.getByText("Coverage: 100/100")).toBeVisible();
 
     await page.screenshot({
       path: `e2e/screenshots/${prefix}-teachback.png`,
@@ -548,8 +548,8 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false);
 
-    // 11/11 Sarvam Proof opens straight to Matrix with clickable tool links
-    await page.getByRole("button", { name: /11\/11 Sarvam Proof/i }).click();
+    // Sarvam Integration Matrix deep-link in subtle reviewer footer strip
+    await page.getByRole("button", { name: /Sarvam Integration Matrix/i }).click();
     await expect(page.getByTestId("v3-matrix-panel")).toBeVisible();
     await page.screenshot({ path: `e2e/screenshots/after-360-matrix-${device}.png`, fullPage: true });
     await page.getByRole("button", { name: /Play 15s MP4/i }).first().click();
@@ -566,6 +566,47 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
     ).toBe(false);
+  });
+
+  test("V6.1 adversarial Teach-Back regression (C1, C2, C3) & cumulative Linux missions", async ({
+    page,
+  }, testInfo) => {
+    const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
+    await page.goto("/");
+    await page.getByRole("button", { name: /1\. Micro-Lesson/i }).click();
+    // Cumulative missions: 640 initially solved (1/3), clicking 600 keeps BOTH solved (2/3)!
+    await page.getByRole("button", { name: "600", exact: true }).click();
+    await expect(page.getByText("2/3 Solved")).toBeVisible();
+    await page.getByRole("button", { name: "777", exact: true }).click();
+    await expect(page.getByText("2/3 Solved")).toBeVisible();
+
+    // Teach-Back C1 -> 0/100
+    await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
+    await page.fill(
+      "#teach-back-input",
+      "Owner group and others do not matter. Read is 1, write is 4, execute is 2, and 640 gives everyone full access."
+    );
+    await page.getByRole("button", { name: /Check My Explanation/i }).click();
+    await expect(page.getByText("Coverage: 0/100")).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/v61-c1-fixed-${device}.png` });
+
+    // Teach-Back C2 -> 100/100
+    await page.fill(
+      "#teach-back-input",
+      "With 640, others cannot read the file. The owner can read and write and the group can read."
+    );
+    await page.getByRole("button", { name: /Check My Explanation/i }).click();
+    await expect(page.getByText("Coverage: 100/100")).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/v61-c2-fixed-${device}.png` });
+
+    // Teach-Back C3 -> Tamil ungraded self-check (NOT 0/100 penalty)
+    await page.fill(
+      "#teach-back-input",
+      "chmod 640 இல் உரிமையாளர் படிக்கவும் எழுதவும் முடியும், மற்றவர்களுக்கு அனுமதி இல்லை."
+    );
+    await page.getByRole("button", { name: /Check My Explanation/i }).click();
+    await expect(page.getByText("Not Graded Offline")).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/v61-c3-fixed-${device}.png` });
   });
 
   test("completes 90s Judge Tour: diagnostic -> personalized lesson -> transfer -> learning impact report", async ({
