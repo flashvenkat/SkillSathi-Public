@@ -53,6 +53,10 @@ const AdaptiveProgressRecordSchema = z.object({
 const LessonProgressRecordSchema = z.object({
   lessonId: z.string().min(1),
   lastTeachBackScore: z.number().finite().min(0).max(100).nullable(),
+  lastTeachBackStatus: z
+    .enum(["evaluated", "insufficient_evidence", "unsupported_language"])
+    .nullable()
+    .optional(),
   evaluationMode: z.enum(["demo", "live"]).nullable().optional(),
   evaluationTrust: z.enum(["verified_builtin", "custom_untrusted"]).nullable().optional(),
   lastQuizResult: z

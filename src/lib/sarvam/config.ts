@@ -14,17 +14,19 @@ export const SARVAM_ENDPOINTS = {
   embeddings: "https://api.sarvam.ai/v2/embeddings",
   dubbingJobs: "https://api.sarvam.ai/dubbing/jobs",
   voiceAgentsAnalytics: "https://api.sarvam.ai/api/analytics/v1",
+  managedAgents: "https://chat.sarvamclaw.sarvam.ai",
 } as const;
 
 export const SARVAM_MODELS = {
   stt: "saaras:v4",
   dictate: "dictate-v1",
-  tts: process.env.SARVAM_TTS_MODEL?.trim() || "sarvam-latest-tts",
+  tts: "bulbul:v4-flash",
   chat: "sarvam-105b-conversations",
   prism: "sarvam-prism",
   translate: "sarvam-translate:v1",
   translateMayura: "mayura:v1",
   embeddings: "embeddinggemma-2",
+  managedAgents: "sarvam-105b",
 } as const;
 
 export const SARVAM_LIMITS = {

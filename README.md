@@ -1,14 +1,16 @@
-# SkillSathi 6.1 — Trust & Reliability Edition
+﻿# SkillSathi 7.1 — Adaptive Mastery & Verified Integration Edition
 
 **Learn in your language. Prove your understanding. Measure real transfer.**
 
-An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **10 programmatic Sarvam AI REST/SDK adapters** *(historically verified live)* plus **1 manual Indus Cowork workflow** *(`skillsathi.cowork.v1`, verified Dec 27, 2026 at **`₹0.00`** — NOT an active runtime REST API)*.
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 live-verified Sarvam AI products** — including a **live-verified programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
+
+> **V7.1 status:** Built on branch `feat/skillsathi-v7-adaptive-mastery` (**194/194** automated checks passing, **11/11** Sarvam products live-verified including Managed Agents at `~₹0.03/plan`). Public production (`https://skillsathi-c4zs.onrender.com`) currently runs V6.1 in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`) live demo runs offline at `₹0` (`SARVAM_LIVE_ENABLED=false`).
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Official V6 Demo Video (`101s`, `1080p`, `30 FPS`)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw)
+- **Previous Official Demo Video (V6, `101s`, `1080p`, `30 FPS` — V7.1 upload pending)**: [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw)
 - **Previous Official Demos (Historical Evidence)**: V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 - **Verified Cowork Agent Proof (`skillsathi.cowork.v1`)**: [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) · [cowork-verified-sample.json](./public/evidence/cowork-verified-sample.json)
@@ -84,6 +86,16 @@ flowchart LR
 
 ## Documentation
 
+- **Documentation (SkillSathi 7.0)**:
+  - [V7_FINAL_REPORT.md](./V7_FINAL_REPORT.md) — Executive summary, verified checks & pending approvals
+  - [COMPETITIVE_ANALYSIS_V7.md](./COMPETITIVE_ANALYSIS_V7.md) — Read-only comparison & original design lessons
+  - [COWORK_PROGRAMMATIC_INTEGRATION.md](./COWORK_PROGRAMMATIC_INTEGRATION.md) — Official Managed Agents REST client & MCP connector
+  - [AI_INTEGRATION_EVIDENCE_V7.md](./AI_INTEGRATION_EVIDENCE_V7.md) — Honest 10 live-verified + 1 programmatic Cowork matrix
+  - [EDUCATIONAL_GRADING_BENCHMARK_V7.md](./EDUCATIONAL_GRADING_BENCHMARK_V7.md) — `U1`, phishing negation, Telugu verbs & holdout benchmark
+  - [MULTILINGUAL_COVERAGE_V7.md](./MULTILINGUAL_COVERAGE_V7.md) — 11-language × 7-dimension audit
+  - [V7_TEST_REPORT.md](./V7_TEST_REPORT.md) — **`187/187`** automated tests + 6-viewport overflow verification
+  - [V7_INDEPENDENT_QUALITY_REVIEW.md](./V7_INDEPENDENT_QUALITY_REVIEW.md) — Honest self-review with explicit deductions
+  - [RELEASE_NOTES_V7.md](./RELEASE_NOTES_V7.md) · [FINAL_DEMO_SCRIPT_V7.md](./FINAL_DEMO_SCRIPT_V7.md) · [FINAL_SUBMISSION_KIT_V7.md](./FINAL_SUBMISSION_KIT_V7.md) · [DAY4_SOCIAL_DRAFTS.md](./DAY4_SOCIAL_DRAFTS.md)
 - **Documentation (SkillSathi 6.1)**:
   - [INDEPENDENT_AUDIT_RESPONSE_V6.1.md](./INDEPENDENT_AUDIT_RESPONSE_V6.1.md) — Point-by-point response to external audits (`35/50`, `32/50`)
   - [V6.1_BUG_RESOLUTION_MATRIX.md](./V6.1_BUG_RESOLUTION_MATRIX.md) — All 17 findings (`C1–C3`, `H1–H5`, `M1–M5`, `L1–L4`)

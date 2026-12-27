@@ -104,6 +104,12 @@ const EXPLANATORY_PREDICATES = [
   "అంటే",
   "ఇస్తుంది",
   "ఇస్తాయి",
+  "ఇవ్వదు",
+  "ఉంటారు",
+  "ఉంటాయి",
+  "ఉంటుంది",
+  "కాబట్టి",
+  "అందువల్ల",
   "అనుమతిస్తుంది",
   "ఆపుతుంది",
   "చేస్తుంది",
@@ -148,7 +154,7 @@ const UNSUPPORTED_SCRIPT_CHECKS: Array<{
 const MARATHI_MARKERS = /(आहे|नाही|केले|करा|असते|पाहिजे|मिळते|इतरांना|गटाला|मालकाला|म्हणजे|अणुमती|परवानगी)/;
 
 const NEGATION_PATTERN =
-  /\b(cannot|can't|can not|won't|wouldn't|shouldn't|should not|don't|do not|does not|doesn't|not|never|no\s+access|no\s+permission|no\s+one|none|nothing|nobody|denied|blocked|prevented|avoid|unsafe|dangerous|bad|wrong|stop|violates?|instead\s+of|without|forbidden|disallow(?:ed)?|prohibit(?:ed)?)\b|नहीं|मत|गलत|असुरक्षित|లేద|కాదు|వద్దు|కూడదు|అసురక్షిత/i;
+  /\b(cannot|can't|can not|won't|wouldn't|shouldn't|should not|don't|do not|does not|doesn't|not|never|no\s+access|no\s+permission|no\s+one|none|nothing|nobody|denied|blocked|prevented|avoid|unsafe|dangerous|bad|wrong|stop|violates?|instead\s+of|without|forbidden|disallow(?:ed)?|prohibit(?:ed)?)\b|नहीं|मत|गलत|असुरक्षित|లేద|కాదు|వద్దు|కూడదు|ఇవ్వదు|ఇవ్వరు|ఉండదు|ఉండవు|అసురక్షిత/i;
 
 /**
  * Splits learner prose into independent clauses so negation in a later sentence
@@ -221,10 +227,25 @@ export function detectTeachBackMisconceptions(
 
   if (lessonId === "linux-permissions-01") {
     for (const clause of clauses) {
-      // 1. Wrong octal value pairs (C1: "Read is 1, write is 4, execute is 2")
-      const wrongRead = /\bread\b\s*(?:\(r\))?\s*(?:is|means|equals?|=|:)\s*([0123567])\b/.test(clause);
-      const wrongWrite = /\bwrite\b\s*(?:\(w\))?\s*(?:is|means|equals?|=|:)\s*([0134567])\b/.test(clause);
-      const wrongExec = /\bexecute\b\s*(?:\(x\))?\s*(?:is|means|equals?|=|:)\s*([0234567])\b/.test(clause);
+      // 1. Wrong octal value pairs (C1: "Read is 1, write is 4, execute is 2"; U1: "r=2 w=1 x=4")
+      const wrongRead =
+        /\b(?:read|r)\b\s*(?:\(r\))?\s*(?:is|means|equals?|=|:)\s*([0123567])\b/.test(clause) &&
+        !isNegatedBeforeMatch(
+          clause,
+          /\b(?:read|r)\b\s*(?:\(r\))?\s*(?:is|means|equals?|=|:)\s*[0123567]\b/
+        );
+      const wrongWrite =
+        /\b(?:write|w)\b\s*(?:\(w\))?\s*(?:is|means|equals?|=|:)\s*([0134567])\b/.test(clause) &&
+        !isNegatedBeforeMatch(
+          clause,
+          /\b(?:write|w)\b\s*(?:\(w\))?\s*(?:is|means|equals?|=|:)\s*[0134567]\b/
+        );
+      const wrongExec =
+        /\b(?:execute|exec|x)\b\s*(?:\(x\))?\s*(?:is|means|equals?|=|:)\s*([0234567])\b/.test(clause) &&
+        !isNegatedBeforeMatch(
+          clause,
+          /\b(?:execute|exec|x)\b\s*(?:\(x\))?\s*(?:is|means|equals?|=|:)\s*[0234567]\b/
+        );
       if (wrongRead || wrongWrite || wrongExec) {
         push("rwx_reversed", {
           en: "Check octal bit weights: read (r) = 4, write (w) = 2, and execute (x) = 1.",
@@ -245,10 +266,14 @@ export function detectTeachBackMisconceptions(
         });
       }
 
-      // 3. chmod 640 gives everyone / others full/read/write access (C1 vs C2!)
+      // 3. chmod 640 gives everyone / others full/read/write access (C1 vs C2; U1 reversed order!)
       if (/\b640\b/.test(clause)) {
         const claimsEveryoneFull =
-          /\b640\b[^,;]{0,45}\b(everyone|everybody|anyone|all\s+users?|public)\b[^,;]{0,35}\b(full|all|read|write|execute|rwx|access)\b/.test(
+          /\b640\b[^,;]{0,45}\b(everyone|everybody|anyone|anybody|all\s+users?|public)\b[^,;]{0,35}\b(full|all|read|write|execute|rwx|access)\b/.test(
+            clause
+          ) && !NEGATION_PATTERN.test(clause);
+        const claimsEveryoneFirst =
+          /\b(everyone|everybody|anyone|anybody|all\s+users?|public)\b[^,;]{0,45}\b(full|all|read|write|execute|rwx|access)\b[^,;]{0,35}\b640\b/.test(
             clause
           ) && !NEGATION_PATTERN.test(clause);
         const claimsOthersAccess =
@@ -260,8 +285,13 @@ export function detectTeachBackMisconceptions(
             clause
           ) && !NEGATION_PATTERN.test(clause);
         // Handle "others cannot read" -> negated (C2 PASS!),
-        // whereas "640 gives everyone/others full access" -> NOT negated (C1 CAUGHT!).
-        if (claimsEveryoneFull || claimsOthersAccess || claimsOthersFirst) {
+        // whereas "640 gives everyone/others full access" or "everyone gets read and write access with 640" -> CAUGHT!
+        if (
+          claimsEveryoneFull ||
+          claimsEveryoneFirst ||
+          claimsOthersAccess ||
+          claimsOthersFirst
+        ) {
           push("chmod_640_misread", {
             en: "Check chmod 640: the final digit `0` means `others` get no access, not read/write/full access.",
             hi: "chmod 640 की जाँच करें: अंतिम अंक `0` का अर्थ है `others` को कोई पहुँच नहीं।",
@@ -368,14 +398,12 @@ export function detectTeachBackMisconceptions(
     for (const clause of clauses) {
       if (/\b(https|padlock|lock\s*icon|ssl|tls)\b/.test(clause)) {
         const isNegatedHttps =
-          isNegatedBeforeMatch(clause, /\b(guarantee|guarantees|proves|prove|safe|legit|trustworthy|official|real)\b/) ||
-          /\b(does\s+not|doesn't|not\s+guarantee|not\s+prove|never\s+guarantees|not\s+enough|cannot\s+prove|also\s+use|only\s+encrypts?)\b/.test(
+          /\b(does\s+not|doesn't|do\s+not|don't|cannot|can't|not\s+guarantee|not\s+prove|never\s+guarantees?|not\s+enough|not\s+safe|only\s+encrypts?|still\s+be\s+phishing|can\s+also\s+have|phishing\s+sites?\s+can)\b/.test(
             clause
-          ) ||
-          /नहीं|కాదు|లేదు/.test(clause);
+          ) || /नहीं|కాదు|లేదు/.test(clause);
 
         const endorsesHttpsMyth =
-          /\b(guarantee|guarantees|proves?|always\s+safe|means\s+safe|means\s+legit|never\s+phishing|definitely\s+safe|100%\s*safe|completely\s+safe)\b/.test(
+          /\b(guarantee|guarantees|proves?|always\s+safe|means\s+safe|means\s+legit|never\s+phishing|definitely\s+safe|100%\s*safe|completely\s+safe|always\s+means|safe\s+and\s+legit)\b/.test(
             clause
           );
 
@@ -581,9 +609,9 @@ export function evaluateTeachBackDemo(
   } else {
     evaluationStatus = "insufficient_evidence";
     summary = {
-      en: "Insufficient evidence: try explaining each key concept from the lesson in your own words.",
-      hi: "अपर्याप्त विवरण: कृपया पाठ के मुख्य बिंदुओं को अपने शब्दों में समझाएँ।",
-      te: "తగిన వివరణ లేదు: దయచేసి పాఠంలోని ముఖ్య అంశాలను మీ స్వంత మాటల్లో వివరించండి.",
+      en: "Unable to assess reliably: insufficient lesson-specific evidence. Please explain each key concept from the lesson in your own words (with a concrete example).",
+      hi: "विश्वसनीय मूल्यांकन संभव नहीं: पाठ से जुड़े मुख्य बिंदु पर्याप्त नहीं हैं। कृपया उदाहरण सहित अपने शब्दों में समझाएँ।",
+      te: "నమ్మకంగా మూల్యాంకనం చేయడం సాధ్యం కాలేదు: పాఠానికి సంబంధించిన ముఖ్య ఆధారాలు తగినంత లేవు. దయచేసి ఒక ఉదాహరణతో మీ స్వంత మాటల్లో వివరించండి.",
     };
   }
 

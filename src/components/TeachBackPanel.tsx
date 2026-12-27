@@ -553,9 +553,48 @@ export function TeachBackPanel({
           </span>
         </div>
 
-        <p className="mt-2 text-base leading-relaxed text-ink">
+        <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-terracotta">
+          Explain it in your own words.
+        </p>
+        <p className="mt-1.5 text-base leading-relaxed text-ink">
           {lessonView.teachBackPrompt}
         </p>
+        <div
+          aria-label="Language tip"
+          className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-ink-muted"
+        >
+          <span>Speak or type in English, Hindi, Telugu, or code-mix.</span>
+          <button
+            type="button"
+            onClick={() =>
+              setExplanation(
+                lesson.id === "linux-permissions-01"
+                  ? "లినక్స్‌లో యజమాని (owner), సమూహం (group), ఇతరులు (others) వేర్వేరుగా ఉంటారు. read=4, write=2, execute=1 కాబట్టి chmod 640 ఇతరులకు అనుమతి ఇవ్వదు."
+                  : lesson.id === "python-validation-01"
+                    ? "వినియోగదారు ఇన్‌పుట్‌పై eval() వాడకూడదు. int() తో మార్చి ValueError ను catch చేసి పరిధిని తనిఖీ చేయాలి."
+                    : "HTTPS కేవలం డేటాను ఎన్‌క్రిప్ట్ చేస్తుంది, అది నిజమైన సైట్ అని హామీ ఇవ్వదు. మొదటి '/' ముందు ఉన్న డొమైన్‌ను చూడాలి."
+              )
+            }
+            className="rounded-md border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-semibold text-terracotta transition-colors hover:bg-terracotta-soft"
+          >
+            Try Telugu example
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setExplanation(
+                lesson.id === "linux-permissions-01"
+                  ? "लिनक्स में मालिक, समूह और अन्य की अनुमतियाँ अलग होती हैं। read=4, write=2, execute=1 इसलिए chmod 640 सुरक्षित है।"
+                  : lesson.id === "python-validation-01"
+                    ? "अनट्रस्टेड इनपुट पर eval() कभी नहीं चलाना चाहिए। int() और ValueError से सुरक्षित जाँच करें।"
+                    : "HTTPS केवल ट्रैफ़िक एन्क्रिप्ट करता है, असली डोमेन हमेशा पहले '/' से पहले जाँचें।"
+              )
+            }
+            className="rounded-md border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-semibold text-terracotta transition-colors hover:bg-terracotta-soft"
+          >
+            Try Hindi example
+          </button>
+        </div>
         <p className="mt-3 rounded-lg border border-paper-border bg-paper-muted px-3.5 py-2.5 text-xs text-ink-muted">
           {ui.privacyNotice}
         </p>

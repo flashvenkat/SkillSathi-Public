@@ -121,10 +121,10 @@ export function LandingDashboard({
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>
                 {recommended.reason === "review_now"
-                  ? `Review Now: ${resolveTitle(recommended.lesson)}`
+                  ? `Review now: ${resolveTitle(recommended.lesson)}`
                   : recommended.reason === "lowest_score"
                     ? `Strengthen: ${resolveTitle(recommended.lesson)}`
-                    : `Start Here: ${resolveTitle(recommended.lesson)}`}
+                    : "Start learning"}
               </span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -1,4 +1,4 @@
-# SkillSathi 6.1 — Final Release Report (*Trust & Reliability Edition*)
+﻿# SkillSathi 6.1 — Final Release Report (*Trust & Reliability Edition*)
 
 **Date**: December 27, 2026 · **Track**: Learn a New Skill · **Version**: `skillsathi@6.1.0`  
 **Additional Sarvam Credit Spend (V6.1)**: **`₹0.00`** (`880.24` → `880.24` credits on Indus Pay As You Go; `SARVAM_LIVE_ENABLED=false` everywhere)
@@ -11,7 +11,7 @@
 | :--- | :--- | :--- |
 | **Private Repo** (`flashvenkat/SkillSathi`, `master`) | **`b737867`** (`isPrivate: true`, `author.login: "flashvenkat"`) | **Completed and verified** |
 | **Public MIT Repo** (`flashvenkat/SkillSathi-Public`, `main`) | **`18192ab`** (`isPrivate: false`, `author.login: "flashvenkat"`, `V61_AUDIT_HITS=0`) | **Completed and verified** |
-| **Private Repo** (`flashvenkat/ai-bridge`) | `isPrivate: true` (untouched) | **Preserved** |
+| **Private Repo** (`flashvenkat/<private-companion-repo>`) | `isPrivate: true` (untouched) | **Preserved** |
 | **Render Free Deploy** (`$0/mo`, `SARVAM_LIVE_ENABLED=false`) | **`dep-dcobn7lckfvc7387384g`** (`b737867`, `1m 37s`, **Live** Dec 27 `12:47:50 IST`) | **Completed and verified** |
 | **Live `/api/health`** | `version: "6.1-trust"`, `mode: "demo"`, `isLive: false`, `tts: "env-configured-sarvam-tts-bridge"`, `programmaticRestOrSdk: 10`, `manualWorkflowVerified: ["cowork"]`, `supportingUtilitiesNotCounted: ["lid","transliterate"]` | **Completed and verified** |
 | **Security Headers** | `Content-Security-Policy` present, **`X-Powered-By` ABSENT**, `nosniff`, `DENY`, `strict-origin-when-cross-origin`, `Permissions-Policy` | **Completed and verified** |

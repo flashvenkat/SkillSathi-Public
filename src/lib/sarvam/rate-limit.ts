@@ -19,7 +19,8 @@ export type RouteKind =
   | "doc_ai"
   | "embeddings"
   | "voice_agent"
-  | "dubbing";
+  | "dubbing"
+  | "managed_agents";
 
 export interface UsageCounters {
   sttRequests: number;

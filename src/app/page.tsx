@@ -31,8 +31,7 @@ import {
   isAiTranslatedLanguage,
   toCoreLanguage,
 } from "@/lib/locales/platform-ui";
-import { isCustomLessonId } from "@/lib/mastery-utils";
-import { scheduleReview } from "@/lib/review";
+import { applyQuizResult, applyTeachBackResult } from "@/lib/progress-transitions";
 import {
   createDefaultProgressStore,
   loadProgress,
@@ -44,7 +43,6 @@ import {
 import type {
   AdaptiveProgressRecord,
   Lesson,
-  LessonProgressRecord,
   LocalProgressStore,
   QuizGradeResult,
   TeachBackEvaluation,
@@ -193,14 +191,13 @@ export default function HomePage() {
 
   function handleTeachBackEvaluated(result: TeachBackEvaluation) {
     setTeachBackEval(result);
-    if (currentRecord && result.evaluationStatus !== "unsupported_language") {
-      const updatedRecord: LessonProgressRecord = {
-        ...currentRecord,
-        lastTeachBackScore: result.score,
-        lastTeachBackStatus: result.evaluationStatus ?? "evaluated",
-        evaluationMode: result.isLive ? "live" : "demo",
-        updatedAt: new Date().toISOString(),
-      };
+    const updatedRecord = applyTeachBackResult({
+      lessonId: currentLesson!.id,
+      evaluation: result,
+      currentRecord,
+      adaptive: currentAdaptive,
+    });
+    if (updatedRecord) {
       setStore(
         upsertLessonProgress(
           updatedRecord,
@@ -209,6 +206,7 @@ export default function HomePage() {
           platformLanguage
         )
       );
+      setResetNotice(false);
     }
   }
 
@@ -264,38 +262,13 @@ export default function HomePage() {
 
   function handleQuizGraded(result: QuizGradeResult) {
     setQuizResult(result);
-    const combinedScore = teachBackEval
-      ? Math.round((teachBackEval.score + result.scorePercent) / 2)
-      : result.scorePercent;
-
-    const now = new Date();
-    const nextReview = scheduleReview({
+    const record = applyQuizResult({
       lessonId: currentLesson!.id,
-      score: combinedScore,
-      quizCorrect: result.allCorrect,
-      previous: currentRecord?.review ?? null,
-      now,
+      quizResult: result,
+      teachBackEval,
+      currentRecord,
+      adaptive: currentAdaptive,
     });
-
-    const isCustom = isCustomLessonId(currentLesson!.id);
-    const record: LessonProgressRecord = {
-      lessonId: currentLesson!.id,
-      lastTeachBackScore:
-        teachBackEval && teachBackEval.evaluationStatus !== "unsupported_language"
-          ? teachBackEval.score
-          : (currentRecord?.lastTeachBackScore ?? null),
-      lastTeachBackStatus:
-        teachBackEval?.evaluationStatus ?? currentRecord?.lastTeachBackStatus ?? null,
-      evaluationMode: teachBackEval ? (teachBackEval.isLive ? "live" : "demo") : null,
-      evaluationTrust: isCustom ? "custom_untrusted" : "verified_builtin",
-      lastQuizResult: {
-        correctCount: result.correctCount,
-        totalQuestions: result.totalQuestions,
-        allCorrect: result.allCorrect,
-      },
-      review: nextReview,
-      updatedAt: now.toISOString(),
-    };
 
     const nextStore = upsertLessonProgress(
       record,

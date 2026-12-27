@@ -1,4 +1,4 @@
-# Checkpoint 3 — The Stranger Test Report
+﻿# Checkpoint 3 — The Stranger Test Report
 
 **Form URL**: [https://tally.so/r/X5qPvY](https://tally.so/r/X5qPvY)  
 **Official Deadline**: **December 27, 2026, 11:59 PM IST**  
@@ -29,7 +29,7 @@
 | # | Exact Form Field | Ready / Pending Value |
 | :---: | :--- | :--- |
 | 1 | `Full name` `*` | `Majjari Venkata Rushendra Sagar` |
-| 2 | `Email` `*` | `majjarirushi@gmail.com` |
+| 2 | `Email` `*` | `<registered-email>` |
 | 3 | `Project name` `*` | `SkillSathi` |
 | 4 | `Which track are you building for?` `*` | `Learn a New Skill` |
 | 5 | `What does your project do?` `*` | `A multilingual AI learning coach helping Indian students learn Linux, Python validation, and phishing defense, practice safely, explain back, and check transfer.` |

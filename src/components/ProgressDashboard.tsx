@@ -6,10 +6,12 @@ import {
   ILLUSTRATIVE_SAMPLE_IMPACT,
   type MasteryTier,
 } from "@/lib/adaptive/engine";
+import { buildProveYourMasterySummary } from "@/lib/adaptive/mastery-evidence";
 import {
   buildSevenDayRevisionPlan,
   formatRevisionPlanMarkdown,
 } from "@/lib/adaptive/revision-planner";
+import type { ManagedPlanResult } from "@/lib/sarvam/managed-agents";
 
 const MASTERY_TIER_META: Record<MasteryTier, { label: string; style: string }> = {
   not_started: { label: "Not Started", style: "border-paper-border bg-paper-muted text-ink-muted" },
@@ -73,11 +75,67 @@ export function ProgressDashboard({
     progress: record ?? null,
   });
   const [showRevisionPlan, setShowRevisionPlan] = useState(false);
+  const [coworkResult, setCoworkResult] = useState<ManagedPlanResult | null>(null);
+  const [coworkPref, setCoworkPref] = useState("");
+  const [coworkLoading, setCoworkLoading] = useState(false);
+  const [coworkError, setCoworkError] = useState<string | null>(null);
+  const activePlan = coworkResult?.plan ?? revisionPlan;
+  const proveSummary = buildProveYourMasterySummary({
+    lessonId: activeLessonId,
+    adaptive: store.adaptive?.[activeLessonId] ?? null,
+    progress: record ?? null,
+    hasGeneratedPlan: Boolean(coworkResult),
+  });
   const tierMeta = MASTERY_TIER_META[impact.masteryTier];
   const sessionHistory = showSampleFixture ? [] : (store.adaptive?.[activeLessonId]?.history ?? []);
 
+  async function handleGenerateCoworkPlan(overridePref?: string) {
+    const preference = (overridePref ?? coworkPref).trim();
+    if (overridePref !== undefined) {
+      setCoworkPref(overridePref);
+    }
+    setCoworkLoading(true);
+    setCoworkError(null);
+    setShowRevisionPlan(true);
+    try {
+      const res = await fetch("/api/cowork/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: activeLessonId,
+          language,
+          preference: preference || undefined,
+          sessionId: coworkResult?.sessionId ?? undefined,
+          adaptive: store.adaptive?.[activeLessonId]
+            ? {
+                diagnosticScore: store.adaptive[activeLessonId]!.diagnosticScore,
+                diagnosticGapConcepts: store.adaptive[activeLessonId]!.diagnosticGapConcepts,
+                transferScore: store.adaptive[activeLessonId]!.transferScore,
+                transferGapConcepts: store.adaptive[activeLessonId]!.transferGapConcepts,
+                hintsUsed: store.adaptive[activeLessonId]!.hintsUsed ?? 0,
+                misconceptionStates: (store.adaptive[activeLessonId]!.misconceptionStates ?? []).map(
+                  (m) => ({ code: m.code, label: m.label, status: m.status })
+                ),
+              }
+            : null,
+          lastQuizResult: record?.lastQuizResult ?? null,
+        }),
+      });
+      const data = (await res.json()) as ManagedPlanResult & { error?: string };
+      if (!res.ok || !data.ok) {
+        setCoworkError(data.error ?? "Unable to generate personalized study plan.");
+        return;
+      }
+      setCoworkResult(data);
+    } catch {
+      setCoworkError("Network error while reaching the study planner.");
+    } finally {
+      setCoworkLoading(false);
+    }
+  }
+
   function handleDownloadJsonPlan() {
-    const payload = JSON.stringify(revisionPlan, null, 2);
+    const payload = JSON.stringify(activePlan, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -88,7 +146,7 @@ export function ProgressDashboard({
   }
 
   function handleDownloadMarkdownPlan() {
-    const md = formatRevisionPlanMarkdown(revisionPlan);
+    const md = formatRevisionPlanMarkdown(activePlan);
     const blob = new Blob([md], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -411,44 +469,57 @@ export function ProgressDashboard({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              data-testid="toggle-revision-plan-btn"
-              onClick={() => setShowRevisionPlan((prev) => !prev)}
-              className="rounded-lg border border-forest-border bg-forest-soft px-3 py-1.5 text-xs font-semibold text-forest hover:border-forest"
-            >
-              {showRevisionPlan ? "Hide 7-Day Revision Plan" : "Open 7-Day Revision Plan"}
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
-            >
-              Print / Save PDF Report
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadJsonPlan}
-              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
-            >
-              Export Anonymized JSON Plan
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadMarkdownPlan}
-              className="rounded-lg border border-paper-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
-            >
-              Export Markdown Plan
-            </button>
-            <a
-              href="/evidence/cowork-verified-sample.json"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg border border-forest-border bg-paper-card px-3 py-1.5 text-xs font-semibold text-forest hover:bg-forest-soft"
-            >
-              Sample Cowork JSON ↗
-            </a>
+          <div className="mt-4 flex flex-col gap-2 border-t border-paper-border pt-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="generate-cowork-plan-btn"
+                disabled={coworkLoading}
+                onClick={() => void handleGenerateCoworkPlan()}
+                className="rounded-lg bg-forest px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {coworkLoading ? "Planning..." : "Generate my personalized study plan"}
+              </button>
+              <button
+                type="button"
+                data-testid="toggle-revision-plan-btn"
+                onClick={() => setShowRevisionPlan((prev) => !prev)}
+                className="rounded-lg border border-forest-border bg-forest-soft px-3 py-2 text-xs font-semibold text-forest hover:border-forest"
+              >
+                {showRevisionPlan ? "Hide 7-Day Plan" : "Open 7-Day Plan"}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1.5 text-[11px] font-medium text-ink hover:border-terracotta hover:text-terracotta"
+              >
+                Print / PDF
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadJsonPlan}
+                className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1.5 text-[11px] font-medium text-ink-muted hover:text-ink"
+              >
+                Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadMarkdownPlan}
+                className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1.5 text-[11px] font-medium text-ink-muted hover:text-ink"
+              >
+                Export Markdown
+              </button>
+              <a
+                href="/evidence/cowork-managed-agents-v71-verified.json"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-forest-border bg-paper-card px-2.5 py-1.5 text-[11px] font-medium text-forest hover:bg-forest-soft"
+              >
+                Cowork Live Evidence ↗
+              </a>
+            </div>
           </div>
 
           {showRevisionPlan && (
@@ -458,22 +529,92 @@ export function ProgressDashboard({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-bold text-ink">
-                  Personal 7-Day Revision Plan (Local Only)
+                  Personal 7-Day Revision Plan
                 </h4>
-                <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[10px] font-semibold text-forest">
-                  Zero PII · Compatible w/ Manual Cowork Schema
+                <span
+                  data-testid="cowork-plan-source-badge"
+                  className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[10px] font-semibold text-forest"
+                >
+                  {coworkResult?.source === "managed_agents_live"
+                    ? "Sarvam Managed Agents (Live)"
+                    : coworkResult?.source === "managed_agents_cached"
+                      ? "Managed Agents (Cached)"
+                      : "Offline Deterministic Plan · Zero PII"}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-ink-muted">{revisionPlan.milestone}</p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {[
+                  "Only 15 minutes daily",
+                  "Explain today's topic in Telugu",
+                  "More practice with my weak concept",
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    disabled={coworkLoading}
+                    onClick={() => void handleGenerateCoworkPlan(chip)}
+                    className="rounded-full border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-50"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleGenerateCoworkPlan();
+                }}
+                className="mt-2.5 flex flex-wrap gap-2"
+              >
+                <label htmlFor="cowork-pref-input" className="sr-only">
+                  Adjust your study plan
+                </label>
+                <input
+                  id="cowork-pref-input"
+                  type="text"
+                  maxLength={180}
+                  value={coworkPref}
+                  onChange={(e) => setCoworkPref(e.target.value)}
+                  placeholder="Adjust plan (e.g., 15 minutes daily, Telugu explanations)"
+                  className="min-w-0 flex-1 rounded-lg border border-paper-border bg-paper px-3 py-1.5 text-xs text-ink placeholder:text-ink-subtle focus:border-terracotta"
+                />
+                <button
+                  type="submit"
+                  disabled={coworkLoading}
+                  className="rounded-lg border border-forest bg-forest-soft px-3 py-1.5 text-xs font-semibold text-forest hover:bg-paper disabled:opacity-50"
+                >
+                  Adjust Plan
+                </button>
+              </form>
+              {coworkError && (
+                <p role="alert" className="mt-2 text-xs text-terracotta">
+                  {coworkError}
+                </p>
+              )}
+              {coworkResult && (
+                <p className="mt-2 text-[11px] text-ink-subtle">
+                  {coworkResult.notice} {coworkResult.languageNote}
+                </p>
+              )}
+
+              <p className="mt-2 text-xs text-ink-muted">{activePlan.milestone}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {revisionPlan.days.map((d) => (
+                {activePlan.days.map((d) => (
                   <div
                     key={d.day}
                     className="rounded-lg border border-paper-border bg-paper p-3 text-xs"
                   >
-                    <p className="font-bold text-terracotta">
-                      Day {d.day}: {d.title}
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-terracotta">
+                        Day {d.day}: {d.title}
+                      </p>
+                      {"minutes" in d && typeof d.minutes === "number" && (
+                        <span className="font-mono text-[10px] text-ink-subtle">
+                          {d.minutes}m
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 font-semibold text-ink">{d.focusConcept}</p>
                     <p className="mt-1 text-ink-muted">{d.activity}</p>
                     <p className="mt-1 text-[11px] text-ink-subtle">Lab: {d.practiceLabTask}</p>
@@ -483,6 +624,50 @@ export function ProgressDashboard({
               </div>
             </div>
           )}
+
+          {/* Prove Your Mastery — End-to-End Evidence Record (SkillSathi 7.0) */}
+          <div
+            data-testid="prove-your-mastery-panel"
+            className="mt-4 rounded-xl border border-paper-border bg-paper-card p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-bold text-ink">Prove Your Mastery — Evidence Chain</h4>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+                  proveSummary.verdict === "verified_independent"
+                    ? "border-forest-border bg-forest-soft text-forest"
+                    : proveSummary.verdict === "needs_remediation"
+                      ? "border-terracotta-border bg-terracotta-soft text-terracotta"
+                      : "border-ochre-border bg-ochre-soft text-ochre"
+                }`}
+              >
+                {proveSummary.verdictLabel}
+              </span>
+            </div>
+            <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {proveSummary.stages.map((s) => (
+                <li
+                  key={s.id}
+                  className={`rounded-lg border px-2.5 py-2 text-xs ${
+                    s.status === "done"
+                      ? "border-forest-border bg-forest-soft/30"
+                      : s.status === "needs_attention"
+                        ? "border-terracotta-border bg-terracotta-soft/25"
+                        : "border-paper-border bg-paper"
+                  }`}
+                >
+                  <p className="font-semibold text-ink">{s.label}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-muted">{s.evidence}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2.5 text-[11px] text-ink-subtle">
+              Understood initially: {proveSummary.initiallyUnderstood.length} · Corrected:{" "}
+              {proveSummary.corrected.length} · Still needs practice:{" "}
+              {proveSummary.stillNeedsPractice.length} · Hints used: {proveSummary.hintsUsed} · Source:{" "}
+              {proveSummary.evaluationSource}
+            </p>
+          </div>
 
           {sessionHistory.length > 0 && (
             <div
@@ -583,11 +768,13 @@ export function ProgressDashboard({
                           : "—"}
                       </strong>{" "}
                       →{" "}
-                      {rec.review.band === "relearn"
-                        ? "Immediate review (<50 combined or any wrong quiz answer)."
-                        : rec.review.band === "consolidate"
-                          ? "1→3→7 day schedule (50–79.99 combined with 5/5 quiz)."
-                          : "5→14→30 day schedule (80–100 combined with 5/5 quiz)."}
+                      {!rec.lastQuizResult
+                        ? "Teach-Back saved — complete the 5-Q Quiz to schedule spaced review."
+                        : rec.review.band === "relearn"
+                          ? "Immediate review (<50 combined, wrong quiz answer, or active misconception)."
+                          : rec.review.band === "consolidate"
+                            ? "1→3→7 day schedule (50–79.99 combined with 5/5 quiz)."
+                            : "5→14→30 day schedule (80–100 combined with 5/5 quiz)."}
                     </p>
                   )}
                 </div>

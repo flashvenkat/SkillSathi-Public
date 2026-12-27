@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import { buildProveYourMasterySummary } from "@/lib/adaptive/mastery-evidence";
+
+describe("Prove Your Mastery evidence chain", () => {
+  it("awards verified_independent ONLY when all gates pass with 0 hints and 0 active misconceptions", () => {
+    const summary = buildProveYourMasterySummary({
+      lessonId: "linux-permissions-01",
+      hasGeneratedPlan: true,
+      adaptive: {
+        lessonId: "linux-permissions-01",
+        diagnosticScore: 33,
+        diagnosticMasteredConcepts: ["lx_ugo"],
+        diagnosticGapConcepts: ["lx_rwx"],
+        transferScore: 100,
+        transferMasteredConcepts: ["lx_ugo", "lx_rwx", "lx_640"],
+        transferGapConcepts: [],
+        misconceptionsDetected: ["chmod_777_overprivilege"],
+        misconceptionsCorrected: ["chmod_777_overprivilege"],
+        misconceptionStates: [
+          {
+            code: "chmod_777_overprivilege",
+            label: "chmod 777 overprivilege",
+            linkedRubricId: "rubric-chmod-640",
+            status: "corrected",
+            detectedAt: "2026-12-27T00:00:00.000Z",
+            repeatCount: 1,
+          },
+        ],
+        hintsUsed: 0,
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+      progress: {
+        lessonId: "linux-permissions-01",
+        lastTeachBackScore: 100,
+        evaluationMode: "demo",
+        lastQuizResult: { correctCount: 5, totalQuestions: 5, allCorrect: true },
+        review: {
+          lessonId: "linux-permissions-01",
+          band: "mastered",
+          step: 0,
+          lastScore: 100,
+          lastQuizCorrect: true,
+          reviewedAt: "2026-12-27T00:00:00.000Z",
+          dueAt: "2027-01-01T00:00:00.000Z",
+        },
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+    });
+
+    expect(summary.verdict).toBe("verified_independent");
+    expect(summary.hintsUsed).toBe(0);
+    expect(summary.corrected).toHaveLength(1);
+    expect(summary.stillNeedsPractice).toHaveLength(0);
+    expect(summary.stages.every((s) => s.status === "done")).toBe(true);
+  });
+
+  it("distinguishes assisted completion when hints were used", () => {
+    const summary = buildProveYourMasterySummary({
+      lessonId: "linux-permissions-01",
+      adaptive: {
+        lessonId: "linux-permissions-01",
+        diagnosticScore: 33,
+        diagnosticMasteredConcepts: [],
+        diagnosticGapConcepts: ["lx_rwx"],
+        transferScore: 100,
+        transferMasteredConcepts: ["lx_rwx"],
+        transferGapConcepts: [],
+        misconceptionsDetected: [],
+        misconceptionsCorrected: [],
+        hintsUsed: 2,
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+      progress: {
+        lessonId: "linux-permissions-01",
+        lastTeachBackScore: 100,
+        evaluationMode: "demo",
+        lastQuizResult: { correctCount: 5, totalQuestions: 5, allCorrect: true },
+        review: {
+          lessonId: "linux-permissions-01",
+          band: "mastered",
+          step: 0,
+          lastScore: 100,
+          lastQuizCorrect: true,
+          reviewedAt: "2026-12-27T00:00:00.000Z",
+          dueAt: "2027-01-01T00:00:00.000Z",
+        },
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+    });
+    expect(summary.verdict).toBe("verified_assisted");
+  });
+
+  it("blocks mastery when an active misconception remains", () => {
+    const summary = buildProveYourMasterySummary({
+      lessonId: "linux-permissions-01",
+      adaptive: {
+        lessonId: "linux-permissions-01",
+        diagnosticScore: 67,
+        diagnosticMasteredConcepts: ["lx_ugo"],
+        diagnosticGapConcepts: [],
+        transferScore: 100,
+        transferMasteredConcepts: ["lx_ugo"],
+        transferGapConcepts: [],
+        misconceptionsDetected: ["rwx_reversed"],
+        misconceptionsCorrected: [],
+        misconceptionStates: [
+          {
+            code: "rwx_reversed",
+            label: "rwx reversed",
+            linkedRubricId: "rubric-rwx",
+            status: "active",
+            detectedAt: "2026-12-27T00:00:00.000Z",
+            repeatCount: 1,
+          },
+        ],
+        hintsUsed: 0,
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+      progress: {
+        lessonId: "linux-permissions-01",
+        lastTeachBackScore: 33,
+        evaluationMode: "demo",
+        lastQuizResult: { correctCount: 5, totalQuestions: 5, allCorrect: true },
+        review: {
+          lessonId: "linux-permissions-01",
+          band: "relearn",
+          step: 0,
+          lastScore: 67,
+          lastQuizCorrect: true,
+          reviewedAt: "2026-12-27T00:00:00.000Z",
+          dueAt: "2026-12-27T00:00:00.000Z",
+        },
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+    });
+    expect(summary.verdict).toBe("needs_remediation");
+    expect(summary.stillNeedsPractice.length).toBeGreaterThan(0);
+  });
+
+  it("keeps custom Study Studio lessons clearly marked unverified_custom", () => {
+    const summary = buildProveYourMasterySummary({
+      lessonId: "custom-notes-123",
+      progress: {
+        lessonId: "custom-notes-123",
+        lastTeachBackScore: 100,
+        evaluationMode: "demo",
+        lastQuizResult: { correctCount: 5, totalQuestions: 5, allCorrect: true },
+        review: {
+          lessonId: "custom-notes-123",
+          band: "mastered",
+          step: 0,
+          lastScore: 100,
+          lastQuizCorrect: true,
+          reviewedAt: "2026-12-27T00:00:00.000Z",
+          dueAt: "2027-01-01T00:00:00.000Z",
+        },
+        updatedAt: "2026-12-27T00:00:00.000Z",
+      },
+    });
+    expect(summary.verdict).toBe("unverified_custom");
+  });
+});

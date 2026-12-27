@@ -1,0 +1,181 @@
+{
+  "verifiedAt": "2026-12-27T11:44:02.239Z",
+  "product": "Sarvam Managed Agents (Cowork)",
+  "endpoint": "https://chat.sarvamclaw.sarvam.ai",
+  "agentIdRedacted": "01MAVMEF…",
+  "sessionIdRedacted": "01MAVN0P…",
+  "responseIdRedacted": "01MAVN0P…",
+  "model": "sarvam-105b",
+  "reasoning": "none",
+  "updatedConfigVerified": {
+    "max_tokens_per_turn": 60000,
+    "max_turns": 3,
+    "max_output_tokens": 2500
+  },
+  "httpRequestsUsedThisRun": 7,
+  "maxHttpAllowedThisRun": 7,
+  "cumulativeHttpAcrossBothRuns": 20,
+  "turnStatusFromPoll": "completed",
+  "finalStatus": "completed",
+  "outputSkipped": null,
+  "outputErrors": null,
+  "usage": {
+    "inputTokens": 8947,
+    "cachedInputTokens": 8704,
+    "outputTokens": 948,
+    "workingSeconds": 3,
+    "webSearchRequests": 0
+  },
+  "estimatedCostThisRunInr": 0.0283,
+  "estimatedCumulativeCostInr": 0.1483,
+  "authorizedAdditionalCeilingInr": 0.6,
+  "authorizedTotalCeilingInr": 15,
+  "liveVerified": true,
+  "checks": {
+    "authAndPatchSucceeded": true,
+    "versionSavedAndDeployed": true,
+    "sessionCreated": true,
+    "turnCompleted": true,
+    "genuineStructuredJsonReturned": true,
+    "strictZodValidationPassed": true,
+    "validationError": null,
+    "sevenDistinctDays": true,
+    "distinctDayTitlesCount": 7,
+    "maxMinutesAcrossPlan": 15,
+    "durationCap15Respected": true,
+    "weakConceptPersonalized": true,
+    "teluguLanguageHandled": true
+  },
+  "validatedPlan": {
+    "lessonId": "linux-permissions-01",
+    "milestone": "Master Linux file permissions and least-privilege chmod choices over 7 days with 15 minutes daily, prioritizing Read/Write/Execute bits and correcting the rwx reversed misconception.",
+    "languageNote": "Explain today's topic in Telugu. Keep technical commands like chmod 640 in ASCII.",
+    "appliedPreference": "Only 15 minutes daily, explain today's topic in Telugu, more practice with my weak concept",
+    "days": [
+      {
+        "day": 1,
+        "title": "Read Write Execute basics",
+        "focusConcept": "Read / Write / Execute bits",
+        "activity": "Learn what each permission bit means for owner, group, and others. Use ls -l to inspect a file and map the 9 characters to rwx.",
+        "practiceLabTask": "Run ls -l on a test file, identify owner/group/other bits, and write a short note in Telugu explaining each bit.",
+        "goal": "Understand the three permission categories and their bit meanings.",
+        "minutes": 15,
+        "checkType": "teach_back"
+      },
+      {
+        "day": 2,
+        "title": "chmod numeric mode intro",
+        "focusConcept": "Read / Write / Execute bits",
+        "activity": "Introduce numeric notation: 4 for read, 2 for write, 1 for execute. Show how 644 and 755 are built from these numbers.",
+        "practiceLabTask": "Convert rwxr-xr-- into numeric mode and vice versa for three sample files.",
+        "goal": "Convert between symbolic and numeric permission strings accurately.",
+        "minutes": 15,
+        "checkType": "quiz"
+      },
+      {
+        "day": 3,
+        "title": "Least-privilege principle",
+        "focusConcept": "Least-privilege chmod choice",
+        "activity": "Discuss why granting only needed access is safer. Compare 644 vs 755 for a config file and explain the risk of extra execute bits.",
+        "practiceLabTask": "Given a scenario where a file should be readable by all but writable only by owner, choose the safest chmod and justify it.",
+        "goal": "Apply least-privilege thinking to real file permission choices.",
+        "minutes": 15,
+        "checkType": "lab"
+      },
+      {
+        "day": 4,
+        "title": "Correcting rwx reversed misconception",
+        "focusConcept": "Read / Write / Execute bits",
+        "activity": "Explicitly address the active misconception that rwx is reversed. Show the standard left-to-right order: read, write, execute.",
+        "practiceLabTask": "List three files with ls -l, write their rwx strings, and verify the order is not reversed by checking man chmod.",
+        "goal": "Eliminate the rwx reversed misconception.",
+        "minutes": 15,
+        "checkType": "teach_back"
+      },
+      {
+        "day": 5,
+        "title": "Practice weak concepts",
+        "focusConcept": "Read / Write / Execute bits",
+        "activity": "Focused drill on reading, writing, and executing permissions through varied examples and edge cases.",
+        "practiceLabTask": "Create files with different rwx combinations, use chmod to set them, and confirm with ls -l.",
+        "goal": "Reinforce Read/Write/Execute bit understanding with hands-on practice.",
+        "minutes": 15,
+        "checkType": "lab"
+      },
+      {
+        "day": 6,
+        "title": "Practice least-privilege choices",
+        "focusConcept": "Least-privilege chmod choice",
+        "activity": "More scenarios requiring the learner to pick the minimal safe permission set for different file types.",
+        "practiceLabTask": "Given five real-world file types, assign the least-privilege chmod for each and explain why a broader permission would be risky.",
+        "goal": "Strengthen least-privilege decision-making.",
+        "minutes": 15,
+        "checkType": "lab"
+      },
+      {
+        "day": 7,
+        "title": "Review and transfer",
+        "focusConcept": "Read / Write / Execute bits and Least-privilege chmod choice",
+        "activity": "Mixed review of symbolic and numeric modes, misconception check, and least-privilege reasoning.",
+        "practiceLabTask": "Complete a timed 10-question mixed quiz covering both weak concepts and misconception correction.",
+        "goal": "Demonstrate reliable transfer of permission concepts to new problems.",
+        "minutes": 15,
+        "checkType": "transfer"
+      }
+    ]
+  },
+  "httpTrace": [
+    {
+      "n": 1,
+      "method": "PATCH",
+      "path": "/v1/agents/{agentId}/settings",
+      "status": 200,
+      "latencyMs": 557
+    },
+    {
+      "n": 2,
+      "method": "POST",
+      "path": "/v2/agents/{agentId}/versions",
+      "status": 201,
+      "latencyMs": 636
+    },
+    {
+      "n": 3,
+      "method": "POST",
+      "path": "/v2/agents/{agentId}/deploy",
+      "status": 200,
+      "latencyMs": 386
+    },
+    {
+      "n": 4,
+      "method": "POST",
+      "path": "/v1/conversations",
+      "status": 201,
+      "latencyMs": 128
+    },
+    {
+      "n": 5,
+      "method": "POST",
+      "path": "/v1/responses",
+      "status": 202,
+      "latencyMs": 267
+    },
+    {
+      "n": 6,
+      "method": "GET",
+      "path": "/v1/conversations/{sessionId}/responses/{responseId}/status",
+      "status": 200,
+      "latencyMs": 271
+    },
+    {
+      "n": 7,
+      "method": "GET",
+      "path": "/v1/conversations/{sessionId}/responses/{responseId}",
+      "status": 200,
+      "latencyMs": 123
+    }
+  ],
+  "cleanup": {
+    "sarvamLiveEnabledOnDisk": false
+  }
+}

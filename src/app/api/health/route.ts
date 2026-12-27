@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: "skillsathi-api",
-      version: "6.1-trust",
+      version: "7.1-verified",
       mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
       isLive: false,
       sarvam: {
@@ -41,6 +41,7 @@ export async function GET() {
           prism: SARVAM_MODELS.prism,
           translate: SARVAM_MODELS.translate,
           embeddings: SARVAM_MODELS.embeddings,
+          managedAgents: SARVAM_MODELS.managedAgents,
         },
         productStatus: {
           liveVerified: [
@@ -67,6 +68,7 @@ export async function GET() {
             "dictate",
             "dubbing",
             "voiceAgents",
+            "cowork",
           ],
           manualWorkflowVerified: ["cowork"],
           offlineReadyPendingLive: [],
