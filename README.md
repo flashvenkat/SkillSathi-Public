@@ -4,7 +4,7 @@
 
 An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 live-verified Sarvam AI products** — including a **live-verified programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
 
-> **V7.1 status:** Built on branch `feat/skillsathi-v7-adaptive-mastery` (**194/194** automated checks passing, **11/11** Sarvam products live-verified including Managed Agents at `~₹0.03/plan`). Public production (`https://skillsathi-c4zs.onrender.com`) currently runs V6.1 in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`) live demo runs offline at `₹0` (`SARVAM_LIVE_ENABLED=false`).
+> **V7.1 status:** Built on branch `feat/skillsathi-v7-adaptive-mastery` (**194/194** automated checks passing, **11/11** Sarvam products live-verified including Managed Agents at `~₹0.03/plan`). Public production (`https://skillsathi-c4zs.onrender.com`) runs V7.1 in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
