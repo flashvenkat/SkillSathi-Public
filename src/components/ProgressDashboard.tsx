@@ -10,6 +10,7 @@ import { buildProveYourMasterySummary } from "@/lib/adaptive/mastery-evidence";
 import {
   buildSevenDayRevisionPlan,
   formatRevisionPlanMarkdown,
+  type ExportAchievementSummary,
 } from "@/lib/adaptive/revision-planner";
 import type { ManagedPlanResult } from "@/lib/sarvam/managed-agents";
 
@@ -134,8 +135,51 @@ export function ProgressDashboard({
     }
   }
 
+  function buildExportAchievement(): ExportAchievementSummary {
+    const assisted =
+      impact.hintsUsed > 0 ||
+      proveSummary.verdict === "verified_assisted" ||
+      impact.masteryTier === "assisted_correct";
+    const independent =
+      !assisted &&
+      (proveSummary.verdict === "verified_independent" ||
+        impact.masteryTier === "independent_mastery" ||
+        impact.masteryTier === "retained_scheduled");
+    const status: ExportAchievementSummary["status"] =
+      proveSummary.verdict === "needs_remediation"
+        ? "needs_remediation"
+        : assisted &&
+            (impact.transferScore === 100 || proveSummary.verdict === "verified_assisted")
+          ? "assisted_hints_used"
+          : independent
+            ? "independent_verified"
+            : proveSummary.verdict === "not_started"
+              ? "not_started"
+              : "in_progress";
+    const label =
+      status === "independent_verified"
+        ? "Verified Independent Mastery"
+        : status === "assisted_hints_used"
+          ? "Assisted (Hints Used — Not Independent)"
+          : status === "needs_remediation"
+            ? "Needs Remediation (Misconception Active)"
+            : status === "not_started"
+              ? "Not Started"
+              : "In Progress";
+    return {
+      status,
+      label,
+      assisted,
+      independent,
+      masteryTier: impact.masteryTier,
+      hintsUsed: impact.hintsUsed,
+      transferScore: impact.transferScore,
+    };
+  }
+
   function handleDownloadJsonPlan() {
-    const payload = JSON.stringify(activePlan, null, 2);
+    const achievementSummary = buildExportAchievement();
+    const payload = JSON.stringify({ ...activePlan, achievementSummary }, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -146,7 +190,8 @@ export function ProgressDashboard({
   }
 
   function handleDownloadMarkdownPlan() {
-    const md = formatRevisionPlanMarkdown(activePlan);
+    const achievementSummary = buildExportAchievement();
+    const md = formatRevisionPlanMarkdown(activePlan, achievementSummary);
     const blob = new Blob([md], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

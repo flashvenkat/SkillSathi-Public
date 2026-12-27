@@ -81,6 +81,8 @@ export function TeachBackPanel({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const cancelledRef = useRef(false);
   const recordingStartedAtRef = useRef<number | null>(null);
+  const evalRequestIdRef = useRef(0);
+  const evalAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
@@ -297,6 +299,11 @@ export function TeachBackPanel({
     e.preventDefault();
     if (!explanation.trim()) return;
 
+    evalAbortRef.current?.abort();
+    const controller = new AbortController();
+    evalAbortRef.current = controller;
+    const reqId = ++evalRequestIdRef.current;
+
     setIsSubmitting(true);
     setError(null);
 
@@ -304,19 +311,23 @@ export function TeachBackPanel({
       const response = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lessonId: lesson.id,
-            language: coreLang,
-            selectedLanguage: language,
-            explanation: explanation.trim(),
-            ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
-          }),
+        signal: controller.signal,
+        body: JSON.stringify({
+          lessonId: lesson.id,
+          language: coreLang,
+          selectedLanguage: language,
+          explanation: explanation.trim(),
+          ...(lesson.id.startsWith("custom-") ? { customLesson: lesson } : {}),
+        }),
       });
 
       const data = (await response.json()) as TeachBackEvaluation & {
         ok?: boolean;
         error?: string;
       };
+
+      // Guard against stale responses overwriting a newer submission!
+      if (reqId !== evalRequestIdRef.current) return;
 
       if (!response.ok || !data.ok) {
         setError(data.error ?? "Evaluation request failed.");
@@ -342,10 +353,14 @@ export function TeachBackPanel({
           metRubricIds,
         });
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      if (reqId !== evalRequestIdRef.current) return;
       setError("Network error while evaluating explanation.");
     } finally {
-      setIsSubmitting(false);
+      if (reqId === evalRequestIdRef.current) {
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -852,6 +867,16 @@ export function TeachBackPanel({
                   : `Coverage: ${evaluation.score}/100`}
             </span>
           </div>
+
+          {(evaluation.detectedMisconceptions?.length ?? 0) > 0 && (
+            <div
+              role="alert"
+              data-testid="role-check-failed-banner"
+              className="mt-3 rounded-lg border border-terracotta-border bg-terracotta-soft px-3.5 py-2.5 text-xs font-semibold text-terracotta"
+            >
+              Accuracy / Role Check: Failed ({evaluation.detectedMisconceptions?.join(", ")}) — Mastery blocked until corrected.
+            </div>
+          )}
 
           <p className="mt-3 text-base font-medium text-ink">
             {evaluation.summary[coreLang]}

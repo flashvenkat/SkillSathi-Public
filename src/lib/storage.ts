@@ -4,6 +4,7 @@ import {
   LanguageSchema,
   ReviewStateSchema,
   type AdaptiveProgressRecord,
+  type FixMyMistakeProgressRecord,
   type Language,
   type LessonProgressRecord,
   type LocalProgressStore,
@@ -70,12 +71,31 @@ const LessonProgressRecordSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
+const FixMyMistakeProgressRecordSchema = z.object({
+  task1Octal: z.string().regex(/^[0-7]{3}$/),
+  task1Passed: z.boolean(),
+  task1HintShown: z.boolean(),
+  task2Octal: z.string().regex(/^[0-7]{3}$/),
+  task2Attempted: z.boolean(),
+  task2Passed: z.boolean(),
+  task2HintShown: z.boolean(),
+  vivaAttempted: z.boolean(),
+  vivaPassed: z.boolean(),
+  pyLastCategory: z
+    .enum(["valid", "whitespace_trimmed_valid", "out_of_range", "unsafe_code", "invalid_type"])
+    .nullable()
+    .optional(),
+  pyLastAccepted: z.boolean().nullable().optional(),
+  updatedAt: z.string().datetime(),
+});
+
 const LocalProgressStoreSchema = z.object({
   version: z.literal(1),
   language: LanguageSchema,
   platformLanguage: PlatformLanguageSchema.optional(),
   lessons: z.record(z.string(), LessonProgressRecordSchema),
   adaptive: z.record(z.string(), AdaptiveProgressRecordSchema).optional(),
+  fixMyMistake: FixMyMistakeProgressRecordSchema.optional(),
 });
 
 export function createDefaultProgressStore(
@@ -162,6 +182,7 @@ export function upsertLessonProgress(
       [record.lessonId]: record,
     },
     ...(current.adaptive ? { adaptive: current.adaptive } : {}),
+    ...(current.fixMyMistake ? { fixMyMistake: current.fixMyMistake } : {}),
   };
   saveProgress(next, customStorage);
   return next;
@@ -178,6 +199,19 @@ export function upsertAdaptiveProgress(
       ...(current.adaptive ?? {}),
       [record.lessonId]: record,
     },
+  };
+  saveProgress(next, customStorage);
+  return next;
+}
+
+export function upsertFixMyMistakeProgress(
+  record: FixMyMistakeProgressRecord,
+  customStorage?: StorageLike
+): LocalProgressStore {
+  const current = loadProgress(customStorage);
+  const next: LocalProgressStore = {
+    ...current,
+    fixMyMistake: record,
   };
   saveProgress(next, customStorage);
   return next;

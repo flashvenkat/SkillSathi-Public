@@ -11,6 +11,23 @@ export interface RevisionPlanDay {
   checkType: "lesson" | "lab" | "teach_back" | "quiz" | "transfer" | "review";
 }
 
+export type ExportAchievementStatus =
+  | "independent_verified"
+  | "assisted_hints_used"
+  | "needs_remediation"
+  | "in_progress"
+  | "not_started";
+
+export interface ExportAchievementSummary {
+  status: ExportAchievementStatus;
+  label: string;
+  assisted: boolean;
+  independent: boolean;
+  masteryTier: string;
+  hintsUsed: number;
+  transferScore: number | null;
+}
+
 export interface PersonalRevisionPlan {
   lessonId: string;
   profileTag: string;
@@ -22,6 +39,7 @@ export interface PersonalRevisionPlan {
   weakConcepts: string[];
   activeMisconceptions: string[];
   hintsUsed: number;
+  achievementSummary?: ExportAchievementSummary;
   days: RevisionPlanDay[];
   milestone: string;
 }
@@ -299,7 +317,11 @@ export function buildSevenDayRevisionPlan(input: {
   };
 }
 
-export function formatRevisionPlanMarkdown(plan: PersonalRevisionPlan): string {
+export function formatRevisionPlanMarkdown(
+  plan: PersonalRevisionPlan,
+  achievement?: ExportAchievementSummary
+): string {
+  const effective = achievement ?? plan.achievementSummary;
   const lines = [
     `# SkillSathi 7-Day Personal Revision Plan (${plan.lessonId})`,
     ``,
@@ -307,7 +329,15 @@ export function formatRevisionPlanMarkdown(plan: PersonalRevisionPlan): string {
     `- Generated: ${plan.generatedAt}`,
     `- Source: Local deterministic planner (zero-cost schema compatible with verified manual Sarvam Cowork skill skillsathi-revision-planner / skillsathi.cowork.v1)`,
     `- Privacy: ${plan.privacyGuarantee}`,
-    `- Hints Used: ${plan.hintsUsed}`,
+    `- Hints Used: ${effective?.hintsUsed ?? plan.hintsUsed}`,
+    ...(effective
+      ? [
+          `- Achievement Status: ${effective.label} (${effective.status})`,
+          `- Assisted (Hints Used): ${effective.assisted ? "yes" : "no"}`,
+          `- Independent Mastery Verified: ${effective.independent ? "yes" : "no"}`,
+          `- Mastery Tier: ${effective.masteryTier}`,
+        ]
+      : []),
     `- Milestone: ${plan.milestone}`,
     ``,
   ];

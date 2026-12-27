@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildProveYourMasterySummary } from "@/lib/adaptive/mastery-evidence";
+import {
+  buildSevenDayRevisionPlan,
+  formatRevisionPlanMarkdown,
+} from "@/lib/adaptive/revision-planner";
 
 describe("Prove Your Mastery evidence chain", () => {
   it("awards verified_independent ONLY when all gates pass with 0 hints and 0 active misconceptions", () => {
@@ -158,5 +162,32 @@ describe("Prove Your Mastery evidence chain", () => {
       },
     });
     expect(summary.verdict).toBe("unverified_custom");
+  });
+
+  it("separates assisted vs independent achievements explicitly in exported Markdown reports", () => {
+    const plan = buildSevenDayRevisionPlan({ lessonId: "linux-permissions-01" });
+    const assistedMd = formatRevisionPlanMarkdown(plan, {
+      status: "assisted_hints_used",
+      label: "Assisted (Hints Used — Not Independent)",
+      assisted: true,
+      independent: false,
+      masteryTier: "assisted_correct",
+      hintsUsed: 1,
+      transferScore: 100,
+    });
+    expect(assistedMd).toContain("Assisted (Hints Used): yes");
+    expect(assistedMd).toContain("Independent Mastery Verified: no");
+
+    const indepMd = formatRevisionPlanMarkdown(plan, {
+      status: "independent_verified",
+      label: "Verified Independent Mastery",
+      assisted: false,
+      independent: true,
+      masteryTier: "independent_mastery",
+      hintsUsed: 0,
+      transferScore: 100,
+    });
+    expect(indepMd).toContain("Assisted (Hints Used): no");
+    expect(indepMd).toContain("Independent Mastery Verified: yes");
   });
 });

@@ -10,7 +10,7 @@ test.describe("SkillSathi 7.0 — Adaptive Mastery, Cowork Planner & 6-Viewport 
     await page.reload();
 
     // Calm student-first CTA
-    await expect(page.getByTestId("recommended-next-cta")).toContainText("Start learning");
+    await expect(page.getByTestId("recommended-next-cta")).toContainText("Start full lesson track");
     await page.screenshot({ path: "e2e/screenshots/v7-desktop-home.png", fullPage: true });
 
     // U1 Teach-Back shorthand regression via UI

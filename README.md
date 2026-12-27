@@ -1,19 +1,21 @@
-﻿# SkillSathi 7.1 — Adaptive Mastery & Verified Integration Edition
+# SkillSathi 8.0 — Fix My Mistake & Role-Verified Mastery Edition
 
-**Learn in your language. Prove your understanding. Measure real transfer.**
+**Learn in your language. Fix real mistakes. Prove independent mastery.**
 
 An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 live-verified Sarvam AI products** — including a **live-verified programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
 
-> **V7.1 release status:** Live on Render Free (`version: "7.1-verified"`, **`194/194`** automated checks passing, **`11/11`** Sarvam products genuinely live-verified including programmatic Managed Agents / Cowork at `~₹0.0283` per run / `~₹0.1483` cumulative test spend). Public hosting runs in offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
+> **V8.0 Day 4 release (Dec 28, 2026 IST):** Adds mathematical role/action/mode verification (fixing the `chmod 640` owner/group swap defect across English, Hindi, and Telugu), the **`Fix My Mistake`** loop (`460 → 640`, fresh `650` transfer, unambiguous `650 → 640` viva check, Python boundary check, reload-safe persistence with zero raw learner prose, and separated Assisted vs Independent exports), single-row `1280px` desktop navigation, and first-time learner onboarding. Runs in zero-cost offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 
 - **Live App (Public Demo Mode, `₹0`)**: [https://skillsathi-c4zs.onrender.com](https://skillsathi-c4zs.onrender.com) (`SARVAM_LIVE_ENABLED=false`, zero sign-in/keys)
 - **Public MIT Source**: [https://github.com/flashvenkat/SkillSathi-Public](https://github.com/flashvenkat/SkillSathi-Public)
-- **Official V7.1 Demo Video (`109s`, `1080p`, `30 FPS`, narrated)**: [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo)
+- **Current Published Demo Video (V7.1, `109s`, `1080p`, `30 FPS`, narrated)**: [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo) *(V8.0 narrated demo & SRT captions prepared locally — upload pending owner confirmation)*
 - **Previous Official Demos (Historical Evidence)**: V6 [https://youtu.be/YsRIRHp-Txw](https://youtu.be/YsRIRHp-Txw) (`101s`) · V5 [https://youtu.be/IsbqOQSk8MI](https://youtu.be/IsbqOQSk8MI) (`112.32s`) · V4 [https://youtu.be/YucQQGHQ_hk](https://youtu.be/YucQQGHQ_hk) (`109.02s`) · V3 [https://youtu.be/heKrdbpNkB8](https://youtu.be/heKrdbpNkB8) (`119s`)
 - **Checkpoint 2 Recording (`15.00s` Genuine Hindi Dubbing, `1080p`)**: [https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4](https://skillsathi-c4zs.onrender.com/evidence/checkpoint-2-demo.mp4)
 - **Verified Programmatic Cowork / Managed Agents Proof**: [cowork-managed-agents-v71-verified.json](./public/evidence/cowork-managed-agents-v71-verified.json) · [cowork-agent-verified.png](./public/evidence/cowork-agent-verified.png) *(earlier Indus workspace proof)*
+
+> **Render Free Cold-Start Note & Instant Video Fallback:** The free Render instance spins down after ~15 minutes of inactivity, so the very first visit may briefly display a wake-up screen (`~30–60s`). While it wakes up — or if you prefer a zero-wait overview — watch the captioned narrated walkthrough at [https://youtu.be/5s6U_TRytRo](https://youtu.be/5s6U_TRytRo) (V7.1 live), or run locally in seconds (`npm ci && npm run dev`, warm responses `< 50 ms`).
 
 ---
 

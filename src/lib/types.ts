@@ -200,10 +200,26 @@ export interface AdaptiveProgressRecord {
   updatedAt: string;
 }
 
+export interface FixMyMistakeProgressRecord {
+  task1Octal: string;
+  task1Passed: boolean;
+  task1HintShown: boolean;
+  task2Octal: string;
+  task2Attempted: boolean;
+  task2Passed: boolean;
+  task2HintShown: boolean;
+  vivaAttempted: boolean;
+  vivaPassed: boolean;
+  pyLastCategory?: "valid" | "whitespace_trimmed_valid" | "out_of_range" | "unsafe_code" | "invalid_type" | null;
+  pyLastAccepted?: boolean | null;
+  updatedAt: string;
+}
+
 export interface LocalProgressStore {
   version: 1;
   language: Language;
   platformLanguage?: PlatformLanguage;
   lessons: Record<string, LessonProgressRecord>;
   adaptive?: Record<string, AdaptiveProgressRecord>;
+  fixMyMistake?: FixMyMistakeProgressRecord;
 }

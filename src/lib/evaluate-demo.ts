@@ -1,4 +1,5 @@
 import type { PlatformLanguage } from "@/lib/languages";
+import { verifyPermissionClaims } from "@/lib/permission-claim-verifier";
 import { validateAndScoreRubric } from "@/lib/rubric-scoring";
 import type {
   Lesson,
@@ -226,6 +227,17 @@ export function detectTeachBackMisconceptions(
   };
 
   if (lessonId === "linux-permissions-01") {
+    // 0. Mathematical actor + action + mode + negation + exclusivity verification (P0 V8!)
+    // Catches owner/group swaps (Answer B) and wrong permissions for ANY octal mode (640, 650, 600, 755, etc.).
+    const claimCheck = verifyPermissionClaims(explanation);
+    if (claimCheck.mismatches.length > 0) {
+      push("mode_role_mismatch", {
+        en: claimCheck.summaryMessageEn!,
+        hi: claimCheck.summaryMessageHi!,
+        te: claimCheck.summaryMessageTe!,
+      });
+    }
+
     for (const clause of clauses) {
       // 1. Wrong octal value pairs (C1: "Read is 1, write is 4, execute is 2"; U1: "r=2 w=1 x=4")
       const wrongRead =
@@ -448,7 +460,8 @@ function evaluateRubricCriterion(
   if (item.id === "rubric-ugo" && issueCodes.has("roles_dismissed")) return false;
   if (
     item.id === "rubric-chmod-640" &&
-    (issueCodes.has("chmod_640_misread") ||
+    (issueCodes.has("mode_role_mismatch") ||
+      issueCodes.has("chmod_640_misread") ||
       issueCodes.has("chmod_777_overprivilege") ||
       issueCodes.has("secret_group_readable"))
   ) {
@@ -578,10 +591,13 @@ export function evaluateTeachBackDemo(
     score = 0;
     evaluationStatus = "insufficient_evidence";
   } else if (hasContradiction) {
-    // Hard ceiling whenever any conceptual contradiction or unsafe claim is detected!
+    // Hard ceiling whenever any conceptual contradiction, role mismatch, or unsafe claim is detected!
     score = Math.min(score, metCount === 0 ? 0 : 33);
     if (issues.length >= 2) {
       score = 0;
+    }
+    if (issues.some((i) => i.misconceptionCode === "mode_role_mismatch")) {
+      score = Math.min(score, 33);
     }
   }
 

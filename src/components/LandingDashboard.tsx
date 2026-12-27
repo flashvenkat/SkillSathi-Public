@@ -24,6 +24,7 @@ interface LandingDashboardProps {
   onSelectLesson: (lessonId: string) => void;
   onOpenEvidence?: () => void;
   onOpenStudio?: () => void;
+  onOpenFixMistake?: () => void;
   onStartJudgeTour?: () => void;
 }
 
@@ -56,6 +57,7 @@ export function LandingDashboard({
   onSelectLesson,
   onOpenEvidence,
   onOpenStudio,
+  onOpenFixMistake,
   onStartJudgeTour,
 }: LandingDashboardProps) {
   const ui = getPlatformUiStrings(language);
@@ -94,8 +96,8 @@ export function LandingDashboard({
               2
             </span>
             <div>
-              <p className="font-semibold text-ink">Practice in a safe lab</p>
-              <p className="text-ink-muted">Zero shell execution; instant visual feedback</p>
+              <p className="font-semibold text-ink">Fix a broken lab</p>
+              <p className="text-ink-muted">Start with a real mistake; zero shell execution</p>
             </div>
           </div>
           <div className="flex items-start gap-2.5 text-xs">
@@ -103,11 +105,40 @@ export function LandingDashboard({
               3
             </span>
             <div>
-              <p className="font-semibold text-ink">Teach back &amp; quiz</p>
-              <p className="text-ink-muted">Spaced review dates tracked locally in your browser</p>
+              <p className="font-semibold text-ink">Prove transfer &amp; mastery</p>
+              <p className="text-ink-muted">Fresh challenge, viva &amp; honest local record</p>
             </div>
           </div>
         </div>
+
+        {/* Immediate first-time learner callout for signature Fix My Mistake loop */}
+        {onOpenFixMistake && (
+          <div
+            data-testid="fix-mistake-spotlight"
+            className="mt-4 flex flex-col gap-3 rounded-xl border border-terracotta-border bg-terracotta-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-terracotta">
+                Start Here · New in SkillSathi 8.0 (~2 min, Offline, ₹0)
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-ink">
+                Fix a real <span className="font-mono">chmod 460 → 640</span> owner/group swap, then prove transfer on <span className="font-mono">650</span>.
+              </p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                No sign-in or setup needed. Hints stay clearly separated from independent mastery.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="open-fix-mistake-cta"
+              onClick={onOpenFixMistake}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover"
+            >
+              <span>Share a team file safely</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {/* Primary learner CTAs */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -116,7 +147,7 @@ export function LandingDashboard({
               type="button"
               data-testid="recommended-next-cta"
               onClick={() => onSelectLesson(recommended.lesson.id)}
-              className="inline-flex items-center gap-2 rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover"
+              className="inline-flex items-center gap-2 rounded-lg border border-terracotta bg-paper-card px-5 py-2.5 text-sm font-semibold text-terracotta shadow-sm transition-colors hover:bg-terracotta-soft"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -124,7 +155,7 @@ export function LandingDashboard({
                   ? `Review now: ${resolveTitle(recommended.lesson)}`
                   : recommended.reason === "lowest_score"
                     ? `Strengthen: ${resolveTitle(recommended.lesson)}`
-                    : "Start learning"}
+                    : "Start full lesson track"}
               </span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>

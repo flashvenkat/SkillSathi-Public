@@ -153,6 +153,7 @@ export function createSessionId(now: Date = new Date()): string {
 
 export function mapMisconceptionToRubric(code: string, lessonId: string): string {
   if (
+    code === "mode_role_mismatch" ||
     code === "chmod_777_overprivilege" ||
     code === "chmod_640_misread" ||
     code === "secrets_group_readable" ||

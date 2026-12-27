@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles } from "lucide-react";
+import { BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles, Wrench } from "lucide-react";
 import { AdaptiveCheckPanel } from "@/components/AdaptiveCheckPanel";
+import { FixMyMistakeLab } from "@/components/FixMyMistakeLab";
 import { JudgeWalkthroughBar, type WalkthroughStepId } from "@/components/JudgeWalkthroughBar";
 import { LandingDashboard } from "@/components/LandingDashboard";
 import { LanguageSelector } from "@/components/LanguageSelector";
@@ -38,6 +39,7 @@ import {
   resetProgress,
   saveProgress,
   upsertAdaptiveProgress,
+  upsertFixMyMistakeProgress,
   upsertLessonProgress,
 } from "@/lib/storage";
 import type {
@@ -50,6 +52,7 @@ import type {
 
 type ActiveTab =
   | "dashboard"
+  | "fix"
   | "studio"
   | "v3lab"
   | "diagnostic"
@@ -298,6 +301,7 @@ export default function HomePage() {
 
   const tabs: { id: ActiveTab; label: string }[] = [
     { id: "dashboard", label: ui.dashboardTab },
+    { id: "fix", label: "Fix My Mistake" },
     { id: "studio", label: ui.studioTab },
     { id: "v3lab", label: "AI Lab" },
     { id: "learn", label: ui.steps.learn },
@@ -315,7 +319,7 @@ export default function HomePage() {
         Skip to main content
       </a>
       <header className="border-b border-paper-border bg-paper-card">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -354,7 +358,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         {judgeTourOpen && (
           <JudgeWalkthroughBar
             currentTab={activeTab}
@@ -363,10 +367,11 @@ export default function HomePage() {
           />
         )}
 
-        {/* Learning Journey Navigation */}
+        {/* Learning Journey Navigation — single clean row on desktop (1280px+) */}
         <nav
           aria-label="Learning journey"
-          className="mb-5 grid grid-cols-2 gap-1.5 sm:mb-6 sm:flex sm:flex-wrap sm:items-stretch sm:gap-2"
+          data-testid="learning-journey-nav"
+          className="mb-5 grid grid-cols-2 gap-1.5 sm:mb-6 sm:flex sm:flex-wrap sm:items-stretch sm:gap-2 lg:flex-nowrap lg:justify-between lg:gap-1.5"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -383,7 +388,7 @@ export default function HomePage() {
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? "step" : undefined}
                 data-stage-state={active ? "active" : completed ? "completed" : "pending"}
-                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-none sm:px-3.5 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-none sm:px-3 sm:py-2 sm:text-[13px] lg:flex-1 lg:px-2.5 ${
                   active
                     ? "border-terracotta bg-terracotta text-white shadow-sm"
                     : completed
@@ -393,6 +398,9 @@ export default function HomePage() {
               >
                 {tab.id === "dashboard" && (
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                {tab.id === "fix" && (
+                  <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
                 {tab.id === "studio" && (
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -410,7 +418,10 @@ export default function HomePage() {
         </nav>
 
         {/* Active Lesson Pill Selector when inside a lesson flow */}
-        {activeTab !== "dashboard" && activeTab !== "studio" && activeTab !== "v3lab" && (
+        {activeTab !== "dashboard" &&
+          activeTab !== "fix" &&
+          activeTab !== "studio" &&
+          activeTab !== "v3lab" && (
           <section aria-label={ui.lessonsHeading} className="mb-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
@@ -457,9 +468,78 @@ export default function HomePage() {
               setActiveTab("v3lab");
             }}
             onOpenStudio={() => setActiveTab("studio")}
+            onOpenFixMistake={() => {
+              setSelectedLessonId("linux-permissions-01");
+              setActiveTab("fix");
+            }}
             onStartJudgeTour={() => {
               setJudgeTourOpen(true);
               setActiveTab("diagnostic");
+            }}
+          />
+        )}
+
+        {activeTab === "fix" && (
+          <FixMyMistakeLab
+            language={platformLanguage}
+            adaptive={store.adaptive?.["linux-permissions-01"] ?? null}
+            savedState={store.fixMyMistake ?? null}
+            onSaveState={(fixState) => {
+              const nextStore = upsertFixMyMistakeProgress(fixState);
+              setStore(nextStore);
+            }}
+            onHintUsed={() => {
+              const prev = store.adaptive?.["linux-permissions-01"] ?? {
+                lessonId: "linux-permissions-01",
+                diagnosticScore: null,
+                diagnosticMasteredConcepts: [],
+                diagnosticGapConcepts: [],
+                transferScore: null,
+                transferMasteredConcepts: [],
+                transferGapConcepts: [],
+                misconceptionsDetected: [],
+                misconceptionsCorrected: [],
+                hintsUsed: 0,
+                updatedAt: new Date().toISOString(),
+              };
+              const nextStore = upsertAdaptiveProgress({
+                ...prev,
+                hintsUsed: (prev.hintsUsed ?? 0) + 1,
+                updatedAt: new Date().toISOString(),
+              });
+              setStore(nextStore);
+            }}
+            onTransferEvent={(passed, hintsOnTask) => {
+              const prev = store.adaptive?.["linux-permissions-01"] ?? {
+                lessonId: "linux-permissions-01",
+                diagnosticScore: null,
+                diagnosticMasteredConcepts: [],
+                diagnosticGapConcepts: [],
+                transferScore: null,
+                transferMasteredConcepts: [],
+                transferGapConcepts: [],
+                misconceptionsDetected: [],
+                misconceptionsCorrected: [],
+                hintsUsed: 0,
+                updatedAt: new Date().toISOString(),
+              };
+              const nextStore = upsertAdaptiveProgress({
+                ...prev,
+                transferScore: passed ? 100 : 0,
+                transferMasteredConcepts: passed ? ["rubric-chmod-640"] : [],
+                transferGapConcepts: passed ? [] : ["rubric-chmod-640"],
+                hintsUsed: Math.max(prev.hintsUsed ?? 0, hintsOnTask),
+                updatedAt: new Date().toISOString(),
+              });
+              setStore(nextStore);
+            }}
+            onOpenTeachBack={() => {
+              setSelectedLessonId("linux-permissions-01");
+              setActiveTab("teachBack");
+            }}
+            onOpenMastery={() => {
+              setSelectedLessonId("linux-permissions-01");
+              setActiveTab("progress");
             }}
           />
         )}

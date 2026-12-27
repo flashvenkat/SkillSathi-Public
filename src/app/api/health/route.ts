@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     service: "skillsathi-api",
-      version: "7.1-verified",
+      version: "8.0-fix-my-mistake",
       mode: status.liveReady && !killSwitchActive ? "protected-live" : "demo",
       isLive: false,
       sarvam: {
