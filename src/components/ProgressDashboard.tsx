@@ -135,6 +135,19 @@ export function ProgressDashboard({
     }
   }
 
+  function togglePlanChip(chip: string) {
+    const parts = coworkPref
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const exists = parts.some((p) => p.toLowerCase() === chip.toLowerCase());
+    const nextParts = exists
+      ? parts.filter((p) => p.toLowerCase() !== chip.toLowerCase())
+      : [...parts, chip];
+    const combined = nextParts.join("; ");
+    void handleGenerateCoworkPlan(combined);
+  }
+
   function buildExportAchievement(): ExportAchievementSummary {
     const assisted =
       impact.hintsUsed > 0 ||
@@ -229,6 +242,11 @@ export function ProgressDashboard({
           <strong className="text-forest">
             {summary.builtinMastered}/{summary.builtinTotal}
           </strong>
+          {summary.builtinAssisted > 0 ? (
+            <span className="ml-1.5 font-semibold text-ochre">
+              • {summary.builtinAssisted} assisted (hints used)
+            </span>
+          ) : null}
           {summary.customCount > 0 ? ` • ${fullUi.customExcludedNote}` : ""}
         </p>
 
@@ -593,17 +611,28 @@ export function ProgressDashboard({
                   "Only 15 minutes daily",
                   "Explain today's topic in Telugu",
                   "More practice with my weak concept",
-                ].map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    disabled={coworkLoading}
-                    onClick={() => void handleGenerateCoworkPlan(chip)}
-                    className="rounded-full border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-50"
-                  >
-                    {chip}
-                  </button>
-                ))}
+                ].map((chip) => {
+                  const selected = coworkPref
+                    .split(";")
+                    .map((s) => s.trim().toLowerCase())
+                    .includes(chip.toLowerCase());
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      aria-pressed={selected}
+                      disabled={coworkLoading}
+                      onClick={() => togglePlanChip(chip)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                        selected
+                          ? "border-terracotta bg-terracotta-soft text-terracotta"
+                          : "border-paper-border bg-paper text-ink hover:border-terracotta hover:text-terracotta"
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
               </div>
               <form
                 onSubmit={(e) => {

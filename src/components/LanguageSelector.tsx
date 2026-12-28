@@ -42,7 +42,7 @@ export function LanguageSelector({
               onClick={() => onChange(opt.value)}
               aria-label={opt.ariaLabel}
               aria-pressed={active}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+              className={`inline-flex min-h-[36px] items-center rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
                 active
                   ? "border border-paper-border bg-paper-card text-terracotta shadow-sm"
                   : "text-ink-muted hover:text-ink"
@@ -65,7 +65,7 @@ export function LanguageSelector({
           aria-label="All 11 languages"
           value={language}
           onChange={(e) => onChange(e.target.value as PlatformLanguage)}
-          className={`min-w-[190px] w-auto max-w-[260px] rounded-lg border py-1.5 pl-7 pr-7 text-xs font-semibold transition-colors sm:min-w-[215px] sm:text-sm ${
+          className={`min-h-[36px] min-w-[190px] w-auto max-w-[260px] rounded-lg border py-1.5 pl-7 pr-7 text-xs font-semibold transition-colors sm:min-w-[215px] sm:text-sm ${
             isExtended
               ? "border-terracotta bg-terracotta-soft text-terracotta shadow-sm"
               : "border-paper-border bg-paper-card text-ink hover:border-ink-subtle"

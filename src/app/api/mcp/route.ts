@@ -8,7 +8,7 @@ import { buildDeterministicManagedPlan } from "@/lib/sarvam/managed-agents";
  * Exposes zero-PII, zero-execution educational tools only.
  */
 
-const SERVER = { name: "skillsathi-cowork-connector", version: "7.0.0" };
+const SERVER = { name: "skillsathi-cowork-connector", version: "8.0.0" };
 const SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const DEFAULT_PROTOCOL = "2025-06-18";
 

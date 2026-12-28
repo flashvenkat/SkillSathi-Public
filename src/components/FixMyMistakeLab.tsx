@@ -209,8 +209,18 @@ export function FixMyMistakeLab({
       : null
   );
 
-  // Bonus: Python boundary case ("150", " 42 ", "eval(...)")
-  const [pyInput, setPyInput] = useState("150");
+  // Bonus: Python boundary case ("150", " 42 ", "eval(...)") — restore matching canonical sample on reload
+  const sampleForSavedCategory =
+    savedState?.pyLastCategory === "unsafe_code"
+      ? "eval('1+1')"
+      : savedState?.pyLastCategory === "whitespace_trimmed_valid"
+        ? " 42 "
+        : savedState?.pyLastCategory === "valid"
+          ? "42"
+          : savedState?.pyLastCategory === "invalid_type"
+            ? "abc"
+            : "150";
+  const [pyInput, setPyInput] = useState(sampleForSavedCategory);
   const [pyResult, setPyResult] = useState<PythonBoundaryResult | null>(() =>
     savedState?.pyLastCategory
       ? {
@@ -442,7 +452,7 @@ export function FixMyMistakeLab({
             className={`mt-3 flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
               eval1.correct
                 ? "border-forest-border bg-forest-soft text-forest"
-                : "border-terracotta-border bg-terracotta-soft text-terracotta"
+                : "border-terracotta bg-terracotta-soft text-terracotta"
             }`}
           >
             {eval1.correct ? (

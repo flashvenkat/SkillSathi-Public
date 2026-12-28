@@ -34,10 +34,12 @@ test.describe("SkillSathi 8.0 — P0 chmod 640 Binding & Fix My Mistake Loop", (
       fullPage: true,
     });
 
-    // Answer A (correct role bindings) MUST pass cleanly
+    // Answer A (correct role bindings) — first verify stale-result warning appears upon edit!
     await page.locator("#teach-back-input").fill(ANSWER_A);
+    await expect(page.getByTestId("stale-eval-warning")).toContainText("Explanation edited");
     await page.getByRole("button", { name: /Check My Explanation/i }).click();
     await expect(page.getByText("Coverage: 100/100")).toBeVisible();
+    await expect(page.getByTestId("stale-eval-warning")).toHaveCount(0);
     await expect(page.getByTestId("role-check-failed-banner")).toHaveCount(0);
 
     expect(errors).toEqual([]);

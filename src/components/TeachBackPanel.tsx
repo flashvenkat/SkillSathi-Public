@@ -47,6 +47,7 @@ export function TeachBackPanel({
   const ui = fullUi.teachBack;
   const v = fullUi.voice;
   const [explanation, setExplanation] = useState("");
+  const [lastEvaluatedText, setLastEvaluatedText] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -335,6 +336,7 @@ export function TeachBackPanel({
       }
 
       onEvaluated(data);
+      setLastEvaluatedText(explanation.trim());
       if (onMisconceptionEvent) {
         const metRubricIds = data.rubricResults
           .filter((r) => r.met)
@@ -460,6 +462,7 @@ export function TeachBackPanel({
         }
       }
       onEvaluated(data);
+      setLastEvaluatedText(explanation.trim());
     } catch {
       setError("Network error while running Prism check.");
     } finally {
@@ -849,6 +852,15 @@ export function TeachBackPanel({
           aria-live="polite"
           className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm"
         >
+          {lastEvaluatedText !== null && explanation.trim() !== lastEvaluatedText && (
+            <div
+              role="status"
+              data-testid="stale-eval-warning"
+              className="mb-3 rounded-lg border border-ochre-border bg-ochre-soft px-3.5 py-2 text-xs font-semibold text-ochre"
+            >
+              Explanation edited — click Check to re-evaluate (showing previous result).
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full border border-ochre-border bg-ochre-soft px-3 py-1 text-xs font-semibold text-ochre">
               {evaluation.isLive

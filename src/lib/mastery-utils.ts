@@ -23,6 +23,7 @@ export interface VerifiedMasterySummary {
   builtinTotal: number;
   builtinStarted: number;
   builtinMastered: number;
+  builtinAssisted: number;
   customCount: number;
 }
 
@@ -31,13 +32,23 @@ export function computeVerifiedMasterySummary(
 ): VerifiedMasterySummary {
   let builtinStarted = 0;
   let builtinMastered = 0;
+  let builtinAssisted = 0;
   let customCount = 0;
 
   for (const record of Object.values(store.lessons)) {
     if (isTrustedBuiltinRecord(record)) {
       builtinStarted += 1;
-      if (record.review.band === "mastered") {
-        builtinMastered += 1;
+      const adaptive = store.adaptive?.[record.lessonId];
+      const hintsUsed = adaptive?.hintsUsed ?? 0;
+      const activeMisc = (adaptive?.misconceptionStates ?? []).filter(
+        (m) => m.status === "active"
+      ).length;
+      if (record.review.band === "mastered" && activeMisc === 0) {
+        if (hintsUsed > 0) {
+          builtinAssisted += 1;
+        } else {
+          builtinMastered += 1;
+        }
       }
     } else {
       customCount += 1;
@@ -48,6 +59,7 @@ export function computeVerifiedMasterySummary(
     builtinTotal: LESSONS.length,
     builtinStarted,
     builtinMastered,
+    builtinAssisted,
     customCount,
   };
 }

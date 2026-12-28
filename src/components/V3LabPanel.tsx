@@ -55,7 +55,7 @@ const PRODUCT_MATRIX: Array<{
   { name: "Content Studio Dubbing", endpoint: "POST /dubbing/jobs", status: "live", note: "Verified live 15s EN→HI MP4 (playable sample included, ₹40/min/lang)", action: { label: "Play 15s MP4", target: "dubbing" } },
   { name: "Sarvam Voice Agents", endpoint: "Samvaad server-signed URL", status: "live", note: "Full live session: 48.95s (4 transcripts, 2 barge-ins) · Committed replay excerpt: 11.55s EN→HI MP3", action: { label: "Play 11.55s Clip", target: "viva" } },
   { name: "LID & Transliterate", endpoint: "/text-lid, /transliterate", status: "utility", note: "Supporting helpers — NOT double-counted as products", action: { label: "Open Tools", target: "teachBack" } },
-  { name: "Sarvam Cowork", endpoint: "indus.sarvam.ai/indus (manual workflow)", status: "manual", note: "Manual Indus Playground workflow verified Dec 27 (skillsathi.cowork.v1 JSON, ₹0.00) — NOT an active live REST API call inside this app", action: { label: "View Cowork Proof", target: "matrix" } },
+  { name: "Sarvam Cowork (Managed Agents)", endpoint: "chat.sarvamclaw.sarvam.ai (/api/cowork/plan + /api/mcp)", status: "live", note: "Verified live Dec 27 (7/7 HTTP, status: completed, 7 distinct days, ~₹0.0283 run / ~₹0.1483 total; earlier manual Indus Playground proof also archived)", action: { label: "View Cowork Proof", target: "matrix" } },
 ];
 
 export function V3LabPanel({
@@ -453,7 +453,7 @@ export function V3LabPanel({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-5 w-5 text-terracotta" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-ink">SkillSathi 3.0 AI Lab</h2>
+              <h2 className="text-xl font-bold text-ink">Sarvam AI Lab &amp; Evidence Matrix</h2>
               <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
                 11/11 Live-Verified
               </span>
@@ -468,7 +468,7 @@ export function V3LabPanel({
         {/* Sub-tool Switcher */}
         <div
           role="tablist"
-          aria-label="SkillSathi 3.0 AI Lab tools"
+          aria-label="Sarvam AI Lab tools"
           className="mt-5 flex flex-wrap gap-2"
         >
           {(
@@ -923,33 +923,38 @@ export function V3LabPanel({
             Sarvam Product Integration &amp; Evidence Matrix
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Honest integration breakdown: <strong>10 programmatic REST/SDK adapters</strong> (verified live historically; public site runs offline demo mode) + <strong>1 manual Indus Cowork workflow</strong> (verified Dec 27 at ₹0.00, NOT an active runtime REST API). Supporting utilities (LID &amp; Transliterate) are not double-counted.
+            Honest integration breakdown: <strong>11/11 live-verified Sarvam AI products</strong> — 10 REST/SDK adapters plus our programmatic <strong>Managed Agents REST API</strong> (<code className="rounded bg-paper px-1 font-mono">/api/cowork/plan</code>) and read-only <strong>MCP connector</strong> (<code className="rounded bg-paper px-1 font-mono">/api/mcp</code>). Public deployment runs in zero-cost offline demo mode (<code className="rounded bg-paper px-1 font-mono">SARVAM_LIVE_ENABLED=false</code>). Supporting utilities (LID &amp; Transliterate) are not double-counted.
           </p>
 
-          {/* Verified Cowork Agent Visual Evidence */}
+          {/* Verified Cowork / Managed Agents Visual + JSON Evidence */}
           <div
             data-testid="cowork-evidence-card"
             className="mt-4 grid items-center gap-4 rounded-xl border border-forest-border bg-forest-soft/40 p-4 sm:grid-cols-[1.2fr_1fr]"
           >
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-forest">
-                Manual Workflow Verified: Sarvam Cowork (₹0.00 · Not a Live REST API)
+                Live Verified: Sarvam Managed Agents / Cowork (Programmatic REST + Historical Playground)
               </p>
               <p className="mt-1 text-xs text-ink">
-                <strong>SkillSathi Learning Operations Agent</strong> using custom skill{" "}
-                <code className="rounded bg-paper-card px-1 font-mono">skillsathi-revision-planner</code>{" "}
-                was manually executed in Indus Cowork Playground to turn anonymized diagnostic JSON (
-                <code className="rounded bg-paper-card px-1 font-mono">skillsathi.v1</code>) into a Day 1–7 safe-lab plan (
-                <code className="rounded bg-paper-card px-1 font-mono">skillsathi.cowork.v1</code>). The web app runs this schema locally at ₹0.
+                Programmatic REST integration (<code className="rounded bg-paper-card px-1 font-mono">chat.sarvamclaw.sarvam.ai</code>) verified live Dec 27 with{" "}
+                <strong>7/7 HTTP</strong>, <code className="rounded bg-paper-card px-1 font-mono">status: &quot;completed&quot;</code>, and Zod-validated 7-day plan (<code className="rounded bg-paper-card px-1 font-mono">~₹0.0283</code> run / <code className="rounded bg-paper-card px-1 font-mono">~₹0.1483</code> cumulative). The earlier manual Indus Playground workflow is also preserved below as historical evidence. Public demo runs locally at ₹0.
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
+                <a
+                  href="/evidence/cowork-managed-agents-v71-verified.json"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-md border border-forest bg-forest-soft px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-paper-card"
+                >
+                  Live Managed Agents JSON ↗
+                </a>
                 <a
                   href="/evidence/cowork-agent-verified.png"
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-md border border-forest-border bg-paper-card px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-forest-soft"
                 >
-                  Open Verified Screenshot ↗
+                  Playground Screenshot ↗
                 </a>
                 <a
                   href="/evidence/cowork-verified-sample.json"
@@ -957,7 +962,7 @@ export function V3LabPanel({
                   rel="noreferrer"
                   className="rounded-md border border-paper-border bg-paper-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-terracotta hover:text-terracotta"
                 >
-                  Inspect Verified JSON ↗
+                  Historical JSON ↗
                 </a>
               </div>
             </div>
@@ -973,7 +978,7 @@ export function V3LabPanel({
                 className="block h-auto w-full bg-[#FAF6EE] object-contain"
               />
               <figcaption className="border-t border-paper-border bg-paper-card px-2.5 py-1 text-[10px] text-ink-muted">
-                Manual Indus Playground capture (Dec 27, 2026 · 880.24 → 880.24 cr)
+                Historical Indus Playground capture (Dec 27, 2026) — superseded by live REST Managed Agents trace
               </figcaption>
             </figure>
           </div>

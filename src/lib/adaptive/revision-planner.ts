@@ -327,7 +327,7 @@ export function formatRevisionPlanMarkdown(
     ``,
     `- Profile: ${plan.profileTag}`,
     `- Generated: ${plan.generatedAt}`,
-    `- Source: Local deterministic planner (zero-cost schema compatible with verified manual Sarvam Cowork skill skillsathi-revision-planner / skillsathi.cowork.v1)`,
+    `- Source: Local deterministic planner (zero-cost skillsathi.cowork.v1 schema compatible with live-verified Sarvam Managed Agents /api/cowork/plan & /api/mcp)`,
     `- Privacy: ${plan.privacyGuarantee}`,
     `- Hints Used: ${effective?.hintsUsed ?? plan.hintsUsed}`,
     ...(effective

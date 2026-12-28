@@ -100,7 +100,7 @@ interface SegmentRoleClaim {
  */
 function splitRoleSegments(sentence: string): Array<{ roles: PermissionRole[]; text: string }> {
   const rawParts = sentence
-    .split(/[,;—]|(?:\band\b(?=\s+(?:the\s+)?(?:owner|file\s+owner|user|group|team|others?|everyone(?:\s+else)?|everybody(?:\s+else)?|anyone(?:\s+else)?|all\s+users?|public)))|(?:और\s+(?=(?:मालिक|समूह|ग्रुप|अन्य|बाकी)))|(?:మరియు\s+(?=(?:యజమాని|సమూహం|గ్రూప్|ఇతరులు|మిగతా)))|(?:\bwhile\b|\bwhereas\b|\bbut\b)/i)
+    .split(/[,;—]|(?:\band\b(?=\s+(?:(?:gives?|grants?|allows?|lets?|sets?|has|have|gets?|means?|with|for|that|to)\s+)?(?:the\s+)?(?:owner|file\s+owner|user|group|team|others?|everyone(?:\s+else)?|everybody(?:\s+else)?|anyone(?:\s+else)?|all\s+users?|public)))|(?:और\s+(?=(?:मालिक|समूह|ग्रुप|अन्य|बाकी)))|(?:మరియు\s+(?=(?:యజమాని|సమూహం|గ్రూప్|ఇతరులు|మిగతా)))|(?:\bwhile\b|\bwhereas\b|\bbut\b)/i)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 

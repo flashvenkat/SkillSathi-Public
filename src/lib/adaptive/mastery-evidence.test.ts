@@ -4,6 +4,7 @@ import {
   buildSevenDayRevisionPlan,
   formatRevisionPlanMarkdown,
 } from "@/lib/adaptive/revision-planner";
+import { computeVerifiedMasterySummary } from "@/lib/mastery-utils";
 
 describe("Prove Your Mastery evidence chain", () => {
   it("awards verified_independent ONLY when all gates pass with 0 hints and 0 active misconceptions", () => {
@@ -189,5 +190,61 @@ describe("Prove Your Mastery evidence chain", () => {
     });
     expect(indepMd).toContain("Assisted (Hints Used): no");
     expect(indepMd).toContain("Independent Mastery Verified: yes");
+  });
+
+  it("excludes hint-assisted completions from independent Verified Mastered count", () => {
+    const baseStore = {
+      version: 1 as const,
+      language: "en" as const,
+      lessons: {
+        "linux-permissions-01": {
+          lessonId: "linux-permissions-01",
+          lastTeachBackScore: 100,
+          evaluationMode: "demo" as const,
+          evaluationTrust: "verified_builtin" as const,
+          lastQuizResult: { correctCount: 5, totalQuestions: 5, allCorrect: true },
+          review: {
+            lessonId: "linux-permissions-01",
+            band: "mastered" as const,
+            step: 0,
+            lastScore: 100,
+            lastQuizCorrect: true,
+            reviewedAt: "2026-12-28T00:00:00.000Z",
+            dueAt: "2027-01-02T00:00:00.000Z",
+          },
+          updatedAt: "2026-12-28T00:00:00.000Z",
+        },
+      },
+      adaptive: {
+        "linux-permissions-01": {
+          lessonId: "linux-permissions-01",
+          diagnosticScore: 33,
+          diagnosticMasteredConcepts: [],
+          diagnosticGapConcepts: ["rubric-chmod-640"],
+          transferScore: 100,
+          transferMasteredConcepts: ["rubric-chmod-640"],
+          transferGapConcepts: [],
+          misconceptionsDetected: [],
+          misconceptionsCorrected: [],
+          hintsUsed: 1,
+          updatedAt: "2026-12-28T00:00:00.000Z",
+        },
+      },
+    };
+    const assistedSummary = computeVerifiedMasterySummary(baseStore);
+    expect(assistedSummary.builtinMastered).toBe(0);
+    expect(assistedSummary.builtinAssisted).toBe(1);
+
+    const indepSummary = computeVerifiedMasterySummary({
+      ...baseStore,
+      adaptive: {
+        "linux-permissions-01": {
+          ...baseStore.adaptive["linux-permissions-01"]!,
+          hintsUsed: 0,
+        },
+      },
+    });
+    expect(indepSummary.builtinMastered).toBe(1);
+    expect(indepSummary.builtinAssisted).toBe(0);
   });
 });

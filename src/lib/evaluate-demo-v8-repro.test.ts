@@ -73,4 +73,20 @@ describe("P0 Reproduction — chmod 640 owner/group swap defect", () => {
     expect(validNeg.detectedMisconceptions).toEqual([]);
     expect(validNeg.score).toBe(100);
   });
+
+  it("catches verb-bridged parenthetical swapped-role paraphrases discovered in independent judge audit", () => {
+    const verbBridgedSwap = evaluateTeachBackDemo(
+      linux,
+      "Read is 4, write is 2 and execute is 1. chmod 640 gives owner only read (4) and gives team group read and write (6), and others have no permissions."
+    );
+    expect(verbBridgedSwap.detectedMisconceptions).toContain("mode_role_mismatch");
+    expect(verbBridgedSwap.score).toBeLessThanOrEqual(33);
+
+    const grantsSwap = evaluateTeachBackDemo(
+      linux,
+      "Read is 4, write is 2, execute is 1. chmod 640 gives owner read only and grants group read and write."
+    );
+    expect(grantsSwap.detectedMisconceptions).toContain("mode_role_mismatch");
+    expect(grantsSwap.score).toBeLessThanOrEqual(33);
+  });
 });
