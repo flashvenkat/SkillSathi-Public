@@ -39,7 +39,7 @@ const config: Config = {
       },
       fontFamily: {
         display: [
-          "var(--font-display)",
+          "Newsreader",
           "var(--font-devanagari)",
           "var(--font-telugu)",
           "var(--font-tamil)",

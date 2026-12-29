@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Newsreader,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Telugu,
@@ -14,13 +13,6 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -114,8 +106,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${notoSans.variable} ${notoDevanagari.variable} ${notoTelugu.variable} ${notoTamil.variable} ${notoKannada.variable} ${notoMalayalam.variable} ${notoBengali.variable} ${notoGujarati.variable} ${notoGurmukhi.variable} ${notoOriya.variable} ${jetbrainsMono.variable}`}
+      className={`${notoSans.variable} ${notoDevanagari.variable} ${notoTelugu.variable} ${notoTamil.variable} ${notoKannada.variable} ${notoMalayalam.variable} ${notoBengali.variable} ${notoGujarati.variable} ${notoGurmukhi.variable} ${notoOriya.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Loaded via stylesheet to avoid Next.js 15.5.x variable-font loader crash in Docker */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap"
+        />
+      </head>
       <body className="font-sans bg-paper text-ink antialiased selection:bg-terracotta-soft selection:text-ink">
         {children}
       </body>
