@@ -13,8 +13,9 @@ test.describe("SkillSathi 7.0 — Adaptive Mastery, Cowork Planner & 6-Viewport 
     await expect(page.getByTestId("recommended-next-cta")).toContainText("Start full lesson track");
     await page.screenshot({ path: "e2e/screenshots/v7-desktop-home.png", fullPage: true });
 
-    // U1 Teach-Back shorthand regression via UI
-    await page.getByRole("button", { name: /teach[- ]?back/i }).click();
+    // U1 Teach-Back shorthand regression via UI (enter lesson workspace first)
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
+    await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
     await expect(page.getByText("Explain it in your own words.")).toBeVisible();
     await page
       .locator("#teach-back-input")
@@ -22,13 +23,20 @@ test.describe("SkillSathi 7.0 — Adaptive Mastery, Cowork Planner & 6-Viewport 
     await page.getByRole("button", { name: /Check My Explanation/i }).click();
     await expect(page.getByText(/Coverage: (0|33)\/100/)).toBeVisible();
 
-    // Telugu quick-start example clears misconceptions
+    // Telugu quick-start example clears misconceptions (marks Assisted)
     await page.getByRole("button", { name: "Try Telugu example" }).click();
     await page.getByRole("button", { name: /Check My Explanation/i }).click();
     await expect(page.getByText(/Coverage: (100|67)\/100/)).toBeVisible();
 
     // Progress -> Teach-Back persisted BEFORE Quiz + survives reload!
+    // Must show "In Progress — Quiz Pending" & "In Progress · Developing" (NEVER "Not Started", "Relearn", or a 100% filled bar!)
     await page.getByRole("button", { name: "4. Mastery" }).click();
+    await expect(page.getByTestId("progress-band-label")).toContainText("In Progress — Quiz Pending");
+    await expect(page.getByTestId("mastery-tier-badge")).toContainText("In Progress · Developing");
+    await expect(page.getByTestId("skill-progress-bar-linux-permissions-01")).toHaveAttribute(
+      "style",
+      /width:\s*33%/
+    );
     await expect(page.getByTestId("prove-your-mastery-panel")).toBeVisible();
     await expect(page.getByTestId("prove-your-mastery-panel")).toContainText(
       "Verification In Progress"
@@ -36,7 +44,9 @@ test.describe("SkillSathi 7.0 — Adaptive Mastery, Cowork Planner & 6-Viewport 
     await expect(page.getByTestId("learning-impact-report")).toContainText("100%");
 
     await page.reload();
-    await page.getByRole("button", { name: "4. Mastery" }).click();
+    await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await expect(page.getByTestId("progress-band-label")).toContainText("In Progress — Quiz Pending");
+    await expect(page.getByTestId("mastery-tier-badge")).toContainText("In Progress · Developing");
     await expect(page.getByTestId("learning-impact-report")).toContainText("100%");
     await expect(page.getByTestId("prove-your-mastery-panel")).toContainText(
       "Verification In Progress"

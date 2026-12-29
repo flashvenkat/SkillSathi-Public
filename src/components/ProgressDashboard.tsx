@@ -12,12 +12,13 @@ import {
   formatRevisionPlanMarkdown,
   type ExportAchievementSummary,
 } from "@/lib/adaptive/revision-planner";
+import { formatMisconceptionLabel } from "@/lib/misconception-labels";
 import type { ManagedPlanResult } from "@/lib/sarvam/managed-agents";
 
 const MASTERY_TIER_META: Record<MasteryTier, { label: string; style: string }> = {
   not_started: { label: "Not Started", style: "border-paper-border bg-paper-muted text-ink-muted" },
   lesson_viewed: { label: "Diagnosed · Studying", style: "border-ochre-border bg-ochre-soft text-ochre" },
-  developing: { label: "Developing", style: "border-ochre-border bg-ochre-soft text-ochre" },
+  developing: { label: "In Progress · Developing", style: "border-ochre-border bg-ochre-soft text-ochre" },
   assisted_correct: { label: "Assisted (Hints Used)", style: "border-terracotta-border bg-terracotta-soft text-terracotta" },
   independent_mastery: { label: "Independent Mastery", style: "border-forest-border bg-forest-soft text-forest" },
   retained_scheduled: { label: "Retained (Scheduled)", style: "border-forest bg-forest text-white" },
@@ -89,6 +90,18 @@ export function ProgressDashboard({
   });
   const tierMeta = MASTERY_TIER_META[impact.masteryTier];
   const sessionHistory = showSampleFixture ? [] : (store.adaptive?.[activeLessonId]?.history ?? []);
+  const isQuizPending = Boolean(
+    record &&
+      record.lastQuizResult === null &&
+      record.lastTeachBackScore !== null &&
+      record.lastTeachBackScore !== undefined
+  );
+  const statusBandLabel = !record
+    ? ""
+    : isQuizPending
+      ? "In Progress — Quiz Pending"
+      : ui.bands[record.review.band];
+  const scoreCardLabel = isQuizPending ? "Teach-Back Only (Quiz Pending)" : ui.lastScoreLabel;
 
   async function handleGenerateCoworkPlan(overridePref?: string) {
     const preference = (overridePref ?? coworkPref).trim();
@@ -224,14 +237,14 @@ export function ProgressDashboard({
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
+    <div className="space-y-8">
+      <section className="rounded-2xl bg-paper-card p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{ui.heading}</h2>
           <button
             type="button"
             onClick={onReset}
-            className="rounded-lg border border-paper-border bg-paper px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-terracotta hover:text-terracotta"
+            className="min-h-[38px] rounded-xl bg-paper-muted px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-terracotta-soft hover:text-terracotta"
           >
             {ui.resetButton}
           </button>
@@ -276,11 +289,13 @@ export function ProgressDashboard({
                       : ml.demoDerived}
                 </span>
               </div>
-              <p className="mt-1 text-base font-bold text-ink">
-                {ui.bands[record.review.band]}
+              <p className="mt-1 text-base font-bold text-ink" data-testid="progress-band-label">
+                {statusBandLabel}
               </p>
               <p className="mt-1 text-xs text-ink-muted">
-                {ui.stepLabel(record.review.step)}
+                {isQuizPending
+                  ? "Complete the 5-Question Quiz to combine your score and schedule review."
+                  : ui.stepLabel(record.review.step)}
               </p>
             </div>
 
@@ -288,17 +303,23 @@ export function ProgressDashboard({
               <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                 {ui.nextReviewLabel}
               </p>
-              <p className="mt-1 text-base font-bold text-terracotta">
-                {formatDue(record)}
+              <p
+                className={`mt-1 text-base font-bold ${
+                  isQuizPending ? "text-ochre" : "text-terracotta"
+                }`}
+              >
+                {isQuizPending ? "Scheduled after Quiz" : formatDue(record)}
               </p>
             </div>
 
             <div className="rounded-lg border border-paper-border bg-paper p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-                {ui.lastScoreLabel}
+                {scoreCardLabel}
               </p>
               <p className="mt-1 text-base font-bold text-ink">
-                {record.review.lastScore}/100
+                {isQuizPending
+                  ? `${record.lastTeachBackScore}/100`
+                  : `${record.review.lastScore}/100`}
               </p>
             </div>
 
@@ -325,11 +346,13 @@ export function ProgressDashboard({
               Recommended Next Action
             </p>
             <p className="mt-1 text-sm text-ink">
-              {record.review.band === "relearn"
-                ? "Immediate review recommended — revisit the lesson or retry the step where points were missed."
-                : record.review.band === "consolidate"
-                  ? "Good progress! Strengthen your explanation and aim for 5/5 on the quiz to reach Mastered."
-                  : "Mastered! Revisit before your scheduled review date to lock in long-term retention."}
+              {isQuizPending
+                ? "Great start on Teach-Back! Complete the 5-Question Quiz to combine your score and schedule revision."
+                : record.review.band === "relearn"
+                  ? "Immediate review recommended — revisit the lesson or retry the step where points were missed."
+                  : record.review.band === "consolidate"
+                    ? "Good progress! Strengthen your explanation and aim for 5/5 on the quiz to reach Mastered."
+                    : "Mastered! Revisit before your scheduled review date to lock in long-term retention."}
               {record.lastQuizResult &&
                 record.lastQuizResult.correctCount < record.lastQuizResult.totalQuestions && (
                   <span className="ml-1 font-semibold">
@@ -341,23 +364,23 @@ export function ProgressDashboard({
               <button
                 type="button"
                 onClick={() => onActionNavigate("learn", record.lessonId)}
-                className="rounded-lg border border-paper-border bg-paper-card px-3.5 py-2 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
+                className="min-h-[40px] rounded-lg border border-paper-border bg-paper-card px-3.5 py-2 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
               >
                 Review Micro-Lesson
               </button>
               <button
                 type="button"
                 onClick={() => onActionNavigate("teachBack", record.lessonId)}
-                className="rounded-lg border border-terracotta bg-paper-card px-3.5 py-2 text-xs font-semibold text-terracotta hover:bg-terracotta-soft"
+                className="min-h-[40px] rounded-lg border border-terracotta bg-paper-card px-3.5 py-2 text-xs font-semibold text-terracotta hover:bg-terracotta-soft"
               >
                 Retry Teach-Back
               </button>
               <button
                 type="button"
                 onClick={() => onActionNavigate("quiz", record.lessonId)}
-                className="rounded-lg bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
+                className="min-h-[40px] rounded-lg bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
               >
-                Retake Quiz
+                {isQuizPending ? "Complete 5-Q Quiz →" : "Retake Quiz"}
               </button>
             </div>
           </div>
@@ -481,12 +504,12 @@ export function ProgressDashboard({
               {impact.misconceptionsCorrected.length > 0 ? (
                 <ul className="mt-1.5 space-y-1 text-xs text-ink">
                   {impact.misconceptionsCorrected.map((m) => (
-                    <li key={m}>✓ {m}</li>
+                    <li key={m}>✓ {formatMisconceptionLabel(m)}</li>
                   ))}
                 </ul>
               ) : impact.activeMisconceptions.length > 0 ? (
                 <p className="mt-1.5 text-xs text-terracotta">
-                  Active: {impact.activeMisconceptions.join(", ")} — retry Teach-Back or Transfer for the linked concept to clear.
+                  Active: {impact.activeMisconceptions.map(formatMisconceptionLabel).join(", ")} — retry Teach-Back or Transfer for the linked concept to clear.
                 </p>
               ) : (
                 <p className="mt-1.5 text-xs text-ink-muted">None flagged yet (try Prism Check with chmod 777).</p>
@@ -790,7 +813,17 @@ export function ProgressDashboard({
           <div className="mt-3 space-y-3">
             {lessons.map((lesson) => {
               const rec = store.lessons[lesson.id];
-              const pct = rec ? rec.review.lastScore : 0;
+              const recQuizPending = Boolean(
+                rec &&
+                  rec.lastQuizResult === null &&
+                  rec.lastTeachBackScore !== null &&
+                  rec.lastTeachBackScore !== undefined
+              );
+              const pct = rec
+                ? recQuizPending
+                  ? 33
+                  : rec.review.lastScore
+                : 0;
               const isCustom = isCustomLessonId(lesson.id);
               return (
                 <div
@@ -807,9 +840,18 @@ export function ProgressDashboard({
                       )}
                     </span>
                     {rec ? (
-                      <span className="text-xs font-semibold text-terracotta">
-                        {ui.bands[rec.review.band]} • {rec.review.lastScore}/100 •{" "}
-                        {formatDue(rec)}
+                      <span
+                        className={`text-xs font-semibold ${
+                          recQuizPending
+                            ? "text-ochre"
+                            : rec.review.band === "mastered"
+                              ? "text-forest"
+                              : "text-terracotta"
+                        }`}
+                      >
+                        {recQuizPending
+                          ? `1/3 checks done (Quiz & Transfer pending) • Teach-Back ${rec.lastTeachBackScore}/100`
+                          : `${ui.bands[rec.review.band]} • ${rec.review.lastScore}/100 • ${formatDue(rec)}`}
                       </span>
                     ) : (
                       <span className="text-xs text-ink-subtle">
@@ -819,8 +861,9 @@ export function ProgressDashboard({
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-paper-muted">
                     <div
+                      data-testid={`skill-progress-bar-${lesson.id}`}
                       className={`h-full rounded-full ${
-                        isCustom
+                        isCustom || recQuizPending
                           ? "bg-ochre"
                           : rec?.review.band === "mastered"
                             ? "bg-forest"

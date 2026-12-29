@@ -448,56 +448,83 @@ export function V3LabPanel({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl bg-paper-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-5 w-5 text-terracotta" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-ink">Sarvam AI Lab &amp; Evidence Matrix</h2>
-              <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
-                11/11 Live-Verified
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">
+                AI Lab &amp; Reviewer Evidence
+              </h2>
+              <span className="rounded-full bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
+                11/11 Verified Live (Historical)
               </span>
             </div>
-            <p className="mt-1.5 text-sm text-ink-muted">
-              Voice-dictated study notes, conversational Viva tutoring, multilingual micro-video dubbing,
-              and honest per-product evidence across 10 Indian languages + English.
+            <p className="mt-1.5 max-w-2xl text-sm text-ink-muted">
+              Learner voice/media practice tools below run in <strong>current public offline demo mode (₹0)</strong> and are separated from <strong>historical live verification proofs</strong> (Dec 2026).
             </p>
           </div>
         </div>
 
-        {/* Sub-tool Switcher */}
+        {/* Separated Learner Tools vs Reviewer Evidence */}
         <div
           role="tablist"
           aria-label="Sarvam AI Lab tools"
-          className="mt-5 flex flex-wrap gap-2"
+          className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
         >
-          {(
-            [
-              { id: "dictate", label: "Dictate Study Notes", Icon: FileAudio2 },
-              { id: "viva", label: "Viva Voice Tutor", Icon: MessageSquareText },
-              { id: "dubbing", label: "Micro-Video Dubbing", Icon: Clapperboard },
-              { id: "matrix", label: "11-Product Matrix", Icon: ShieldCheck },
-            ] as const
-          ).map(({ id, label, Icon }) => {
-            const active = tool === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTool(id)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  active
-                    ? "border-terracotta bg-terracotta text-white shadow-sm"
-                    : "border-paper-border bg-paper text-ink-muted hover:border-ink-subtle hover:text-ink"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          <div>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+              Learner Practice Tools (Offline Demo)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "dictate", label: "Dictate Study Notes", Icon: FileAudio2 },
+                  { id: "viva", label: "Viva Voice Tutor", Icon: MessageSquareText },
+                  { id: "dubbing", label: "Micro-Video Dubbing", Icon: Clapperboard },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = tool === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTool(id)}
+                    className={`inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                      active
+                        ? "bg-terracotta text-white shadow-sm"
+                        : "bg-paper text-ink-muted hover:bg-paper-muted hover:text-ink"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-paper-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+              Reviewer Evidence
+            </p>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tool === "matrix"}
+              onClick={() => setTool("matrix")}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                tool === "matrix"
+                  ? "bg-forest text-white shadow-sm"
+                  : "bg-forest-soft text-forest hover:opacity-90"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>11-Product Matrix</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -512,7 +539,7 @@ export function V3LabPanel({
               Sarvam Dictate — Voice-to-Notes Studio
             </h3>
             <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-xs font-semibold text-forest">
-              Public Demo · Live Verified (1,420 ms, ₹0.50/min)
+              Offline Demo · Historical Live Proof (1,420 ms, ₹0.50/min)
             </span>
           </div>
           <p className="mt-1.5 text-sm text-ink-muted">
@@ -992,7 +1019,7 @@ export function V3LabPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-ink">{row.name}</span>
                   <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                       row.status === "live"
                         ? "border border-forest-border bg-forest-soft text-forest"
                         : "border border-paper-border bg-paper-muted text-ink-muted"
@@ -1040,7 +1067,7 @@ export function V3LabPanel({
                     <td className="py-2.5 pr-3 font-semibold text-ink">{row.name}</td>
                     <td className="px-3 py-2.5">
                       <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           row.status === "live"
                             ? "border border-forest-border bg-forest-soft text-forest"
                             : "border border-paper-border bg-paper-muted text-ink-muted"

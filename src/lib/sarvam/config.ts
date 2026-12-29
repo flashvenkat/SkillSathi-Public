@@ -20,7 +20,7 @@ export const SARVAM_ENDPOINTS = {
 export const SARVAM_MODELS = {
   stt: "saaras:v4",
   dictate: "dictate-v1",
-  tts: "bulbul:v4-flash",
+  tts: process.env.SARVAM_TTS_MODEL?.trim() || "env-configured-sarvam-tts",
   chat: "sarvam-105b-conversations",
   prism: "sarvam-prism",
   translate: "sarvam-translate:v1",

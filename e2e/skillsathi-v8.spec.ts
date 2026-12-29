@@ -20,13 +20,18 @@ test.describe("SkillSathi 8.0 — P0 chmod 640 Binding & Fix My Mistake Loop", (
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    await page.getByRole("button", { name: /teach[- ]?back/i }).click();
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
+    await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
 
-    // Answer B (owner/group swapped on 640) MUST fail and block mastery
+    // Answer B (owner/group swapped on 640) MUST fail with learner-friendly copy and block mastery
     await page.locator("#teach-back-input").fill(ANSWER_B);
     await page.getByRole("button", { name: /Check My Explanation/i }).click();
     await expect(page.getByTestId("role-check-failed-banner")).toContainText(
-      "mode_role_mismatch"
+      "owner/group swap"
+    );
+    await expect(page.getByTestId("role-check-failed-banner")).toHaveAttribute(
+      "data-misconception-codes",
+      /mode_role_mismatch/
     );
     await expect(page.getByText(/Coverage: (0|33)\/100/)).toBeVisible();
     await page.screenshot({
@@ -174,7 +179,7 @@ test.describe("SkillSathi 8.0 — P0 chmod 640 Binding & Fix My Mistake Loop", (
     expect(exportedMd).toContain("Independent Mastery Verified: no");
   });
 
-  test("Desktop nav stays on one clean row at 1280px with onboarding spotlight & zero overflow (320-1920px)", async ({
+  test("Compact 4-destination nav stays on 1 row (320-1920px) with interactive chmod preview", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -185,22 +190,37 @@ test.describe("SkillSathi 8.0 — P0 chmod 640 Binding & Fix My Mistake Loop", (
     await expect(page.getByTestId("fix-mistake-spotlight")).toBeVisible();
     await expect(page.getByTestId("open-fix-mistake-cta")).toBeVisible();
 
-    const rowCheck = await page.evaluate(() => {
-      const buttons = Array.from(
-        document.querySelectorAll('[data-testid="learning-journey-nav"] button')
-      );
-      const tops = buttons.map((b) => Math.round(b.getBoundingClientRect().top));
-      const uniqueRows = new Set(tops).size;
-      return { count: buttons.length, uniqueRows, tops };
-    });
-    expect(rowCheck.count).toBe(8);
-    expect(rowCheck.uniqueRows, `Expected 1 nav row at 1280px, got ${JSON.stringify(rowCheck)}`).toBe(1);
+    // Verify functional interactive chmod 460 -> 640 preview right on homepage!
+    await expect(page.getByTestId("home-preview-octal")).toHaveText("460");
+    await page.getByTestId("home-preview-toggle-owner-w").click();
+    await page.getByTestId("home-preview-toggle-group-w").click();
+    await expect(page.getByTestId("home-preview-octal")).toHaveText("640");
+    await expect(page.getByTestId("home-preview-status")).toContainText("Fixed!");
+
+    const checkOneRow = async () =>
+      page.evaluate(() => {
+        const buttons = Array.from(
+          document.querySelectorAll('[data-testid="learning-journey-nav"] button')
+        );
+        const tops = buttons.map((b) => Math.round(b.getBoundingClientRect().top));
+        const activeCount = buttons.filter(
+          (b) => b.getAttribute("aria-current") === "step"
+        ).length;
+        return { count: buttons.length, uniqueRows: new Set(tops).size, activeCount, tops };
+      });
+
+    const desktopNav = await checkOneRow();
+    expect(desktopNav.count).toBe(4);
+    expect(desktopNav.uniqueRows, `Expected 1 nav row at 1280px, got ${JSON.stringify(desktopNav)}`).toBe(1);
+    expect(desktopNav.activeCount).toBe(1);
     await page.screenshot({ path: "e2e/screenshots/v8-desktop-home.png", fullPage: true });
 
     for (const vp of [
       { width: 320, height: 640 },
+      { width: 360, height: 740 },
       { width: 390, height: 844 },
       { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
       { width: 1280, height: 800 },
       { width: 1440, height: 900 },
       { width: 1920, height: 1080 },
@@ -210,9 +230,41 @@ test.describe("SkillSathi 8.0 — P0 chmod 640 Binding & Fix My Mistake Loop", (
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
       );
       expect(overflow, `Overflow at ${vp.width}x${vp.height}`).toBe(false);
+      const navRow = await checkOneRow();
+      expect(navRow.uniqueRows, `Expected 1 nav row at ${vp.width}px`).toBe(1);
+      expect(navRow.activeCount, `Expected 1 active nav item at ${vp.width}px`).toBe(1);
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: "e2e/screenshots/v8-mobile-home.png", fullPage: true });
+  });
+
+  test("Uchaarit-inspired UX: Stuck? Explain in your language drawer & humanized Home misconception prompt", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
+    await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
+    await page.getByTestId("stuck-language-help-btn").click();
+    await expect(page.getByTestId("stuck-language-drawer")).toBeVisible();
+    await expect(page.getByTestId("stuck-language-drawer")).toContainText("other 8 Indic scripts");
+    await page.getByRole("button", { name: "తెలుగు వాక్య నిర్మాణం" }).click();
+    await expect(page.locator("#teach-back-input")).toHaveValue(/chmod 640 లో యజమాని/);
+    await expect(page.getByTestId("teachback-assisted-badge")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/v9-ux-teachback-stuck.png", fullPage: true });
+
+    // Trigger active misconception (Answer B swap) -> return Home -> personalized prompt surfaces humanized copy!
+    await page.locator("#teach-back-input").fill(ANSWER_B);
+    await page.getByRole("button", { name: /Check My Explanation/i }).click();
+    await expect(page.getByTestId("role-check-failed-banner")).toBeVisible();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await expect(page.getByTestId("personalized-next-prompt")).toContainText(
+      "your chmod 640 owner/group swap"
+    );
+    await page.screenshot({ path: "e2e/screenshots/v9-ux-home-personalized.png", fullPage: true });
   });
 });

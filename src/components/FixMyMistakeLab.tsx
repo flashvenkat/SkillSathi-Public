@@ -347,16 +347,16 @@ export function FixMyMistakeLab({
                         isWrong ? "rounded bg-terracotta-soft ring-1 ring-terracotta" : ""
                       }`}
                     >
-                      <label className="inline-flex cursor-pointer items-center gap-2">
+                      <label className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center gap-2 px-1">
                         <input
                           type="checkbox"
                           data-testid={`${testPrefix}-${role}-${bit}`}
                           checked={matrix[role][bit]}
                           onChange={() => toggleCell(setter, role, bit)}
                           aria-label={`${testPrefix} ${ROLE_TEXT[role]} ${BIT_TEXT[bit]}`}
-                          className="h-4 w-4 accent-[#C24E2D]"
+                          className="h-5 w-5 accent-[#B94624]"
                         />
-                        <span className="font-mono text-xs text-ink-muted">
+                        <span className="font-mono text-xs font-semibold text-ink-muted">
                           {matrix[role][bit] ? bit : "-"}
                         </span>
                       </label>
@@ -380,27 +380,31 @@ export function FixMyMistakeLab({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
+      <section className="pt-1">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Wrench className="h-5 w-5 text-terracotta" aria-hidden="true" />
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="text-xl font-bold text-ink focus:outline-none sm:text-2xl"
+            className="font-display text-2xl font-semibold tracking-tight text-ink focus:outline-none sm:text-3xl"
           >
             {t.heading}
           </h2>
-          <span className="rounded-full border border-forest-border bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
+          <span className="rounded-full bg-forest-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest">
             Offline · ₹0 · Zero Shell Execution
           </span>
         </div>
-        <p className="mt-2 text-sm text-ink-muted">{t.subtitle}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">{t.subtitle}</p>
       </section>
 
       {/* STEP 1: Fix the broken 460 setup -> 640 */}
       <section
         data-testid="fix-task-1"
-        className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6"
+        className={`rounded-2xl p-6 shadow-sm transition-colors duration-200 sm:p-7 ${
+          eval1?.correct
+            ? "bg-paper-card ring-1 ring-forest-border"
+            : "bg-paper-card ring-1 ring-transparent"
+        }`}
       >
         <h3 className="text-base font-bold text-ink">{t.task1Title}</h3>
         <p className="mt-1 text-sm text-ink-muted">{t.task1Goal}</p>
@@ -411,7 +415,7 @@ export function FixMyMistakeLab({
             type="button"
             data-testid="task1-check-btn"
             onClick={handleCheckTask1}
-            className="rounded-lg bg-terracotta px-4 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
+            className="min-h-[42px] rounded-xl bg-terracotta px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-terracotta-hover sm:text-sm"
           >
             {t.checkBtn}
           </button>
@@ -419,7 +423,7 @@ export function FixMyMistakeLab({
             type="button"
             data-testid="task1-worked-btn"
             onClick={handleStartWorked}
-            className="rounded-lg border border-paper-border bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-terracotta hover:text-terracotta"
+            className="min-h-[42px] rounded-xl border border-paper-border bg-paper px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-terracotta hover:text-terracotta sm:text-sm"
           >
             {t.workedBtn}
           </button>
@@ -432,7 +436,7 @@ export function FixMyMistakeLab({
                 onHintUsed();
               }
             }}
-            className="rounded-lg border border-ochre-border bg-ochre-soft px-3 py-2 text-xs font-semibold text-ochre"
+            className="min-h-[42px] rounded-xl border border-ochre-border bg-ochre-soft px-3 py-2 text-xs font-semibold text-ochre sm:text-sm"
           >
             {t.hintBtn}
           </button>
@@ -540,7 +544,11 @@ export function FixMyMistakeLab({
       {/* STEP 2: Different Transfer Task (team-report.sh -> 650, NO answer shown!) */}
       <section
         data-testid="fix-task-2"
-        className="rounded-xl border border-paper-border bg-paper-card p-5 shadow-sm sm:p-6"
+        className={`rounded-2xl p-6 shadow-sm transition-colors duration-200 sm:p-7 ${
+          eval2?.correct
+            ? "bg-paper-card ring-1 ring-forest-border"
+            : "bg-paper-card ring-1 ring-transparent"
+        }`}
       >
         <h3 className="text-base font-bold text-ink">{t.task2Title}</h3>
         <p className="mt-1 text-sm text-ink-muted">{t.task2Goal}</p>
@@ -551,7 +559,7 @@ export function FixMyMistakeLab({
             type="button"
             data-testid="task2-check-btn"
             onClick={handleCheckTask2}
-            className="rounded-lg bg-forest px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="min-h-[42px] rounded-xl bg-forest px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 sm:text-sm"
           >
             {t.checkBtn}
           </button>
@@ -564,7 +572,7 @@ export function FixMyMistakeLab({
                 onHintUsed();
               }
             }}
-            className="rounded-lg border border-ochre-border bg-ochre-soft px-3 py-2 text-xs font-semibold text-ochre"
+            className="min-h-[42px] rounded-xl border border-ochre-border bg-ochre-soft px-3 py-2 text-xs font-semibold text-ochre sm:text-sm"
           >
             {t.hintBtn}
           </button>

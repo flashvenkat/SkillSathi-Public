@@ -385,7 +385,13 @@ export function computeMasteryTier(input: {
   ) {
     return input.hintsUsed > 0 ? "assisted_correct" : "independent_mastery";
   }
-  if (input.transferScore !== null || input.lessonQuizAllCorrect) {
+  if (
+    input.transferScore !== null ||
+    input.lessonQuizAllCorrect ||
+    (input.teachBackScore !== null &&
+      input.teachBackScore !== undefined &&
+      input.teachBackStatus !== "unsupported_language")
+  ) {
     return "developing";
   }
   if (input.diagnosticScore !== null) {

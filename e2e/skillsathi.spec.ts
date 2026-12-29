@@ -28,8 +28,12 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       fullPage: true,
     });
 
-    // Hindi & Telugu localized dashboard screenshots
-    await page.getByRole("button", { name: "हिन्दी" }).click();
+    // Hindi & Telugu localized dashboard screenshots (compact select on mobile, quick-pills on desktop)
+    if (prefix === "mobile") {
+      await page.getByTestId("platform-language-select").selectOption("hi");
+    } else {
+      await page.getByRole("button", { name: "हिन्दी" }).click();
+    }
     await expect(
       page.getByText("अपनी भाषा में मुख्य तकनीकी कौशल सीखें।")
     ).toBeVisible();
@@ -40,7 +44,11 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       });
     }
 
-    await page.getByRole("button", { name: "తెలుగు" }).click();
+    if (prefix === "mobile") {
+      await page.getByTestId("platform-language-select").selectOption("te");
+    } else {
+      await page.getByRole("button", { name: "తెలుగు" }).click();
+    }
     await expect(
       page.getByText("మీ స్వంత భాషలో కీలక టెక్నికల్ నైపుణ్యాలను నేర్చుకోండి.")
     ).toBeVisible();
@@ -51,7 +59,11 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
       });
     }
 
-    await page.getByRole("button", { name: "English" }).click();
+    if (prefix === "mobile") {
+      await page.getByTestId("platform-language-select").selectOption("en");
+    } else {
+      await page.getByRole("button", { name: "English" }).click();
+    }
 
     // 2. Start Linux Permissions lesson & verify preset sync
     await page.getByRole("button", { name: "Start Skill" }).first().click();
@@ -137,7 +149,8 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
 
   test("verifies Python & Phishing playgrounds, mic denial, mocked TTS audio, failure recovery, and keyboard navigation", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    const isMobile = testInfo.project.name.includes("mobile");
     // Mock mic permission denial in browser context
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "mediaDevices", {
@@ -151,7 +164,11 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     await page.goto("/");
 
     // Verify Python Input Validation Simulator in Hindi
-    await page.getByRole("button", { name: "हिन्दी" }).click();
+    if (isMobile) {
+      await page.getByTestId("platform-language-select").selectOption("hi");
+    } else {
+      await page.getByRole("button", { name: "हिन्दी" }).click();
+    }
     await page.getByRole("button", { name: "शुरू करें" }).nth(1).click();
     await expect(
       page.getByRole("heading", { name: "Python इनपुट वैलिडेशन और सुरक्षित पार्सिंग" })
@@ -162,7 +179,11 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     ).toBeVisible();
 
     // Verify Phishing URL Lab in Telugu
-    await page.getByRole("button", { name: "తెలుగు" }).click();
+    if (isMobile) {
+      await page.getByTestId("platform-language-select").selectOption("te");
+    } else {
+      await page.getByRole("button", { name: "తెలుగు" }).click();
+    }
     await page.getByRole("button", { name: /ఫిషింగ్ URL గుర్తింపు/i }).click();
     await expect(
       page.getByRole("heading", { name: "ఫిషింగ్ URL తనిఖీ ల్యాబ్" })
@@ -171,15 +192,20 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     await expect(page.getByText(/సరిగ్గా చెప్పారు!/)).toBeVisible();
 
     // Switch back to English and test Teach-Back voice denial, mocked TTS audio, and API failure recovery
-    await page.getByRole("button", { name: "English" }).click();
+    if (isMobile) {
+      await page.getByTestId("platform-language-select").selectOption("en");
+    } else {
+      await page.getByRole("button", { name: "English" }).click();
+    }
 
-    // Keyboard navigation to Teach-Back tab
+    // Keyboard navigation to Teach-Back stage inside active lesson workspace
     const teachBackTab = page.getByRole("button", { name: "2. Teach-Back" });
     await teachBackTab.focus();
     await page.keyboard.press("Enter");
-    await expect(teachBackTab).toHaveAttribute("aria-current", "step");
+    await expect(teachBackTab).toHaveAttribute("aria-current", "page");
 
-    // Consent + Mic denial recovery
+    // Expand collapsed voice disclosure, then verify Consent + Mic denial recovery
+    await page.locator('[data-testid="voice-controls-disclosure"] summary').click();
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: /Explain Using Voice/i }).click();
     await expect(
@@ -318,6 +344,7 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     await page.goto("/");
     await page.getByRole("button", { name: "Start Skill" }).first().click();
     await page.getByRole("button", { name: "2. Teach-Back" }).click();
+    await page.locator('[data-testid="voice-controls-disclosure"] summary').click();
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: /Explain Using Voice/i }).click();
     await page.waitForTimeout(1100);
@@ -486,7 +513,8 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
   }, testInfo) => {
     const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
     await page.goto("/");
-    await expect(page.getByTestId("recommended-next-cta")).toBeVisible();
+    await expect(page.getByTestId("open-fix-mistake-cta")).toBeVisible();
+    await page.getByRole("button", { name: "Practice", exact: true }).click();
     await page.getByRole("button", { name: "AI Lab", exact: true }).click();
 
     // 1. Dictate note cleanup & handoff to Study Studio
@@ -556,6 +584,7 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
     await expect(page.getByTestId("v3-dubbing-panel")).toBeVisible();
 
     // Teach-Back misconception -> direct remediation inside Micro-Lesson lab
+    await page.getByRole("button", { name: "Lessons & Labs", exact: true }).click();
     await page.getByRole("button", { name: /2\. Teach-Back/i }).click();
     await page.fill("#teach-back-input", "Always use chmod 777 because it is safe.");
     await page.getByRole("button", { name: "Prism Check" }).click();
@@ -573,7 +602,7 @@ test.describe("SkillSathi E2E mastery, playgrounds & multilingual workflow", () 
   }, testInfo) => {
     const device = testInfo.project.name.includes("mobile") ? "mobile" : "desktop";
     await page.goto("/");
-    await page.getByRole("button", { name: /1\. Micro-Lesson/i }).click();
+    await page.getByRole("button", { name: "Start Skill" }).first().click();
     // Cumulative missions: 640 initially solved (1/3), clicking 600 keeps BOTH solved (2/3)!
     await page.getByRole("button", { name: "600", exact: true }).click();
     await expect(page.getByText("2/3 Solved")).toBeVisible();

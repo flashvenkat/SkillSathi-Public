@@ -1,10 +1,10 @@
-# SkillSathi 8.0 — Fix My Mistake & Role-Verified Mastery Edition
+# SkillSathi 9.0 — Final Championship Edition
 
 **Learn in your language. Fix real mistakes. Prove independent mastery.**
 
-An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 live-verified Sarvam AI products** — including a **live-verified programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
+An open-source (MIT) multilingual **adaptive** AI technical learning coach for Indian students, supporting **10 Indian languages + English** (**Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia**, and **English**) with **11 historically live-verified Sarvam AI products** (Dec 2026) — including a **programmatic Sarvam Managed Agents (Cowork) study planner** (`src/lib/sarvam/managed-agents.ts`, `/api/cowork/plan`) and a **read-only 3-tool MCP connector** (`/api/mcp`).
 
-> **V8.0 Day 4 release (Dec 28, 2026 IST):** Adds mathematical role/action/mode verification (fixing the `chmod 640` owner/group swap defect across English, Hindi, and Telugu), the **`Fix My Mistake`** loop (`460 → 640`, fresh `650` transfer, unambiguous `650 → 640` viva check, Python boundary check, reload-safe persistence with zero raw learner prose, and separated Assisted vs Independent exports), single-row `1280px` desktop navigation, and first-time learner onboarding. Runs in zero-cost offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
+> **V9.0 Final Championship Release (Dec 29, 2026 IST):** Warm Indian Learning Atelier design (`Newsreader` serif + parchment/terracotta/forest palette), **compact 4-destination navigation** (`Home`, `Practice`, `Study Studio`, `Progress` — 1 clean row `320px–1920px`), **interactive `chmod 460 → 640` homepage preview**, **plain-language mistake recovery** (`"your chmod 640 owner/group swap"`), **prompt-first Teach-Back**, **accessible `44px` Fix My Mistake touch targets**, **honest Quiz-Pending mastery** (`100/100` Teach-Back alone shows `1/3 checks done` & a capped `33%` ochre bar, `0/3` Verified Mastered), and clean separation between learner practice tools and historical live proofs. Verified across **`231/231` automated tests** (`195` Vitest + `36` Playwright). Public site runs in zero-cost offline `demo` mode (`₹0`, `SARVAM_LIVE_ENABLED=false`).
 
 Built for the **Sarvam Year-End Hackathon 2026** (Track: *Learn a New Skill*).
 

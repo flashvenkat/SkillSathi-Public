@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { buildLearningImpactReport, computeMasteryTier } from "@/lib/adaptive/engine";
 import { buildProveYourMasterySummary } from "@/lib/adaptive/mastery-evidence";
+import { formatMisconceptionLabel } from "@/lib/misconception-labels";
 import { applyQuizResult, applyTeachBackResult } from "@/lib/progress-transitions";
 import { loadProgress, upsertLessonProgress } from "@/lib/storage";
 import type { QuizGradeResult, TeachBackEvaluation } from "@/lib/types";
@@ -197,5 +199,92 @@ describe("Teach-Back & Quiz persistence across completion orders (V7.1)", () => 
         progress,
       }).verdict
     ).toBe("verified_independent");
+  });
+
+  it("reports Teach-Back-only progress as developing (never not_started) until Quiz & Transfer finish", () => {
+    const tbOnly = applyTeachBackResult({
+      lessonId: "linux-permissions-01",
+      evaluation: makeEval(100),
+      currentRecord: undefined,
+    })!;
+    const report = buildLearningImpactReport({
+      lessonId: "linux-permissions-01",
+      adaptive: null,
+      progress: tbOnly,
+    });
+    expect(report.teachBackScore).toBe(100);
+    expect(report.lessonQuizScore).toBeNull();
+    expect(report.transferScore).toBeNull();
+    expect(report.masteryTier).toBe("developing");
+
+    // Unsupported offline language must still stay not_started (never penalized or inflated)
+    expect(
+      computeMasteryTier({
+        diagnosticScore: null,
+        transferScore: null,
+        teachBackScore: 0,
+        teachBackStatus: "unsupported_language",
+        lessonQuizAllCorrect: false,
+        hintsUsed: 0,
+        activeMisconceptionCount: 0,
+        reviewBand: null,
+      })
+    ).toBe("not_started");
+  });
+
+  it("computes developing when active misconception exists, assisted_correct with hints, and independent_mastery when corrected", () => {
+    // Active misconception blocks independent mastery despite 100% transfer & quiz
+    expect(
+      computeMasteryTier({
+        diagnosticScore: 33,
+        transferScore: 100,
+        teachBackScore: 100,
+        teachBackStatus: "evaluated",
+        lessonQuizAllCorrect: true,
+        hintsUsed: 0,
+        activeMisconceptionCount: 1,
+        reviewBand: "mastered",
+      })
+    ).toBe("developing");
+
+    // Corrected misconception + hints used -> assisted_correct (NOT independent)
+    expect(
+      computeMasteryTier({
+        diagnosticScore: 33,
+        transferScore: 100,
+        teachBackScore: 100,
+        teachBackStatus: "evaluated",
+        lessonQuizAllCorrect: true,
+        hintsUsed: 1,
+        activeMisconceptionCount: 0,
+        reviewBand: "mastered",
+      })
+    ).toBe("assisted_correct");
+
+    // Corrected misconception + 0 hints -> retained_scheduled / independent_mastery
+    expect(
+      computeMasteryTier({
+        diagnosticScore: 33,
+        transferScore: 100,
+        teachBackScore: 100,
+        teachBackStatus: "evaluated",
+        lessonQuizAllCorrect: true,
+        hintsUsed: 0,
+        activeMisconceptionCount: 0,
+        reviewBand: "consolidate",
+      })
+    ).toBe("independent_mastery");
+  });
+
+  it("humanizes internal misconception codes for learner-facing UI", () => {
+    expect(formatMisconceptionLabel("mode_role_mismatch")).toBe(
+      "your chmod 640 owner/group swap"
+    );
+    expect(formatMisconceptionLabel("mode role mismatch")).toBe(
+      "your chmod 640 owner/group swap"
+    );
+    expect(formatMisconceptionLabel("chmod_777_overprivilege")).toBe(
+      "giving everyone full access (chmod 777)"
+    );
   });
 });

@@ -6,6 +6,7 @@ import { convertBlobToPcm16Wav } from "@/lib/audio/pcm-wav";
 import { LANGUAGE_REGISTRY, type PlatformLanguage } from "@/lib/languages";
 import { DemoAccessBanner } from "@/components/DemoAccessBanner";
 import { getPlatformUiStrings, toCoreLanguage } from "@/lib/locales/platform-ui";
+import { formatMisconceptionLabel } from "@/lib/misconception-labels";
 import type { LocalizedLessonView } from "@/lib/locales/types";
 import type { PrismDiagnostic } from "@/lib/sarvam/prism";
 import type { TeachBackEvaluation } from "@/lib/types";
@@ -16,6 +17,7 @@ interface TeachBackPanelProps {
   evaluation: TeachBackEvaluation | null;
   onEvaluated: (result: TeachBackEvaluation) => void;
   onContinue: () => void;
+  onHintUsed?: () => void;
   onRemediateInLab?: (focusNote: string) => void;
   onMisconceptionEvent?: (event: {
     activeCode: string | null;
@@ -38,6 +40,7 @@ export function TeachBackPanel({
   evaluation,
   onEvaluated,
   onContinue,
+  onHintUsed,
   onRemediateInLab,
   onMisconceptionEvent,
 }: TeachBackPanelProps) {
@@ -47,6 +50,8 @@ export function TeachBackPanel({
   const ui = fullUi.teachBack;
   const v = fullUi.voice;
   const [explanation, setExplanation] = useState("");
+  const [stuckOpen, setStuckOpen] = useState(false);
+  const [supportUsed, setSupportUsed] = useState(false);
   const [lastEvaluatedText, setLastEvaluatedText] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -556,176 +561,29 @@ export function TeachBackPanel({
   return (
     <div className="space-y-6">
       <DemoAccessBanner language={language} />
-      <section className="rounded-xl border border-paper-border bg-paper-card p-6 shadow-sm">
+      <section className="rounded-2xl bg-paper-card p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-bold text-ink">{ui.heading}</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{ui.heading}</h2>
             {lessonView.isAiTranslated && (
-              <span className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre">
+              <span className="rounded-full bg-ochre-soft px-2.5 py-0.5 text-[11px] font-semibold text-ochre">
                 {fullUi.aiTranslatedBadge}
               </span>
             )}
           </div>
-          <span className="rounded-full border border-ochre-border bg-ochre-soft px-3 py-1 text-xs font-semibold text-ochre">
+          <span className="rounded-full bg-ochre-soft px-3 py-1 text-xs font-medium text-ochre">
             {ui.demoBadge}
           </span>
         </div>
 
-        <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-terracotta">
-          Explain it in your own words.
-        </p>
-        <p className="mt-1.5 text-base leading-relaxed text-ink">
+        <p className="mt-2 text-base leading-relaxed text-ink">
           {lessonView.teachBackPrompt}
         </p>
-        <div
-          aria-label="Language tip"
-          className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-ink-muted"
-        >
-          <span>Speak or type in English, Hindi, Telugu, or code-mix.</span>
-          <button
-            type="button"
-            onClick={() =>
-              setExplanation(
-                lesson.id === "linux-permissions-01"
-                  ? "లినక్స్‌లో యజమాని (owner), సమూహం (group), ఇతరులు (others) వేర్వేరుగా ఉంటారు. read=4, write=2, execute=1 కాబట్టి chmod 640 ఇతరులకు అనుమతి ఇవ్వదు."
-                  : lesson.id === "python-validation-01"
-                    ? "వినియోగదారు ఇన్‌పుట్‌పై eval() వాడకూడదు. int() తో మార్చి ValueError ను catch చేసి పరిధిని తనిఖీ చేయాలి."
-                    : "HTTPS కేవలం డేటాను ఎన్‌క్రిప్ట్ చేస్తుంది, అది నిజమైన సైట్ అని హామీ ఇవ్వదు. మొదటి '/' ముందు ఉన్న డొమైన్‌ను చూడాలి."
-              )
-            }
-            className="rounded-md border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-semibold text-terracotta transition-colors hover:bg-terracotta-soft"
-          >
-            Try Telugu example
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setExplanation(
-                lesson.id === "linux-permissions-01"
-                  ? "लिनक्स में मालिक, समूह और अन्य की अनुमतियाँ अलग होती हैं। read=4, write=2, execute=1 इसलिए chmod 640 सुरक्षित है।"
-                  : lesson.id === "python-validation-01"
-                    ? "अनट्रस्टेड इनपुट पर eval() कभी नहीं चलाना चाहिए। int() और ValueError से सुरक्षित जाँच करें।"
-                    : "HTTPS केवल ट्रैफ़िक एन्क्रिप्ट करता है, असली डोमेन हमेशा पहले '/' से पहले जाँचें।"
-              )
-            }
-            className="rounded-md border border-paper-border bg-paper px-2.5 py-1 text-[11px] font-semibold text-terracotta transition-colors hover:bg-terracotta-soft"
-          >
-            Try Hindi example
-          </button>
-        </div>
-        <p className="mt-3 rounded-lg border border-paper-border bg-paper-muted px-3.5 py-2.5 text-xs text-ink-muted">
-          {ui.privacyNotice}
-        </p>
+        <p className="sr-only">Explain it in your own words.</p>
 
-        {/* Voice Tutor Recording & Waveform Controls */}
-        <div className="mt-4 rounded-xl border border-paper-border bg-paper p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink">
-              {ui.voiceNoticeTitle}
-            </h3>
-            <span className="font-mono text-xs text-ink-subtle">
-              {recordingSeconds}s / {MAX_RECORDING_SECONDS}s
-            </span>
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            {ui.voiceNoticeBody}
-          </p>
-
-          <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs text-ink">
-            <input
-              type="checkbox"
-              checked={voiceConsent}
-              onChange={(e) => setVoiceConsent(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-[#C24E2D]"
-            />
-            <span>{v.consentText}</span>
-          </label>
-
-          {/* Waveform visualizer */}
-          <div
-            aria-hidden="true"
-            className="mt-3 flex h-10 items-center justify-center gap-1 rounded-lg border border-paper-border bg-paper-card px-3"
-          >
-            {bars.map((height, idx) => (
-              <span
-                key={idx}
-                style={{ height: `${height}%` }}
-                className={`w-1.5 rounded-full transition-all duration-75 ${
-                  isRecording ? "bg-terracotta" : "bg-paper-border"
-                }`}
-              />
-            ))}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {!isRecording ? (
-              <button
-                type="button"
-                disabled={!voiceConsent || isTranscribing}
-                onClick={startRecording}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-terracotta bg-paper-card px-3.5 py-2 text-xs font-semibold text-terracotta transition-colors hover:bg-terracotta-soft disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isTranscribing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{isTranscribing ? v.processingBtn : v.recordBtn}</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={stopRecording}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
-                >
-                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{v.stopBtn}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelRecording}
-                  className="inline-flex items-center gap-1 rounded-lg border border-paper-border bg-paper-card px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{v.cancelBtn}</span>
-                </button>
-              </>
-            )}
-
-            <button
-              type="button"
-              onClick={handleTtsCheck}
-              disabled={isSynthesizing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3.5 py-2 text-xs font-semibold text-ink hover:bg-paper-muted disabled:opacity-50"
-            >
-              {isSynthesizing ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{ui.ttsButton}</span>
-            </button>
-          </div>
-
-          {voiceStatus && (
-            <p role="status" className="mt-2.5 text-xs font-medium text-ochre">
-              {voiceStatus}
-            </p>
-          )}
-          {ttsNotice && (
-            <p role="status" className="mt-2 text-xs font-medium text-ink-muted">
-              {ttsNotice}
-            </p>
-          )}
-          {ttsAudioUrl && (
-            <audio controls src={ttsAudioUrl} className="mt-2 w-full" />
-          )}
-        </div>
-
-        {/* Editable Transcript / Typed Input */}
+        {/* Primary Editor FIRST — prompt -> write -> ONE dominant check action */}
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <label htmlFor="teach-back-input" className="mb-1.5 block text-xs font-semibold text-ink-muted">
+          <label htmlFor="teach-back-input" className="sr-only">
             {ui.heading}
           </label>
           <textarea
@@ -735,31 +593,39 @@ export function TeachBackPanel({
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
             placeholder={ui.placeholder}
-            className="w-full rounded-lg border border-paper-border bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-subtle focus:border-terracotta"
+            className="w-full rounded-xl border border-paper-border bg-paper px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink-subtle focus:border-terracotta"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-ink-subtle">
-              {ui.charCount(explanation.trim().length)}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-subtle">
+              <span>{ui.charCount(explanation.trim().length)}</span>
+              {supportUsed && (
+                <span
+                  data-testid="teachback-assisted-badge"
+                  className="rounded-full bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre"
+                >
+                  Assisted (hint/example used)
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrismCheck}
                 disabled={isRunningPrism || isSubmitting || explanation.trim().length === 0}
                 title="Checks for common misconceptions and highlights which concepts to strengthen before final grading."
-                className="inline-flex items-center gap-1.5 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-2.5 text-sm font-semibold text-terracotta transition-colors hover:bg-paper-muted disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-paper-border bg-paper px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-terracotta hover:text-terracotta disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isRunningPrism ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <Sparkles className="h-4 w-4 text-terracotta" aria-hidden="true" />
                 )}
                 <span>{isRunningPrism ? "Checking..." : "Prism Check"}</span>
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || explanation.trim().length === 0}
-                className="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] rounded-xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? ui.evaluating : ui.submitButton}
               </button>
@@ -767,10 +633,259 @@ export function TeachBackPanel({
           </div>
         </form>
 
-        {/* Compact SkillSathi 2.0 Multilingual Tools (LID + Translate + Transliterate) */}
+        {/* Consolidated Language & Sentence-Frame Assistance */}
+        <div
+          aria-label="Language tip"
+          className="mt-4 flex flex-wrap items-center gap-2 border-t border-paper-border/70 pt-3.5 text-xs text-ink-muted"
+        >
+          <span>Write in English, Hindi, Telugu, or code-mix.</span>
+          <button
+            type="button"
+            data-testid="stuck-language-help-btn"
+            aria-expanded={stuckOpen}
+            onClick={() => setStuckOpen((prev) => !prev)}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
+          >
+            <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Stuck? Explain in your language</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!supportUsed) {
+                setSupportUsed(true);
+                onHintUsed?.();
+              }
+              setExplanation(
+                lesson.id === "linux-permissions-01"
+                  ? "లినక్స్‌లో యజమాని (owner), సమూహం (group), ఇతరులు (others) వేర్వేరుగా ఉంటారు. read=4, write=2, execute=1 కాబట్టి chmod 640 ఇతరులకు అనుమతి ఇవ్వదు."
+                  : lesson.id === "python-validation-01"
+                    ? "వినియోగదారు ఇన్‌పుట్‌పై eval() వాడకూడదు. int() తో మార్చి ValueError ను catch చేసి పరిధిని తనిఖీ చేయాలి."
+                    : "HTTPS కేవలం డేటాను ఎన్‌క్రిప్ట్ చేస్తుంది, అది నిజమైన సైట్ అని హామీ ఇవ్వదు. మొదటి '/' ముందు ఉన్న డొమైన్‌ను చూడాలి."
+              );
+            }}
+            className="inline-flex min-h-[38px] items-center rounded-lg bg-paper-muted px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-terracotta-soft hover:text-terracotta"
+          >
+            Try Telugu example
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!supportUsed) {
+                setSupportUsed(true);
+                onHintUsed?.();
+              }
+              setExplanation(
+                lesson.id === "linux-permissions-01"
+                  ? "लिनक्स में मालिक, समूह और अन्य की अनुमतियाँ अलग होती हैं। read=4, write=2, execute=1 इसलिए chmod 640 सुरक्षित है।"
+                  : lesson.id === "python-validation-01"
+                    ? "अनट्रस्टेड इनपुट पर eval() कभी नहीं चलाना चाहिए। int() और ValueError से सुरक्षित जाँच करें।"
+                    : "HTTPS केवल ट्रैफ़िक एन्क्रिप्ट करता है, असली डोमेन हमेशा पहले '/' से पहले जाँचें।"
+              );
+            }}
+            className="inline-flex min-h-[38px] items-center rounded-lg bg-paper-muted px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-terracotta-soft hover:text-terracotta"
+          >
+            Try Hindi example
+          </button>
+        </div>
+
+        {/* Context-aware mother-tongue scaffold drawer */}
+        {stuckOpen && (
+          <div
+            data-testid="stuck-language-drawer"
+            className="mt-3 rounded-xl bg-paper-muted/70 p-4 text-xs leading-relaxed text-ink"
+          >
+            <p className="font-semibold text-ink">
+              You don&apos;t need perfect English to prove you understand.
+            </p>
+            <p className="mt-1 text-ink-muted">
+              Write your answer in Hindi, Telugu, Hinglish, or Telugish — keep technical tokens like{" "}
+              <code className="font-mono text-ink">chmod 640</code>,{" "}
+              <code className="font-mono text-ink">int()</code>, or{" "}
+              <code className="font-mono text-ink">HTTPS</code> in English.
+              Using a starter frame marks this attempt as Assisted.
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!supportUsed) {
+                    setSupportUsed(true);
+                    onHintUsed?.();
+                  }
+                  setExplanation((prev) =>
+                    prev.trim()
+                      ? prev
+                      : "In simple words: read = __, write = __, execute = __. For chmod 640, owner can __, group can __, and others get __."
+                  );
+                }}
+                className="min-h-[36px] rounded-lg bg-paper-card px-2.5 py-1.5 text-[11px] font-semibold text-terracotta hover:bg-terracotta-soft"
+              >
+                Insert English frame
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!supportUsed) {
+                    setSupportUsed(true);
+                    onHintUsed?.();
+                  }
+                  setExplanation((prev) =>
+                    prev.trim()
+                      ? prev
+                      : "सरल शब्दों में: chmod 640 में मालिक __ कर सकता है, समूह __ कर सकता है, और अन्य को __ अनुमति है।"
+                  );
+                }}
+                className="min-h-[36px] rounded-lg bg-paper-card px-2.5 py-1.5 text-[11px] font-semibold text-terracotta hover:bg-terracotta-soft"
+              >
+                हिन्दी वाक्य ढाँचा
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!supportUsed) {
+                    setSupportUsed(true);
+                    onHintUsed?.();
+                  }
+                  setExplanation((prev) =>
+                    prev.trim()
+                      ? prev
+                      : "సరళంగా చెప్పాలంటే: chmod 640 లో యజమాని __ చేయగలరు, సమూహం __ చేయగలదు, మరియు ఇతరులకు __ అనుమతి ఉంటుంది."
+                  );
+                }}
+                className="min-h-[36px] rounded-lg bg-paper-card px-2.5 py-1.5 text-[11px] font-semibold text-terracotta hover:bg-terracotta-soft"
+              >
+                తెలుగు వాక్య నిర్మాణం
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-ink-subtle">
+              Honest note: Offline demo grading checks English, Hindi, Telugu &amp; code-mix. Explanations in the other 8 Indic scripts are never marked wrong offline — they show a self-check rubric instead.
+            </p>
+          </div>
+        )}
+
+        {/* Collapsed Voice Controls (preserves consent, waveform, STT/TTS & honest offline notice without clutter) */}
+        <details className="mt-4 rounded-xl bg-paper p-3.5" data-testid="voice-controls-disclosure">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-ink">
+            <span className="inline-flex items-center gap-2">
+              <Mic className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+              <span>{ui.voiceNoticeTitle} (expand for voice &amp; audio summary)</span>
+            </span>
+            <span className="rounded-full bg-ochre-soft px-2 py-0.5 text-[10px] font-semibold text-ochre">
+              Live mode off on public demo
+            </span>
+          </summary>
+          <div className="mt-3 border-t border-paper-border/70 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs leading-relaxed text-ink-muted">
+                {ui.voiceNoticeBody}
+              </p>
+              <span className="font-mono text-xs text-ink-subtle">
+                {recordingSeconds}s / {MAX_RECORDING_SECONDS}s
+              </span>
+            </div>
+
+            <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs text-ink">
+              <input
+                type="checkbox"
+                checked={voiceConsent}
+                onChange={(e) => setVoiceConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded accent-[#C24E2D]"
+              />
+              <span>{v.consentText}</span>
+            </label>
+
+            {/* Waveform visualizer */}
+            <div
+              aria-hidden="true"
+              className="mt-3 flex h-10 items-center justify-center gap-1 rounded-lg border border-paper-border bg-paper-card px-3"
+            >
+              {bars.map((height, idx) => (
+                <span
+                  key={idx}
+                  style={{ height: `${height}%` }}
+                  className={`w-1.5 rounded-full transition-all duration-75 ${
+                    isRecording ? "bg-terracotta" : "bg-paper-border"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {!isRecording ? (
+                <button
+                  type="button"
+                  disabled={!voiceConsent || isTranscribing}
+                  onClick={startRecording}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-terracotta bg-paper-card px-3.5 py-2 text-xs font-semibold text-terracotta transition-colors hover:bg-terracotta-soft disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isTranscribing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{isTranscribing ? v.processingBtn : v.recordBtn}</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={stopRecording}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:bg-terracotta-hover"
+                  >
+                    <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{v.stopBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cancelRecording}
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-paper-border bg-paper-card px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{v.cancelBtn}</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleTtsCheck}
+                disabled={isSynthesizing}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3.5 py-2 text-xs font-semibold text-ink hover:bg-paper-muted disabled:opacity-50"
+              >
+                {isSynthesizing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{ui.ttsButton}</span>
+              </button>
+            </div>
+
+            {voiceStatus && (
+              <p role="status" className="mt-2.5 text-xs font-medium text-ochre">
+                {voiceStatus}
+              </p>
+            )}
+            {ttsNotice && (
+              <p role="status" className="mt-2 text-xs font-medium text-ink-muted">
+                {ttsNotice}
+              </p>
+            )}
+            {ttsAudioUrl && (
+              <audio controls src={ttsAudioUrl} className="mt-2 w-full" />
+            )}
+          </div>
+        </details>
+
+        <p className="mt-3 text-xs text-ink-subtle">
+          {ui.privacyNotice}
+        </p>
+
+        {/* Compact SkillSathi Multilingual Tools (LID + Translate + Transliterate) — flat tonal surface */}
         <div
           data-testid="v2-language-tools"
-          className="mt-4 rounded-xl border border-paper-border bg-paper p-3.5"
+          className="mt-4 rounded-xl bg-paper p-3.5"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
@@ -884,9 +999,10 @@ export function TeachBackPanel({
             <div
               role="alert"
               data-testid="role-check-failed-banner"
+              data-misconception-codes={evaluation.detectedMisconceptions?.join(",")}
               className="mt-3 rounded-lg border border-terracotta-border bg-terracotta-soft px-3.5 py-2.5 text-xs font-semibold text-terracotta"
             >
-              Accuracy / Role Check: Failed ({evaluation.detectedMisconceptions?.join(", ")}) — Mastery blocked until corrected.
+              Accuracy Check: Needs fix ({evaluation.detectedMisconceptions?.map(formatMisconceptionLabel).join("; ")}) — Mastery stays locked until corrected.
             </div>
           )}
 

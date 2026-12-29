@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles, Wrench } from "lucide-react";
+import { BarChart3, BookOpenCheck, Check, Cpu, LayoutGrid, Sparkles, Wrench } from "lucide-react";
 import { AdaptiveCheckPanel } from "@/components/AdaptiveCheckPanel";
 import { FixMyMistakeLab } from "@/components/FixMyMistakeLab";
 import { JudgeWalkthroughBar, type WalkthroughStepId } from "@/components/JudgeWalkthroughBar";
@@ -299,11 +299,31 @@ export default function HomePage() {
     setResetNotice(true);
   }
 
-  const tabs: { id: ActiveTab; label: string }[] = [
-    { id: "dashboard", label: ui.dashboardTab },
-    { id: "fix", label: "Fix My Mistake" },
-    { id: "studio", label: ui.studioTab },
-    { id: "v3lab", label: "AI Lab" },
+  type PrimaryNavId = "home" | "practice" | "studio" | "progress";
+  const primaryActive: PrimaryNavId =
+    activeTab === "dashboard"
+      ? "home"
+      : activeTab === "studio"
+        ? "studio"
+        : activeTab === "progress"
+          ? "progress"
+          : "practice";
+
+  const isInLessonFlow =
+    activeTab === "learn" ||
+    activeTab === "teachBack" ||
+    activeTab === "quiz" ||
+    activeTab === "diagnostic" ||
+    activeTab === "transfer";
+
+  const primaryNav: { id: PrimaryNavId; label: string; target: ActiveTab }[] = [
+    { id: "home", label: ui.dashboardTab === "Overview" ? "Home" : ui.dashboardTab, target: "dashboard" },
+    { id: "practice", label: "Practice", target: "fix" },
+    { id: "studio", label: ui.studioTab, target: "studio" },
+    { id: "progress", label: "Progress", target: "progress" },
+  ];
+
+  const lessonStages: { id: ActiveTab; label: string }[] = [
     { id: "learn", label: ui.steps.learn },
     { id: "teachBack", label: ui.steps.teachBack },
     { id: "quiz", label: ui.steps.quiz },
@@ -318,35 +338,32 @@ export default function HomePage() {
       >
         Skip to main content
       </a>
-      <header className="border-b border-paper-border bg-paper-card">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-paper-border/80 bg-paper-card/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setActiveTab("dashboard")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-terracotta text-white shadow-sm"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-terracotta text-white transition-colors hover:bg-terracotta-hover sm:h-10 sm:w-10"
               aria-label="SkillSathi Home"
             >
-              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+              <BookOpenCheck className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-ink">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="whitespace-nowrap font-display text-lg font-semibold tracking-tight text-ink sm:text-2xl">
                   SkillSathi
                 </h1>
-                <span className="rounded-full border border-terracotta-border bg-terracotta-soft px-2.5 py-0.5 text-xs font-medium text-terracotta">
-                  {ui.hackathonBadge}
-                </span>
                 {showAiTranslatedChip && (
                   <span
                     data-testid="header-ai-translated-chip"
-                    className="rounded-full border border-ochre-border bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre"
+                    className="hidden rounded-full bg-ochre-soft px-2.5 py-0.5 text-[11px] font-medium text-ochre sm:inline-flex"
                   >
                     {ui.aiTranslatedBadge}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-ink-muted">{ui.appTagline}</p>
+              <p className="hidden truncate text-xs text-ink-muted sm:block">{ui.appTagline}</p>
             </div>
           </div>
 
@@ -358,7 +375,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-7">
         {judgeTourOpen && (
           <JudgeWalkthroughBar
             currentTab={activeTab}
@@ -367,62 +384,124 @@ export default function HomePage() {
           />
         )}
 
-        {/* Learning Journey Navigation — single clean row on desktop (1280px+) */}
+        {/* Compact 4-Destination Primary Navigation (single row at 320px–1920px, strictly 1 active state) */}
         <nav
           aria-label="Learning journey"
           data-testid="learning-journey-nav"
-          className="mb-5 grid grid-cols-2 gap-1.5 sm:mb-6 sm:flex sm:flex-wrap sm:items-stretch sm:gap-2 lg:flex-nowrap lg:justify-between lg:gap-1.5"
+          className="mb-5 grid grid-cols-4 gap-1 border-b border-paper-border pb-2 sm:mb-6 sm:flex sm:items-center sm:gap-2 sm:pb-0"
         >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            const completed =
-              !active &&
-              ((tab.id === "learn" && Boolean(teachBackEval || quizResult || currentRecord)) ||
-                (tab.id === "teachBack" && Boolean(teachBackEval)) ||
-                (tab.id === "quiz" && Boolean(quizResult || currentRecord?.lastQuizResult)) ||
-                (tab.id === "progress" && Boolean(currentRecord)));
+          {primaryNav.map((item) => {
+            const active = primaryActive === item.id;
             return (
               <button
-                key={tab.id}
+                key={item.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => setActiveTab(item.target)}
                 aria-current={active ? "step" : undefined}
-                data-stage-state={active ? "active" : completed ? "completed" : "pending"}
-                className={`inline-flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors sm:flex-none sm:px-3 sm:py-2 sm:text-[13px] lg:flex-1 lg:px-2.5 ${
+                data-stage-state={active ? "active" : "pending"}
+                className={`inline-flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors sm:flex-row sm:gap-1.5 sm:rounded-b-none sm:rounded-t-md sm:border-b-2 sm:px-4 sm:py-2.5 sm:text-sm ${
                   active
-                    ? "border-terracotta bg-terracotta text-white shadow-sm"
-                    : completed
-                      ? "border-forest-border bg-forest-soft/60 text-forest hover:border-forest"
-                      : "border-paper-border bg-paper-card text-ink-muted hover:border-ink-subtle hover:text-ink"
+                    ? "bg-terracotta-soft text-terracotta sm:border-terracotta sm:bg-transparent"
+                    : "text-ink-muted hover:bg-paper-muted/60 hover:text-ink sm:border-transparent sm:hover:border-paper-border sm:hover:bg-paper-muted/40"
                 }`}
               >
-                {tab.id === "dashboard" && (
-                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {item.id === "home" && (
+                  <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
-                {tab.id === "fix" && (
-                  <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {item.id === "practice" && (
+                  <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
-                {tab.id === "studio" && (
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {item.id === "studio" && (
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
-                {tab.id === "v3lab" && (
-                  <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {item.id === "progress" && (
+                  <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
-                {completed && (
-                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span>{tab.label}</span>
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Active Lesson Pill Selector when inside a lesson flow */}
-        {activeTab !== "dashboard" &&
-          activeTab !== "fix" &&
-          activeTab !== "studio" &&
-          activeTab !== "v3lab" && (
-          <section aria-label={ui.lessonsHeading} className="mb-6">
+        {/* Secondary Practice Mode Switcher (only inside Practice — keeps Progress clean!) */}
+        {primaryActive === "practice" && (
+          <div
+            aria-label="Practice workspace modes"
+            data-testid="practice-sub-nav"
+            className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-paper-muted/65 p-1 sm:inline-flex sm:items-center sm:gap-1 sm:p-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab("fix")}
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3.5 sm:text-sm ${
+                activeTab === "fix"
+                  ? "bg-paper-card text-terracotta shadow-sm"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <Wrench className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
+              <span>Fix My Mistake</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab(isInLessonFlow ? activeTab : "learn")}
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3.5 sm:text-sm ${
+                isInLessonFlow
+                  ? "bg-paper-card text-terracotta shadow-sm"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <BookOpenCheck className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
+              <span>Lessons &amp; Labs</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("v3lab")}
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-3.5 sm:text-sm ${
+                activeTab === "v3lab"
+                  ? "bg-paper-card text-terracotta shadow-sm"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <Cpu className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
+              <span>AI Lab</span>
+            </button>
+          </div>
+        )}
+
+        {/* Active Lesson Stage Stepper & Pill Selector when inside a lesson flow */}
+        {isInLessonFlow && (
+          <section aria-label="Lesson stages" className="mb-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5" data-testid="lesson-stage-stepper">
+              {lessonStages.map((stage) => {
+                const active = activeTab === stage.id;
+                const completed =
+                  !active &&
+                  ((stage.id === "learn" && Boolean(teachBackEval || quizResult || currentRecord)) ||
+                    (stage.id === "teachBack" && Boolean(teachBackEval || currentRecord?.lastTeachBackScore !== undefined && currentRecord?.lastTeachBackScore !== null)) ||
+                    (stage.id === "quiz" && Boolean(quizResult || currentRecord?.lastQuizResult)) ||
+                    (stage.id === "progress" && Boolean(currentRecord)));
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() => setActiveTab(stage.id)}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex min-h-[38px] items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-terracotta text-white"
+                        : completed
+                          ? "bg-forest-soft text-forest hover:opacity-90"
+                          : "bg-paper-card text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {completed && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                    <span>{stage.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                 {ui.lessonsHeading}:
@@ -441,7 +520,7 @@ export default function HomePage() {
                       setLastTransfer(null);
                     }}
                     aria-pressed={active}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                    className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors sm:text-sm ${
                       active
                         ? "border-terracotta bg-terracotta-soft text-terracotta"
                         : "border-paper-border bg-paper-card text-ink-muted hover:text-ink"
@@ -598,6 +677,7 @@ export default function HomePage() {
             language={platformLanguage}
             evaluation={teachBackEval}
             onEvaluated={handleTeachBackEvaluated}
+            onHintUsed={handleHintUsed}
             onMisconceptionEvent={handleMisconceptionEvent}
             onContinue={() => setActiveTab("quiz")}
             onRemediateInLab={(note) => {

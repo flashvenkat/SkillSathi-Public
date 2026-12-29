@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  Newsreader,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Telugu,
@@ -13,6 +14,13 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -106,7 +114,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${notoSans.variable} ${notoDevanagari.variable} ${notoTelugu.variable} ${notoTamil.variable} ${notoKannada.variable} ${notoMalayalam.variable} ${notoBengali.variable} ${notoGujarati.variable} ${notoGurmukhi.variable} ${notoOriya.variable} ${jetbrainsMono.variable}`}
+      className={`${newsreader.variable} ${notoSans.variable} ${notoDevanagari.variable} ${notoTelugu.variable} ${notoTamil.variable} ${notoKannada.variable} ${notoMalayalam.variable} ${notoBengali.variable} ${notoGujarati.variable} ${notoGurmukhi.variable} ${notoOriya.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans bg-paper text-ink antialiased selection:bg-terracotta-soft selection:text-ink">
         {children}
