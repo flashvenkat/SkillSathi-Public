@@ -4,7 +4,7 @@
 - **Live Public Demo (`₹0`, zero sign-in, `SARVAM_LIVE_ENABLED=false`):** https://skillsathi-c4zs.onrender.com
 - **Public MIT Repository:** https://github.com/flashvenkat/SkillSathi-Public
 - **Health Endpoint:** https://skillsathi-c4zs.onrender.com/api/health (`version: "9.0-final-championship"`)
-- **Published Demo (V8.0, `114s`):** https://youtu.be/pae7HUn4z_o *(V9.0 `110.63s` local MP4 ready in `submission-assets/SkillSathi_V9.0_Final_Championship_Demo.mp4`)*
+- **Official V9.0 Demo (`110.63s`, `1080p`, `30 FPS`, Public):** https://youtu.be/d1KNDrrZ8jA *(Historical demos: V8.0 https://youtu.be/pae7HUn4z_o · V7.1 https://youtu.be/5s6U_TRytRo · V6 https://youtu.be/YsRIRHp-Txw · V5 https://youtu.be/IsbqOQSk8MI · V4 https://youtu.be/YucQQGHQ_hk · V3 https://youtu.be/heKrdbpNkB8)*
 
 > **Cold-Start Note:** Render Free sleeps after ~15 min idle (`~30–60s` wake-up). While waiting, inspect the public repo, demo video, or run locally (`npm ci && npm run dev`, warm latency `< 50 ms`).
 
